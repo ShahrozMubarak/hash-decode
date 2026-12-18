@@ -426,3 +426,62 @@
         padding-top: 40px
     }
 }
+
+/* The editor uses the browser's modal layer so a pending edit can't be
+   replaced by a click on a different profile. */
+.admin-root-wrapper {
+  --owner-surface:#f6f6f4;
+  --owner-border:#16161620;
+  --owner-muted:#393936;
+  --owner-shadow:0 5px 20px #00000005;
+  --ink:#161616;
+  --accent:#ff602e;
+  --emphasis:#bf4419;
+  background:var(--owner-surface);
+}
+.owner-workspace .owner-sidebar {overflow:auto; z-index:60; background:#161616}
+.owner-sidebar nav button[aria-current=page] {box-shadow:inset 3px 0 var(--accent)}
+.owner-sidebar nav svg {flex:none}
+.owner-rail .owner-sidebar nav button {justify-content:center}
+.owner-body .owner-card {border-radius:18px}
+.owner-body .owner-card h2,.owner-body h1,.owner-body p {text-align:left;color:var(--ink)}
+.owner-body .owner-stats strong {font-variant-numeric:tabular-nums;letter-spacing:-.05em}
+.owner-body .owner-tools input {max-width:460px}
+.owner-tools button {margin:0}
+.owner-body button.owner-secondary {border-color:var(--owner-border)}
+.owner-body button:hover:not(:disabled) {box-shadow:0 2px 8px #0002}
+.owner-body button:disabled {cursor:default}
+.owner-workspace :is(input,textarea,select) {font:inherit;font-size:16px}
+.team-records {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-bottom:24px}
+.team-records .owner-card {margin:0;padding:22px}
+.team-identity {display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.team-identity img,.team-identity b {flex:none;border-radius:14px;object-fit:cover;width:54px;height:54px;background:var(--owner-surface);display:grid;place-items:center}
+.team-identity small {font-family:var(--font-mono);overflow-wrap:anywhere}
+.owner-record-heading .owner-badge {font-weight:600;text-transform:capitalize}
+.owner-body dialog.owner-editor {
+  position:fixed;inset:0;margin:auto;width:min(740px,96vw);max-height:92dvh;
+  overflow:auto;overscroll-behavior:contain;padding:24px 28px 0;color:var(--ink);
+  box-shadow:0 40px 110px #0003;
+}
+.owner-editor::backdrop {background:#14141288;backdrop-filter:blur(6px)}
+html:has(.owner-editor[open]) {overflow:hidden}
+.owner-editor .owner-record-heading {display:flex;align-items:center}
+.owner-editor .owner-record-heading :is(h2,button) {margin:0}
+.owner-editor fieldset {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0;border:0;padding:0;min-width:0}
+.owner-editor .owner-field-group,.owner-editor .owner-field {min-width:0;margin:0}
+.owner-editor .owner-field-badge:empty {display:none}
+.owner-editor .owner-field-group:is([data-field=image],[data-field=body],[data-field=quote],[data-field=about],[data-field=bio],[data-field=summary],[data-field=challenge],[data-field=result],[data-field=solution]) {grid-column:1/-1}
+.owner-editor .editor-actions {position:sticky;bottom:0;background:white;padding:8px 0;border-top:1px solid var(--owner-border)}
+.editor-actions span {font-size:14px}
+.editor-actions .owner-notice {padding:12px;margin-bottom:4px}
+@media(max-width:640px){
+  .owner-editor fieldset {grid-template-columns:minmax(0,1fr)}
+  .owner-body dialog.owner-editor {padding:18px 16px 0}
+  .editor-actions span {display:block}
+  .owner-topbar {gap:8px}
+  .owner-body .owner-tools input {flex-basis:100%}
+}
+.owner-workspace .owner-sidebar-label {color:white!important}
+.owner-editor .owner-field {text-align:left}
+.owner-editor .owner-record-heading {position:relative}
+.owner-editor .owner-field-group :is(input,textarea,select) {scroll-margin:96px 0 140px}

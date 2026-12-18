@@ -1,9 +1,9 @@
 export const faq=[
- ['How much does a project cost?','We price the agreed scope. The number of workflows, integrations and review requirements all affect the quote. Our estimator gives you a starting range before you send a brief.'],
- ['How long does a build take?','We set milestones after reviewing your requirements and dependencies. If you have a launch date, include it in your brief so we can identify what fits the first release.'],
- ['Who owns the source code?','We agree source ownership and third-party licences in the proposal. Handover covers repository access, deployment instructions and the accounts you need to run the software.'],
- ['Can you review an existing application?','Yes. Share the stack, the issue and who can authorise access. We agree the review boundaries before testing and provide findings your team can act on.'],
- ['What happens after launch?','We agree a support window and point of contact before delivery. Ongoing maintenance, upgrades and additional features can be scoped separately.']
+ ['How much will my project cost?', 'Send us a short description and a budget range. We’ll outline the work, what’s included and the price before you decide.'],
+ ['How long will it take?', 'A one-page website and a booking app need different timelines. Share your deadline and we’ll suggest what can be ready by then.'],
+ ['Can you work on something I already have?', 'Yes. We can update a website, add features to an app or edit footage you’ve already recorded. Send a link or a short description to start.'],
+ ['What will I receive?', 'We list the files, account access and usage rights in your proposal. For software, we also agree on source code access and setup instructions.'],
+ ['Can you help after launch?', 'We can plan maintenance, marketing campaigns or regular video edits with you. We agree on ongoing work separately.']
 ] as const;
 export const processSteps=[
  ['Discuss','Tell us who uses the software and what gets in their way.'],

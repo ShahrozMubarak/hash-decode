@@ -8,12 +8,8 @@ import {
 } from 'lucide-react';
 import { showToast } from './ToastManager';
 
-export const scopeOptions = [
-  'Web Platform',
-  'Custom Software',
-  'Security Review',
-  'Architecture & Cloud',
-];
+import { offerings } from '@/lib/offering';
+export const scopeOptions = [...offerings.map(item => item.name), 'Architecture & Cloud'];
 
 export const budgetOptions = [
   '< 1.5M PKR ($5k)',
@@ -140,7 +136,7 @@ export default function ContactForm({ initial = '', initialBrief = '' }: Contact
         </div>
         <h2>Thanks for the brief.</h2>
         <p className="confirmation-copy">
-          Your inquiry is in our studio inbox. A senior architect will review your requirements and follow up within 24 hours.
+          We received your message and will follow up by email.
         </p>
         <div className="confirmation-action" style={{ marginTop: '1.5rem' }}>
           <a className="hd-btn-primary" href="/portfolio">
@@ -299,8 +295,8 @@ export default function ContactForm({ initial = '', initialBrief = '' }: Contact
         <h3 className="simple-form-title">Start a project</h3>
         <p className="simple-form-sub">
           {isExpanded
-            ? 'Complete your project specifications below. A senior architect will review and respond within 24 hours.'
-            : 'Enter your work email to get started. We will review your project needs and respond within 24 hours.'}
+            ? 'Choose a service and tell us what you need.'
+            : 'Enter your email to get started.'}
         </p>
       </div>
 
@@ -525,7 +521,7 @@ export default function ContactForm({ initial = '', initialBrief = '' }: Contact
 
             <span className="form-sla-guarantee">
               <ShieldCheck size={14} aria-hidden="true" />
-              <span>Direct response from senior architects within 24 hours</span>
+              <span>Leave passwords and private keys out of your brief.</span>
             </span>
           </div>
         </div>

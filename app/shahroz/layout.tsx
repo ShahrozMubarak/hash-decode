@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="admin-root-wrapper" style={{ background: '#dfe3e3', minHeight: '100svh' }}>
+    <div className="admin-root-wrapper" style={{ minHeight: '100svh' }}>
       {children}
     </div>
   );

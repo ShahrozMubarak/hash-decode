@@ -1,18 +1,17 @@
+import { distinctProfiles } from './team';
 import { getDb } from './db';
 import type { ProjectRecord, FounderRecord } from './content-models';
 import { requireOwner } from './owner-session';
 export * from './studio-defaults';
-import { defaultProjects, defaultFounders, type Project, type Founder } from './studio-defaults';
+import { defaultProjects, type Project, type Founder } from './studio-defaults';
 
 // In-memory high-speed cache for public queries to avoid repeated roundtrips to remote Atlas
 let cachedProjects: { data: Project[]; timestamp: number } | null = null;
-let cachedFounders: { data: Founder[]; timestamp: number } | null = null;
 let cachedCopy: { data: { intro: string; about: string; availability: string }; timestamp: number } | null = null;
 const CACHE_TTL_MS = 60 * 1000;
 
 export function clearStudioDataCache() {
   cachedProjects = null;
-  cachedFounders = null;
   cachedCopy = null;
 }
 
@@ -22,13 +21,13 @@ export async function listProjects(all = false): Promise<Project[]> {
     if (!all && cachedProjects && Date.now() - cachedProjects.timestamp < CACHE_TTL_MS) {
       return cachedProjects.data;
     }
-    const rows = await (await getDb()).collection<ProjectRecord>('projects').find(all ? { status: { $in: ['draft', 'published'] } } : { status: 'published' }, { projection: { _id: 0 } }).sort({ position: 1, title: 1 }).toArray();
+    const rows = await (await getDb()).collection<ProjectRecord>('projects').find(all ? { status: { $in: ['draft', 'published'] } } : {}, { projection: { _id: 0 } }).sort({ position: 1, title: 1 }).toArray();
     let result: Project[];
     if (all) {
       result = rows || [];
     } else if (rows && rows.length > 0) {
       const existingSlugs = new Set(rows.map((r) => r.slug));
-      result = [...rows, ...defaultProjects.filter((d) => !existingSlugs.has(d.slug))];
+      result = [...rows.filter(r => r.status === 'published'), ...defaultProjects.filter(d => !existingSlugs.has(d.slug))];
     } else {
       result = defaultProjects;
     }
@@ -43,17 +42,12 @@ export async function listProjects(all = false): Promise<Project[]> {
 export async function listFounders(all = false): Promise<Founder[]> {
   try {
     if (all) await requireOwner();
-    if (!all && cachedFounders && Date.now() - cachedFounders.timestamp < CACHE_TTL_MS) {
-      return cachedFounders.data;
-    }
-    const rows = await (await getDb()).collection<FounderRecord>('founders').find(all ? { status: { $in: ['draft', 'published'] } } : { status: 'published' }, { projection: { _id: 0 } }).sort({ position: 1 }).toArray();
-    const result = (rows && rows.length > 0) ? rows : (all ? [] : defaultFounders);
-    if (!all) cachedFounders = { data: result, timestamp: Date.now() };
-    return result;
+    const rows = await (await getDb()).collection<FounderRecord>('founders').find(all ? { status: { $in: ['draft', 'published'] } } : { status: 'published' }, { projection: { _id: 0 } }).sort({ position: 1, id: 1, _id: 1 }).toArray();
+    return all ? rows : distinctProfiles(rows);
   } catch (err) {
     if (all) throw err;
     console.error('listFounders error:', err);
-    return defaultFounders;
+    return [];
   }
 }
 export async function studioCopy() {
