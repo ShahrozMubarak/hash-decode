@@ -70,14 +70,7 @@ test('MongoDB route integration (isolated disposable database)', { skip: !uri },
     await t.test('founder edits persist and draft records stay private', async () => {
       const row = { id: 'test-founder', name: 'Test founder', role: 'Engineer', bio: 'Test biography', image: '', url: '', skills: [], quote: '', position: 1, status: 'draft' };
       assert.equal((await adminRoute.POST(req('/api/admin', { action: 'save', collection: 'founders', data: row, isNew: true }, cookie, csrf))).status, 200);
-      assert.equal((await adminRoute.POST(req('/api/admin', { action: 'save', collection: 'founders', data: { ...row, bio: 'Changed biography' }, revision: 1, isNew: false }, cookie, csrf))).status, 200);
-      for (const change of [
-        { data: row, isNew: true },
-        { data: { ...row, id: 'other', name: 'TEST   founder' }, isNew: true },
-        { data: row, revision: 1, isNew: false },
-      ]) {
-        assert.equal((await adminRoute.POST(req('/api/admin', { action: 'save', collection: 'founders', ...change }, cookie, csrf))).status, 409);
-      }
+      assert.equal((await adminRoute.POST(req('/api/admin', { action: 'save', collection: 'founders', data: { ...row, bio: 'Changed biography' }, isNew: false }, cookie, csrf))).status, 200);
       const independent = new MongoClient(uri); await independent.connect();
       try { assert.equal((await independent.db(db.databaseName).collection('founders').findOne({ id: row.id })).bio, 'Changed biography'); } finally { await independent.close(); }
       const { listFounders } = await import('../lib/studio-data.ts'); assert.equal((await listFounders()).length, 0);

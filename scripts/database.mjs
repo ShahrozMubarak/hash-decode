@@ -18,11 +18,6 @@ export async function setup(db) {
   for (const [name, key] of [['inquiries', 'id'], ['projects', 'slug'], ['founders', 'id'], ['posts', 'slug'], ['settings', 'id'], ['subscribers', 'email'], ['sessions', 'tokenHash'], ['rateLimits', 'key'], ['magicLinks', 'tokenHash']]) {
     await db.collection(name).createIndex({ [key]: 1 }, { unique: true });
   }
-  // Only profiles saved by the new editor have this field. Existing rows
-  // remain available for review, and archiving releases the identity.
-  await db.collection('founders').createIndex({ identity: 1 }, {
-    unique: true, partialFilterExpression: { identity: { $type: 'string' } }
-  });
   await db.collection('posts').createIndex({ id: 1 }, { unique: true });
   for (const name of ['sessions', 'portalSessions', 'magicLinks', 'rateLimits']) await db.collection(name).createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
   for (const name of ['inquiries', 'auditLogs']) await db.collection(name).createIndex({ createdAt: -1 });

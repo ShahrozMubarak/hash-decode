@@ -4,13 +4,13 @@ import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {X,ArrowUpRight} from 'lucide-react';
 import FooterSubscribe from './FooterSubscribe';
-
+import StudioManifesto from './StudioManifesto';
 
 const links=[
   {name:'Work',url:'/portfolio'},
   {name:'Services',url:'/services'},
   {name:'About',url:'/about'},
-  {name:'Blog',url:'/blog'}
+  {name:'Contact',url:'/contact'}
 ];
 
 export function Brand({ showText = true } = {}){
@@ -68,7 +68,7 @@ export function Header(){
         </div>
         <div className="nav-actions ronin-actions">
           <Link className="nav-contact ronin-cta-pill" href="/contact">
-            <span>Contact us</span>
+            <span>Get in touch</span>
           </Link>
           <button
             type="button"
@@ -120,7 +120,7 @@ export function Header(){
           ))}
         </nav>
         <div className="menu-bottom">
-          <p className="menu-subtext">Web, apps, marketing and video.</p>
+          <p className="menu-subtext">Software engineering &amp; digital resilience.</p>
           <Link className="hd-btn-primary" href="/contact" onClick={closeMenu}>
             <span className="btn-label">Start a project</span>
           </Link>
@@ -138,7 +138,7 @@ export function Footer(){
 
   return (
     <>
-
+      <StudioManifesto />
       <footer className="site-footer" id="site-footer">
       <div className="wrap site-footer__container">
         {/* Top row: Brand + Newsletter */}

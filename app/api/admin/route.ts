@@ -1,5 +1,4 @@
 import { revalidatePath } from 'next/cache';
-import { profileKey } from '@/lib/team';
 import { getDb } from '@/lib/db';
 import { requireOwner, requireRecent, consumeSecondFactor, audit, sessionCookie, type Owner } from '@/lib/owner-session';
 import { readJson, ok, failure, HttpError } from '@/lib/http';
@@ -13,14 +12,6 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 const editable = ['projects', 'founders', 'posts'] as const;
 function field(value: unknown, max = 100) { if (typeof value !== 'string' || value.length > max) throw new HttpError(400, 'INPUT', 'Invalid field.'); return value; }
-function memberVersion(revision: unknown) {
-  if (typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 0)
-    throw new HttpError(409, 'CONFLICT', 'Refresh the team list before editing.');
-  return revision === 0 ? { $or: [{ revision: 0 }, { revision: { $exists: false } }] } : { revision };
-}
-function memberConflict(): never {
-  throw new HttpError(409, 'CONFLICT', 'This profile changed or was archived. Copy your edits, close the editor and refresh the list.');
-}
 export async function GET(req: Request) {
   try {
     const session = await requireOwner(req);
@@ -40,7 +31,7 @@ export async function GET(req: Request) {
     if (['inquiries', 'projects', 'founders', 'posts', 'subscribers'].includes(action)) {
       const page = Math.max(1, Math.min(10000, Number(new URL(req.url).searchParams.get('page')) || 1));
       const filter = { status: { $ne: 'deleted' } };
-      const [rows, total] = await Promise.all([db.collection(action).find(filter, { projection: { _id: 0 } }).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * 50).limit(50).toArray(), db.collection(action).countDocuments(filter)]);
+      const [rows, total] = await Promise.all([db.collection(action).find(filter, { projection: { _id: 0 } }).sort({ createdAt: -1 }).skip((page - 1) * 50).limit(50).toArray(), db.collection(action).countDocuments(filter)]);
       return ok({ rows, total, page });
     }
     if (action !== 'overview') throw new HttpError(400, 'INPUT', 'Unknown view.');
@@ -129,31 +120,7 @@ export async function POST(req: Request) {
       const value = parsed.data;
       const key = 'slug' in value ? { slug: value.slug } : { id: value.id };
       const row = { ...value, ...('publishAt' in value ? { publishAt: value.publishAt ? new Date(value.publishAt) : null, slug: value.id, kind: 'post', updated: Date.now() } : {}), updatedAt: new Date() };
-      if (collection === 'founders' && 'name' in value) {
-        const members = db.collection('founders');
-        const identity = sha256(profileKey(value));
-        const conflict = new HttpError(409, 'CONFLICT', 'A member with this name, role and photo already exists. Edit the existing profile.');
-        // Include legacy rows without a fingerprint until their next edit.
-        const others = await members.find({ status: { $ne: 'deleted' }, id: { $ne: value.id },
-          $or: [{ identity }, { identity: { $exists: false } }] },
-          { projection: { name: 1, role: 1, image: 1 } }).toArray();
-        if (others.some(m => profileKey({ name: m.name, role: m.role, image: m.image }) === profileKey(value))) throw conflict;
-        try {
-          if (d.isNew === true) {
-            const created = await members.updateOne({ id: value.id },
-              { $setOnInsert: { ...row, identity, createdAt: new Date(), revision: 1 } }, { upsert: true });
-            if (!created.upsertedCount) memberConflict();
-          } else {
-            const result = await members.updateOne({
-              id: value.id, status: { $ne: 'deleted' }, ...memberVersion(d.revision),
-            }, { $set: { ...row, identity }, $inc: { revision: 1 } });
-            if (!result.matchedCount) memberConflict();
-          }
-        } catch (error) {
-          if ((error as { code?: number }).code === 11000) throw conflict;
-          throw error;
-        }
-      } else if (d.isNew === true) {
+      if (d.isNew === true) {
         try { await db.collection(collection).insertOne({ ...row, createdAt: new Date() }); }
         catch (error) { if ((error as { code?: number }).code === 11000) throw new HttpError(409, 'CONFLICT', 'That address already exists.'); throw error; }
       } else {
@@ -165,11 +132,7 @@ export async function POST(req: Request) {
       const collection = field(d.collection);
       if (!['inquiries', ...editable].includes(collection)) throw new HttpError(400, 'INPUT', 'Invalid collection.');
       const id = field(d.id); const key = collection === 'projects' ? { slug: id } : { id };
-      const result = await db.collection(collection).updateOne(
-        collection === 'founders' ? { ...key, status: { $ne: 'deleted' }, ...memberVersion(d.revision) } : key,
-        { $set: { status: 'deleted', updatedAt: new Date() },
-          ...(collection === 'founders' ? { $unset: { identity: '' as const } } : {}) });
-      if (collection === 'founders' && !result.matchedCount) memberConflict();
+      const result = await db.collection(collection).updateOne(key, { $set: { status: 'deleted', updatedAt: new Date() } });
       if (!result.matchedCount) throw new HttpError(404, 'NOT_FOUND', 'Record not found.');
       await audit(req, 'archived', collection + ':' + id);
     } else throw new HttpError(400, 'INPUT', 'Unknown action.');

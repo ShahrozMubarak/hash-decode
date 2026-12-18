@@ -9,6 +9,19 @@ export default function PageExperience() {
   const [shifting, setShifting] = useState<boolean>(false);
 
   useEffect(() => {
+    if (
+      path === '/' ||
+      path.startsWith('/admin') ||
+      path.startsWith('/shahroz') ||
+      path.startsWith('/portal') ||
+      path === '/about' ||
+      path === '/contact'
+    ) {
+      return;
+    }
+  }, [path]);
+
+  useEffect(() => {
     if (path !== prevPathRef.current) {
       setShifting(true);
       const timer = setTimeout(() => {
@@ -25,8 +38,6 @@ export default function PageExperience() {
     path.startsWith('/shahroz') ||
     path === '/contact' ||
     path === '/about' ||
-    path === '/services' ||
-    path.startsWith('/portal') ||
     path.startsWith('/portfolio') ||
     path.startsWith('/work') ||
     path.startsWith('/lab')
