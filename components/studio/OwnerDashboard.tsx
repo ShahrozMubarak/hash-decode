@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { LayoutDashboard, Inbox, PanelsTopLeft, Newspaper, Users, Mail, Settings, Shield, type LucideIcon } from 'lucide-react';
 import { normalizeImagePath } from '@/lib/content-models';
+import ThemeControl from './ThemeControl';
+import { showToast } from './ToastManager';
 type Row = Record<string, unknown>;
 type View = 'overview' | 'inquiries' | 'projects' | 'posts' | 'founders' | 'subscribers' | 'settings' | 'security';
 const views: { id: View; label: string; icon: LucideIcon }[] = [
@@ -32,6 +34,11 @@ export default function OwnerDashboard() {
     if (writing.current || (dirty && !window.confirm('Discard unsaved changes?'))) return;
     setDirty(false); setEditor(null); setNotice('');
   }
+  useEffect(() => {
+    if (!notice || editor) return;
+    const success = /saved|downloaded/i.test(notice);
+    showToast({ type: success ? 'success' : /fail|unable|error|conflict|changed or was archived/i.test(notice) ? 'error' : 'info', message: notice });
+  }, [notice, editor]);
   const csrf = useRef('');
   useEffect(() => { try { setRail(localStorage.getItem('hd-admin-rail') === '1'); } catch {} }, []);
   useEffect(() => {
@@ -115,9 +122,9 @@ export default function OwnerDashboard() {
   const rows = ((data.rows as Row[] | undefined) || []).filter(row => [row.title, row.name, row.email, row.status, row.role, row.id].some(value => string(value).toLowerCase().includes(search.toLowerCase())));
   return <div className={`owner-workspace ${rail ? 'owner-rail' : ''}`}>
     <aside className={`owner-sidebar ${drawer ? 'is-open' : ''}`}><a href="/" className="owner-brand">{rail ? 'HD' : 'Hash Decode'}</a><p className="owner-sidebar-label">Owner workspace</p><nav aria-label="Workspace">{views.map(item => <button key={item.id} disabled={busy} aria-label={item.label} aria-current={view === item.id ? 'page' : undefined} title={item.label} onClick={() => navigate(item.id)}><item.icon size={18} aria-hidden="true"/><span className="owner-nav-label">{item.label}</span></button>)}</nav><button className="owner-collapse" onClick={() => { setRail(!rail); localStorage.setItem('hd-admin-rail', !rail ? '1' : '0'); }}>{rail ? 'Expand' : 'Collapse sidebar'}</button><button onClick={() => void logout()}>Sign out</button></aside>
-    <div className="owner-content"><header className="owner-topbar"><button className="owner-menu" onClick={() => setDrawer(!drawer)} aria-expanded={drawer}>Menu</button><span>Workspace / <strong>{views.find(item => item.id === view)?.label}</strong></span><a href="/" target="_blank" rel="noopener noreferrer">View site ↗</a></header>
+    <div className="owner-content"><header className="owner-topbar"><button className="owner-menu" onClick={() => setDrawer(!drawer)} aria-expanded={drawer}>Menu</button><span>Workspace / <strong>{views.find(item => item.id === view)?.label}</strong></span><ThemeControl/><a href="/" target="_blank" rel="noopener noreferrer">View site ↗</a></header>
     <div className="owner-body"><p className="eyebrow">Your studio</p><h1>{views.find(item => item.id === view)?.label}</h1>
-    {!editor && notice && <div className="owner-notice" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Dismiss notification">×</button></div>}
+    {!editor && notice && !/saved|downloaded/i.test(notice) && <div className="owner-notice" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Dismiss notification">×</button></div>}
     {loading ? <div className="owner-loading" role="status">Loading your workspace…</div> : <>
       {view === 'overview' && <><div className="owner-stats">{Object.entries((data.counts as Row) || {}).map(([label, value]) => <article className="owner-card" key={label}><p>{label}</p><strong>{String(value)}</strong></article>)}</div><div className="owner-columns"><section className="owner-card"><h2>Needs attention</h2>{(data.attention as Row[] || []).length ? (data.attention as Row[]).map((r, i) => <p key={i}>{string(r.name)} · {string(r.topic)}<small>Email: {string(r.emailStatus)}</small></p>) : <p>No inquiries need attention.</p>}<button onClick={() => navigate('inquiries')}>Open inbox</button></section><section className="owner-card"><h2>Recent activity</h2>{(data.activity as Row[] || []).length ? (data.activity as Row[]).map((r, i) => <p key={i}>{string(r.action).replaceAll('_', ' ')}<small>{date(r.createdAt)}</small></p>) : <p>Activity appears as you use the workspace.</p>}</section></div></>}
       {['projects', 'posts', 'founders', 'inquiries', 'subscribers'].includes(view) && <><div className="owner-tools"><input aria-label="Search this page" placeholder="Search this page…" value={search} onChange={e => setSearch(e.target.value)}/>{blank[view] && <button disabled={busy} onClick={() => edit(blank[view], true)}>Create {view === 'posts' ? 'post' : view === 'founders' ? 'team member' : 'project'}</button>}{view === 'inquiries' && <button onClick={() => void download()}>Export CSV</button>}</div>
@@ -215,7 +222,7 @@ export default function OwnerDashboard() {
           </fieldset>
           <p>{view === 'posts' ? 'Article text renders safely as text blocks and fenced code. Use draft until ready. A future publish date delays public visibility.' : 'Image URLs must point to raster images. Leave the team image blank to use initials.'}</p>
           <div className="editor-actions">
-            {notice && <div role="alert" className="owner-notice">{notice}</div>}
+            {notice && <div role="alert" className="owner-notice ai-pill editor-island">{notice}</div>}
             <button disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button>
             <button type="button" disabled={busy} className="owner-secondary" onClick={closeEditor}>Cancel</button>
             {dirty && <span>Unsaved changes</span>}

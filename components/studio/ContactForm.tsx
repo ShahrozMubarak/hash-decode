@@ -184,6 +184,7 @@ export default function ContactForm({ initial = '', initialBrief = '' }: Contact
 
         if (Object.keys(errors).length > 0) {
           setFieldErrors(errors);
+          showToast({type:'error', title:'Check your brief', message:Object.values(errors)[0]});
           triggerShake();
           const firstField = form.querySelector<HTMLElement>('[aria-invalid="true"], :invalid');
           if (firstField) firstField.focus();

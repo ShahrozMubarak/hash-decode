@@ -1,0 +1,379 @@
+.liquid-switch {
+  --track-w: 184px;
+  --track-h: 58px;
+  --lens-size: 94px;
+  --lens-travel: 118px;
+
+  position: relative;
+  width: var(--track-w);
+  height: var(--track-h);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.liquid-switch:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 14px;
+  border-radius: 9999px;
+}
+
+/* Soft luminous refraction bloom directly below the pill track */
+.liquid-switch-glow {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: -15px;
+  height: 32px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.24) 48%,
+    rgba(255, 255, 255, 0) 76%
+  );
+  filter: blur(9px);
+  pointer-events: none;
+  transition: opacity 320ms ease;
+}
+
+.liquid-switch.is-dark .liquid-switch-glow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(216, 228, 255, 0.46) 0%,
+    rgba(190, 206, 240, 0.14) 50%,
+    rgba(255, 255, 255, 0) 76%
+  );
+}
+
+/* Frosted horizontal glass pill track */
+.liquid-switch-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(174, 179, 190, 0.3) 46%,
+    rgba(116, 121, 134, 0.38) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.44);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -2px 5px rgba(28, 32, 42, 0.32),
+    0 14px 32px rgba(22, 26, 36, 0.32);
+  overflow: hidden;
+}
+
+.liquid-switch.is-dark .liquid-switch-track {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(92, 98, 114, 0.28) 52%,
+    rgba(36, 40, 50, 0.48) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.5),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.48),
+    0 16px 36px rgba(0, 0, 0, 0.52);
+}
+
+.liquid-switch-label {
+  position: absolute;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.34);
+  transition: opacity 240ms ease, transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.liquid-switch-label-light {
+  right: 26px;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.liquid-switch-label-dark {
+  left: 26px;
+  opacity: 0;
+  transform: translateX(-8px);
+}
+
+.liquid-switch.is-dark .liquid-switch-label-light {
+  opacity: 0;
+  transform: translateX(8px);
+}
+
+.liquid-switch.is-dark .liquid-switch-label-dark {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Oversized Circular Liquid-Glass Refracting Lens Bubble */
+.liquid-switch-lens {
+  position: absolute;
+  top: calc((var(--track-h) - var(--lens-size)) / 2);
+  left: -14px;
+  width: var(--lens-size);
+  height: var(--lens-size);
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 38% 24%,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(162, 168, 182, 0.12) 48%,
+      rgba(86, 92, 108, 0.34) 86%,
+      rgba(255, 255, 255, 0.32) 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  backdrop-filter: blur(5px) saturate(135%);
+  -webkit-backdrop-filter: blur(5px) saturate(135%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.56),
+    inset 0 -4px 10px rgba(255, 255, 255, 0.42),
+    inset 8px 0 16px rgba(32, 36, 48, 0.28),
+    inset -6px 0 12px rgba(255, 255, 255, 0.24),
+    0 20px 38px rgba(18, 22, 32, 0.36),
+    0 5px 14px rgba(18, 22, 32, 0.22);
+  transform: translateX(0);
+  transition: transform 540ms cubic-bezier(0.34, 1.24, 0.64, 1),
+    box-shadow 300ms ease,
+    border-color 300ms ease;
+}
+
+.liquid-switch:hover .liquid-switch-lens {
+  border-color: rgba(255, 255, 255, 0.68);
+}
+
+.liquid-switch.is-dark .liquid-switch-lens {
+  transform: translateX(var(--lens-travel));
+  background:
+    radial-gradient(
+      circle at 62% 24%,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(108, 116, 136, 0.16) 48%,
+      rgba(22, 26, 36, 0.46) 86%,
+      rgba(220, 232, 255, 0.26) 100%
+    );
+  border-color: rgba(255, 255, 255, 0.38);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.46),
+    inset 0 -4px 10px rgba(210, 226, 255, 0.28),
+    inset -8px 0 16px rgba(0, 0, 0, 0.46),
+    0 20px 40px rgba(0, 0, 0, 0.56);
+}
+
+/* Directional refracted pill core inside the dome (seamless curved liquid meniscus) */
+.liquid-switch-meniscus {
+  position: absolute;
+  top: 19px;
+  bottom: 19px;
+  left: 16px;
+  right: -8px;
+  border-radius: 9999px 0 0 9999px;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.78);
+  border-left: 1px solid rgba(255, 255, 255, 0.42);
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.26);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(146, 152, 166, 0.22) 54%,
+    rgba(104, 110, 124, 0.28) 100%
+  );
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.36),
+    inset 0 -4px 8px rgba(32, 36, 48, 0.22);
+  transition: all 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.liquid-switch.is-dark .liquid-switch-meniscus {
+  left: -8px;
+  right: 16px;
+  border-radius: 0 9999px 9999px 0;
+  border-left: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.34);
+  border-top-color: rgba(255, 255, 255, 0.56);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(72, 78, 94, 0.24) 54%,
+    rgba(30, 34, 44, 0.38) 100%
+  );
+}
+
+/* Crisp curved liquid caustic flares where the pill meets the outer glass dome */
+.liquid-switch-specular {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background:
+    radial-gradient(ellipse 30% 15% at 76% 18%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 38% 18% at 68% 86%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.liquid-switch.is-dark .liquid-switch-specular {
+  background:
+    radial-gradient(ellipse 30% 15% at 24% 18%, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 38% 18% at 32% 86%, rgba(226, 236, 255, 0.72) 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+/* Glowing Sun & Moon icons inside the liquid lens */
+.liquid-switch-icon {
+  position: relative;
+  grid-area: 1 / 1;
+  width: 34px;
+  height: 34px;
+  color: #ffffff;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.96))
+    drop-shadow(0 0 18px rgba(255, 255, 255, 0.58));
+  transition: opacity 280ms ease, transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.liquid-switch-sun {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+.liquid-switch-moon {
+  opacity: 0;
+  transform: scale(0.55) rotate(-42deg);
+}
+
+.liquid-switch.is-dark .liquid-switch-sun {
+  opacity: 0;
+  transform: scale(0.55) rotate(60deg);
+}
+
+.liquid-switch.is-dark .liquid-switch-moon {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-switch-lens,
+  .liquid-switch-icon,
+  .liquid-switch-label,
+  .black-download-btn {
+    transition-duration: 0.01ms !important;
+  }
+}
+/* Adaptive Dynamic Island — Apple-Style Morphing Popup Kit */
+.ai-anchor {
+  position: fixed;
+  top: 14px;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+  pointer-events: none;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", sans-serif;
+}
+
+.ai-wrapper {
+  pointer-events: auto;
+  transform: translateY(-76px) scale(0.7);
+  opacity: 0;
+  transition:
+    transform 460ms cubic-bezier(0.32, 1.24, 0.48, 1),
+    opacity 240ms ease;
+}
+
+.ai-wrapper.is-visible {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.ai-pill {
+  position: relative;
+  overflow: hidden;
+  color: #ffffff;
+  background: linear-gradient(180deg, #0b0c0f 0%, #030305 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.16),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.04),
+    0 18px 42px rgba(0, 0, 0, 0.26),
+    0 4px 12px rgba(0, 0, 0, 0.18);
+  transition:
+    width 460ms cubic-bezier(0.32, 1.24, 0.48, 1),
+    height 460ms cubic-bezier(0.32, 1.24, 0.48, 1),
+    border-radius 460ms cubic-bezier(0.32, 1.24, 0.48, 1);
+  will-change: width, height, border-radius, transform;
+}
+
+[data-testid=ink-transition-overlay] {position:fixed;inset:0;z-index:2147483646;pointer-events:none;overflow:hidden}
+.hd-switch {width:64px;height:44px;display:grid;place-items:center;flex:none;position:relative}
+#top .hd-switch .liquid-switch {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.3);margin:0;min-height:0;padding:0;background:none;border:none;box-shadow:none;outline-offset:12px}
+#top .hd-switch button:focus-visible {outline:5px solid #ff602e}
+#top .hd-switch .liquid-switch-track {background:#bcbcb9;border-color:#16161620}
+#top .hd-switch .is-dark .liquid-switch-track {background:#585858}
+.hd-switch .liquid-switch-label,.hd-switch .liquid-switch-glow {display:none}
+#top .hd-switch .liquid-switch-lens {background:linear-gradient(140deg,#fff,#eee);box-shadow:0 6px 21px #0003,inset 0 0 5px white}
+#top .hd-switch .is-dark .liquid-switch-lens {background:linear-gradient(135deg,#494949,#121212)}
+#top .hd-switch .liquid-switch-icon {height:50px;width:50px;filter:none}
+#top .hd-switch .liquid-switch-sun {color:#161616}
+#top .ai-anchor {z-index:2147483647;top:max(12px,env(safe-area-inset-top))}
+.ai-wrapper:not(.is-visible) {pointer-events:none}
+.ai-anchor .ai-pill {max-width:calc(100vw - 24px)}
+.hd-island {display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;min-height:56px;animation:hd-rise .24s ease}
+#top .hd-island :is(strong,span) {display:block;font:500 14px/1.4 var(--font-body);color:white;overflow-wrap:anywhere;text-align:left}
+#top .hd-island strong {font-weight:700;margin-bottom:2px}
+.hd-island>div {flex:1;max-height:35vh;overflow:auto}
+#top .hd-island button {display:grid;place-items:center;color:white;background:#ffffff20;border:none;border-radius:50%;width:36px;height:36px;cursor:pointer}
+#top .owner-editor .editor-island {border-radius:24px;padding:14px 18px;color:white;text-align:left;animation:hd-rise .3s ease}
+@media(max-width:520px){
+  #top .site-header .ronin-cta-pill {display:none!important}
+  #top .owner-topbar>span:not(.hd-switch) {display:none}
+  #top .ronin-actions {gap:6px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .ai-wrapper,.ai-pill,.hd-island,.hd-switch * {transition:none!important;animation:none!important}
+}
+html[data-theme=dark] #top {
+  --paper:#161616;
+  --ink:#fafaf8;
+  color-scheme:dark;
+  background:#161616!important;
+}
+[data-theme=dark] #top .site-header.ronin-header {background:#161616f5!important;border-color:#ffffff20!important}
+[data-theme=dark] #top .brand-logo {filter:brightness(0) invert(1)!important}
+[data-theme=dark] #top .site-header .ronin-icon-btn.nav-toggle {border-color:#ffffff40!important}
+[data-theme=dark] #top .hd-studio {color:#fafaf8;background:#161616}
+[data-theme=dark] #top .hd-studio .hd-night {background:#080808}
+[data-theme=dark] #top .hd-studio :is(.hd-line,.hd-start,details) {border-color:#ffffff30}
+[data-theme=dark] #top .hd-studio .hd-action,
+[data-theme=dark] #top .site-header .ronin-cta-pill,
+[data-theme=dark] #top .site-header .ronin-cta-pill span {color:#161616!important;background:#fafaf8!important}
+[data-theme=dark] .hd-object {filter:drop-shadow(0 0 28px #ffffff20)}
+[data-theme=dark] #top .admin-root-wrapper {--owner-surface:#151515;--owner-card:#242424;--owner-border:#ffffff25;--owner-muted:#ddd;--ink:#fff}
+[data-theme=dark] #top :is(.owner-body,.owner-login) :is(p,small,h1,h2,label,strong,span,.owner-secondary) {color:white!important}
+[data-theme=dark] #top :is(.owner-workspace,.owner-login) :is(input,textarea,select,.editor-actions,.owner-loading) {background:#242424!important;color:white!important}
+[data-theme=dark] #top :is(.owner-body,.owner-login) button:not(.owner-secondary):not(.liquid-switch),
+[data-theme=dark] #top .owner-menu {background:white;color:black}
+[data-theme=dark] #top .owner-notice {background:#242424;color:white}
+[data-theme=dark] #top .page-contact-content {background:#161616!important}
+[data-theme=dark] #top .page-contact-content :is(.contact-form-card,.contact-channel-pill,.premium-studio-form,.form-input,.form-textarea,.simple-pill-btn) {background:#262626!important;border-color:#ffffff35!important}
+[data-theme=dark] #top .page-contact-content :is(h1,h2,h3,p,span,strong,input,textarea,label,button) {color:white!important;-webkit-text-fill-color:white!important}
+[data-theme=dark] #top .page-contact-content .simple-pill-btn.is-selected {box-shadow:inset 0 0 0 2px white!important}
+[data-theme=dark] #top .hd-page-transition:not(:has(.hd-studio,.page-contact-content,.admin-root-wrapper)) {background:#fafaf8;--ink:#161616;--paper:#fafaf8;color:#161616;color-scheme:light;filter:invert(1) hue-rotate(180deg)}
+[data-theme=dark] #top .hd-page-transition:not(:has(.hd-studio,.page-contact-content,.admin-root-wrapper)) :is(img,video,canvas) {filter:invert(1) hue-rotate(180deg)}
+#top .hd-switch button::after {content:"";position:absolute;inset:-44px 0}
+#top .hd-switch .liquid-switch:disabled {opacity:1}

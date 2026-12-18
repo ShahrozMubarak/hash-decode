@@ -68,7 +68,6 @@ html.js [data-reveal-role="button"] { transition-delay: 440ms; }
 
 /* Accessibility: prefers-reduced-motion (no animation at all) */
 @media (prefers-reduced-motion: reduce) {
-  *,
   [data-reveal],
   html.js [data-reveal],
   [data-reveal].is-in,
