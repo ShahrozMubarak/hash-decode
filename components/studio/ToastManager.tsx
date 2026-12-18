@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { resolveIslandGeometry } from './islandEngine';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 
 export interface ToastItem {
@@ -107,23 +106,51 @@ export default function ToastManager() {
 
   if (toasts.length === 0) return null;
 
-  const toast = toasts.at(-1);
-  const compact = !toast?.title && (toast?.message.length ?? 0) < 32;
-  const geometry = resolveIslandGeometry(compact ? 'activity' : 'message', 1440);
-  const Icon = toast?.type === 'success' ? CheckCircle2 : toast?.type === 'error' ? AlertCircle : Info;
   return (
-    <div className="ai-anchor" aria-live="polite">
-      <div className={'ai-wrapper' + (toast ? ' is-visible' : '')}>
-        <div className="ai-pill" style={{width:toast ? geometry.width : 126, borderRadius:geometry.borderRadius}}
-          onMouseEnter={() => toast && pauseToast(toast.id)} onMouseLeave={() => toast && resumeToast(toast.id)}
-          onFocus={() => toast && pauseToast(toast.id)} onBlur={() => toast && resumeToast(toast.id)}>
-          {toast && <div key={toast.id} className="hd-island" role={toast.type === 'error' ? 'alert' : 'status'}>
-            <Icon size={21} color={toast.type === 'error' ? '#ff602e' : 'white'} aria-hidden="true"/>
-            <div>{toast.title && <strong>{toast.title}</strong>}<span>{toast.message}</span></div>
-            <button type="button" onClick={() => removeToast(toast.id)} aria-label="Dismiss notification"><X size={16}/></button>
-          </div>}
-        </div>
-      </div>
+    <div className="hd-toast-container" role="status" aria-live="polite">
+      {toasts.map((toast) => {
+        const Icon =
+          toast.type === 'success'
+            ? CheckCircle2
+            : toast.type === 'error'
+            ? AlertCircle
+            : Info;
+
+        return (
+          <div
+            key={toast.id}
+            className={`hd-toast hd-toast-${toast.type}`}
+            onMouseEnter={() => pauseToast(toast.id)}
+            onMouseLeave={() => resumeToast(toast.id)}
+            onFocus={() => pauseToast(toast.id)}
+            onBlur={() => resumeToast(toast.id)}
+            tabIndex={0}
+          >
+            <div className="hd-toast-content">
+              <span className="hd-toast-icon-wrap" aria-hidden="true">
+                <Icon size={18} />
+              </span>
+              <div className="hd-toast-text">
+                {toast.title && <strong className="hd-toast-title">{toast.title}</strong>}
+                <p className="hd-toast-message">{toast.message}</p>
+              </div>
+              <button
+                type="button"
+                className="hd-toast-close"
+                onClick={() => removeToast(toast.id)}
+                aria-label="Dismiss notification"
+              >
+                <X size={15} />
+              </button>
+            </div>
+            <div
+              className="hd-toast-progress-bar"
+              style={{ animationDuration: `${toast.duration || 5000}ms` }}
+              aria-hidden="true"
+            />
+          </div>
+        );
+      })}
     </div>
   );
 }

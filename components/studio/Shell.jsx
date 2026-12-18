@@ -3,7 +3,6 @@ import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {X,ArrowUpRight} from 'lucide-react';
-import ThemeControl from './ThemeControl';
 import FooterSubscribe from './FooterSubscribe';
 
 
@@ -68,7 +67,6 @@ export function Header(){
           ))}
         </div>
         <div className="nav-actions ronin-actions">
-          <ThemeControl/>
           <Link className="nav-contact ronin-cta-pill" href="/contact">
             <span>Contact us</span>
           </Link>

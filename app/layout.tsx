@@ -14,7 +14,6 @@ import { Header, Footer } from '@/components/studio/Shell';
 import { origin } from '@/lib/meta';
 
 import './studio.css';
-import './interaction.css';
 import { description } from '@/lib/offering';
 
 export const viewport: Viewport = {
@@ -74,9 +73,8 @@ const organizationJsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en">
       <body id="top">
-        <script dangerouslySetInnerHTML={{__html:"try{if(localStorage.getItem('hd-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}"}}/>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
