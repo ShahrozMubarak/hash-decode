@@ -1,0 +1,25 @@
+.pair { position: relative; isolation: isolate; }
+/* The visual transition is entirely native sticky positioning; no scroll-event or animation loop. */
+@media (min-width: 850px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :global(html):has(.pair[data-layer-ready="true"]),
+  :global(body):has(.pair[data-layer-ready="true"]),
+  :global(.landing):has(.pair[data-layer-ready="true"]) {
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+  }
+  .pair[data-layer-ready="true"] > :global(#work) {
+    position: sticky !important;
+    top: var(--layer-hold-top, 0px);
+    z-index: 1;
+  }
+  .pair[data-layer-ready="true"] > :not(:first-child) {
+    position: relative;
+    z-index: 2;
+  }
+  .pair[data-layer-ready="true"] > :global(#team) {
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -5px 22px rgba(14,36,57,.10);
+  }
+  /* A focused outgoing link must never be covered; normal layout makes it fully scrollable. */
+  .pair[data-layer-ready="true"] > :global(#work):focus-within { position: relative !important; top: auto; }
+}

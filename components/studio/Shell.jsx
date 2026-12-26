@@ -5,6 +5,10 @@ import {usePathname} from 'next/navigation';
 import {X,ArrowUpRight} from 'lucide-react';
 import FooterSubscribe from './FooterSubscribe';
 import StudioManifesto from './StudioManifesto';
+import { founderName, founderLinkedIn, founderInstagram } from '@/lib/public-founder';
+import { PUBLIC_CONTACT_PHONES, PUBLIC_WHATSAPP_PHONE, telHref, whatsappHref } from '@/lib/public-contact';
+import LandingNavigation from './LandingNavigation';
+import AdaptivePerformance from './AdaptivePerformance';
 
 const links=[
   {name:'Work',url:'/portfolio'},
@@ -50,7 +54,8 @@ export function Header(){
  useEffect(()=>{
    document.documentElement.dataset.motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on';
  },[]);
- if(path&&(path.startsWith('/shahroz') || path.startsWith('/admin') || path.startsWith('/portal')))return null;
+ if(path&&((path.startsWith('/octo') || path.startsWith('/shahroz')) || path.startsWith('/admin') || path.startsWith('/portal')))return null;
+ if(path==='/'||/^\/(?:about|blog|contact|expertise|lab|portfolio|privacy|services|studio|work)(?:\/|$)/.test(path||''))return <><AdaptivePerformance/><LandingNavigation pathname={path} /></>;
  return (
   <header className="site-header ronin-header" onKeyDown={e=>{if(open&&e.key==='Escape')closeMenu();}}>
     <a className="skip" href="#main">Skip to content</a>
@@ -132,7 +137,7 @@ export function Header(){
 }
 export function Footer(){
   const path = usePathname();
-  if (path && (path.startsWith('/shahroz') || path.startsWith('/admin') || path.startsWith('/portal'))) return null;
+  if (path && ((path.startsWith('/octo') || path.startsWith('/shahroz')) || path.startsWith('/admin') || path.startsWith('/portal'))) return null;
 
   const currentYear = new Date().getFullYear();
 
@@ -145,41 +150,50 @@ export function Footer(){
         <div className="site-footer__top">
           <div className="site-footer__brand-block">
             <span className="site-footer__wordmark">HASH DECODE</span>
-            <p className="site-footer__tagline">Hash Decode Studio.</p>
+            <p className="site-footer__tagline">Software built for your business.</p>
           </div>
           <div className="site-footer__subscribe-block">
             <FooterSubscribe />
           </div>
         </div>
 
-        {/* Middle row: 3 columns of links */}
+        {/* Middle row: navigation, services, contact and social links */}
         <div className="site-footer__middle">
           <div className="site-footer__col">
             <span className="site-footer__col-heading">Studio</span>
             <ul className="site-footer__list">
               <li><Link href="/about" className="site-footer__link">About</Link></li>
-              <li><Link href="/services" className="site-footer__link">Services</Link></li>
               <li><Link href="/portfolio" className="site-footer__link">Portfolio</Link></li>
-              <li><Link href="/tools" className="site-footer__link">Tools</Link></li>
               <li><Link href="/blog" className="site-footer__link">Blog</Link></li>
             </ul>
           </div>
 
           <div className="site-footer__col">
-            <span className="site-footer__col-heading">Security</span>
+            <span className="site-footer__col-heading">Services</span>
             <ul className="site-footer__list">
+              <li><Link href="/services" className="site-footer__link">All Services</Link></li>
+
               <li><Link href="/services#security" className="site-footer__link">Security Services</Link></li>
-              <li><Link href="/tools/security-check" className="site-footer__link">Security Check</Link></li>
-              <li><a href="/.well-known/security.txt" className="site-footer__link">Security.txt</a></li>
+
             </ul>
           </div>
 
           <div className="site-footer__col">
-            <span className="site-footer__col-heading">Legal &amp; Social</span>
+            <span className="site-footer__col-heading">Contact</span>
             <ul className="site-footer__list">
-              <li><Link href="/privacy" className="site-footer__link">Privacy Policy</Link></li>
+              <li><Link href="/contact" className="site-footer__link">Start a project</Link></li>
+              <li><a href="mailto:hashdecodeofficial@gmail.com" className="site-footer__link">hashdecodeofficial@gmail.com</a></li>
+              {PUBLIC_CONTACT_PHONES.map(phone => <li key={phone.e164}><a href={telHref(phone.e164)} className="site-footer__link">{phone.name} — {phone.role} · {phone.display}</a></li>)}
+              <li><a href={whatsappHref(PUBLIC_WHATSAPP_PHONE.e164)} target="_blank" rel="noopener noreferrer" className="site-footer__link">WhatsApp · {PUBLIC_WHATSAPP_PHONE.name} · {PUBLIC_WHATSAPP_PHONE.display}</a></li>
+            </ul>
+          </div>
+
+          <div className="site-footer__col">
+            <span className="site-footer__col-heading">Connect</span>
+            <ul className="site-footer__list">
               <li><a href="https://github.com/hashdecode" target="_blank" rel="noopener noreferrer" className="site-footer__link">GitHub</a></li>
               <li><a href="https://linkedin.com/company/hash-decode" target="_blank" rel="noopener noreferrer" className="site-footer__link">LinkedIn</a></li>
+              <li><a href={founderInstagram} target="_blank" rel="noopener noreferrer" className="site-footer__link">Founder Instagram</a></li>
               <li><a href="https://x.com/hashdecode" target="_blank" rel="noopener noreferrer" className="site-footer__link">X (Twitter)</a></li>
             </ul>
           </div>
@@ -188,9 +202,12 @@ export function Footer(){
         {/* Bottom row: Copyright + Location */}
         <div className="site-footer__bottom">
           <p className="site-footer__copyright">
-            &copy; {currentYear} Hash Decode. All rights reserved.
+            &copy; {currentYear} Hash Decode. All rights reserved. Founded and developed by <a href={founderLinkedIn} target="_blank" rel="noopener noreferrer" className="site-footer__link">{founderName}</a> and the Hash Decode team.
           </p>
-          <span className="site-footer__badge">Lahore &amp; Global</span>
+          <div className="site-footer__meta">
+            <Link href="/privacy" className="site-footer__link">Privacy Policy</Link>
+            <span className="site-footer__badge">Lahore &amp; Global</span>
+          </div>
         </div>
       </div>
     </footer>

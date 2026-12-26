@@ -1,0 +1,17 @@
+.page {
+  width:min(1200px,calc(100% - clamp(36px,9vw,128px))); margin-inline:auto;
+  padding:clamp(46px,7vw,100px) 0 clamp(52px,7vw,96px); color:#111;
+  font-family:var(--font-sans,var(--font-body),Inter,system-ui,sans-serif);
+}
+.intro { border-bottom:1px solid #dbe3e9; padding-bottom:clamp(30px,5vw,60px); margin-bottom:clamp(35px,6vw,78px); }
+.label { display:block; font-size:15px; font-weight:650; color:#24476b; margin:0 0 12px; letter-spacing:-.02em; }
+.title { color:#111; font-weight:730; line-height:.95; letter-spacing:-.075em; margin:0; font-size:clamp(50px,7.5vw,105px); }
+.lead { color:#263745; margin:24px 0 0; font-size:clamp(17px,1.75vw,22px); line-height:1.52; max-width:60ch; }
+.document { margin-bottom:clamp(46px,7vw,90px); }
+.contact { display:flex; justify-content:space-between; align-items:center; gap:24px; background:#edf2f5; border-radius:20px; padding:clamp(24px,4vw,45px); }
+.contact h2 { margin:0; font-size:clamp(30px,4vw,52px); line-height:1; letter-spacing:-.06em; font-weight:730; color:#111; }
+.contact p { margin:10px 0 0; color:#263745; font-size:16px; line-height:1.5; }
+.link { min-height:48px; padding:0 18px; display:inline-flex; align-items:center; gap:10px; flex:none; background:#24476b; color:#fff !important; text-decoration:none !important; font-weight:650; border-radius:8px; }
+.link:hover { background:#17354e; }
+.link:focus-visible { outline:2px solid #24476b; outline-offset:4px; }
+@media(max-width:760px) { .page { width:calc(100% - 36px); padding-top:40px; } .contact { flex-direction:column; align-items:start; } .link { width:100%; justify-content:center; } }

@@ -1,0 +1,31 @@
+.back { display:inline-flex; align-items:center; gap:9px; min-height:44px; color:#24476b!important; text-decoration:none!important; font-size:16px; font-weight:650; }
+.back:hover { text-decoration:underline!important; }
+.intro { margin-top:clamp(18px,3vw,34px); }
+.label { display:block; color:#24476b; font-size:15px; font-weight:650; margin-bottom:14px; }
+.labPanel { min-width:0; margin-bottom:clamp(30px,5vw,60px); }
+.labPanel :global(.lab-console),.labPanel :global(.lab-relay) { min-width:0; background:#f2f5f7; border:1px solid #d8e2e9; border-radius:20px; padding:clamp(18px,4vw,48px); color:#111; }
+.labPanel :global(.lab-label) { flex-wrap:wrap; }
+.labPanel :global(.lab-label b) { font-size:clamp(18px,2.5vw,30px); font-weight:700; letter-spacing:-.03em; }
+.labPanel :global(.lab-label small) { color:#24476b; font-size:14px; font-weight:600; }
+.labPanel :global(.lab-console svg) { border:1px solid #d8e2e9; border-radius:12px; background:#fff; padding:12px; margin-block:24px; box-sizing:border-box; }
+.labPanel :global(.lab-console svg path:last-child) { stroke:#24476b; }
+.labPanel :global(.lab-controls) { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(12px,3vw,26px); }
+.labPanel :global(.lab-controls label),.labPanel :global(.lab-relay label) { min-width:0; font-family:inherit; font-size:16px; font-weight:650; color:#111; }
+.labPanel :global(input[type=range]) { accent-color:#24476b; width:100%; min-height:44px; }
+.labPanel :global(select),.labPanel :global(input:not([type=range])) { min-height:48px; background:#fff; color:#111; border:1px solid #c5d2dc; border-radius:8px; font:inherit; max-width:100%; }
+.labPanel :global(.lab-relay form) { display:flex; justify-content:space-between; align-items:end; gap:18px; flex-wrap:wrap; }
+.labPanel :global(.lab-relay form label) { flex:1 1 230px; }
+.labPanel :global(.lab-relay form button) { display:inline-flex; justify-content:center; align-items:center; border-radius:8px; border:1px solid #24476b; background:#24476b; color:#fff!important; min-height:48px; padding:0 18px; font-weight:650; cursor:pointer; }
+.labPanel :global(.relay-cols) { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:16px; }
+.labPanel :global(.relay-cols section) { border:1px solid #d8e2e9; background:#e6edf1; border-radius:14px; padding:16px; min-width:0; }
+.labPanel :global(.relay-cols section h3) { display:flex; justify-content:space-between; align-items:center; gap:8px; color:#111; margin:0 0 10px; font-size:18px; font-weight:700; }
+.labPanel :global(.relay-cols section h3 small) { color:#24476b; font-weight:700; font-size:15px; }
+.labPanel :global(.relay-cols section > div) { border:1px solid #d8e2e9; background:#fff; border-radius:9px; padding:14px; min-width:0; overflow-wrap:anywhere; }
+.labPanel :global(.relay-cols section b) { color:#111; font-size:15px; line-height:1.4; }
+.labPanel :global(.relay-cols button) { color:#24476b!important; font-family:inherit; font-size:14px; font-weight:650; text-decoration:none; background:none; border:0; padding:5px 0; cursor:pointer; min-height:44px; }
+.labPanel :global(.relay-cols button:hover) { text-decoration:underline; }
+.labPanel :global(:is(button,input,select):focus-visible),.back:focus-visible { outline:2px solid #24476b; outline-offset:3px; }
+@media(max-width:720px) {
+  .labPanel :global(.lab-controls),.labPanel :global(.relay-cols) { grid-template-columns:1fr; }
+  .labPanel :global(.lab-relay form button) { width:100%; }
+}

@@ -1,0 +1,66 @@
+{
+  "confirmedAt": null,
+  "nextCheckAt": null,
+  "quota": "Fictional sample data only",
+  "note": "Showroom example: fictional demonstration of the dashboard, not live project or account information.",
+  "tasks": [
+    {
+      "id": "b2",
+      "lane": "Backend",
+      "name": "Atlas",
+      "title": "Sample architecture",
+      "desc": "Example status, replace with your own local workflow data.",
+      "state": "verified"
+    },
+    {
+      "id": "b3",
+      "lane": "Backend",
+      "name": "Ledger",
+      "title": "Sample implementation",
+      "desc": "Example status, replace with your own local workflow data.",
+      "state": "complete"
+    },
+    {
+      "id": "b4",
+      "lane": "Backend",
+      "name": "Sizzle",
+      "title": "Sample integration",
+      "desc": "Example status, replace with your own local workflow data.",
+      "state": "review"
+    },
+    {
+      "id": "f2",
+      "lane": "Frontend",
+      "name": "Olive",
+      "title": "Sample interface",
+      "desc": "Example status, replace with your own local workflow data.",
+      "state": "ready"
+    },
+    {
+      "id": "f3",
+      "lane": "Frontend",
+      "name": "Gauge",
+      "title": "Sample reporting",
+      "desc": "Example status, replace with your own local workflow data.",
+      "state": "waiting"
+    }
+  ],
+  "qa": {
+    "state": "review",
+    "name": "Scout",
+    "desc": "Fictional example; no real tests claimed.",
+    "terminal": [
+      {
+        "state": "pending",
+        "text": "Example test awaits review."
+      }
+    ]
+  },
+  "assembly": {
+    "state": "waiting",
+    "name": "Stitch",
+    "desc": "Sample assembly pending."
+  },
+  "saved": "Fictional sample data only. No live monitoring connected.",
+  "events": []
+}

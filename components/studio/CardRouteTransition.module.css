@@ -1,0 +1,59 @@
+/* Matte viewport wipe: no filter, WebGL, layout movement, or event interception. */
+.curtain {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:999999;
+  background:#24476b;
+  pointer-events:none !important;
+  transform:translate3d(0,100%,0);
+}
+.curtain[data-route-phase='cover'] {
+  display:block;
+  animation:cardCover 340ms cubic-bezier(.65,.05,.25,1) both;
+}
+.curtain[data-route-phase='reveal'] {
+  display:block;
+  animation:cardReveal 440ms cubic-bezier(.22,.72,.25,1) both;
+}
+@keyframes cardCover {
+  from { transform:translate3d(0,100%,0); }
+  to { transform:translate3d(0,0,0); }
+}
+@keyframes cardReveal {
+  from { transform:translate3d(0,0,0); }
+  to { transform:translate3d(0,-100%,0); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .curtain[data-route-phase] { display:none; animation:none; }
+}
+
+/* Selected local artwork is expanded in the one inert fixed layer. No canvas,
+   no source card cloning, no layout changes to the destination page. */
+.curtain[data-route-art='true'] { overflow:hidden; transform:none; }
+.art { display:block; width:100%; height:100%; object-fit:cover; pointer-events:none; }
+.curtain[data-route-art='true'][data-route-phase='cover'] {
+  animation:cardArtEnter 400ms cubic-bezier(.33,.72,.22,1) both;
+}
+.curtain[data-route-art='true'][data-route-phase='reveal'] {
+  animation:cardArtReveal 440ms cubic-bezier(.22,.72,.25,1) both;
+}
+@keyframes cardArtEnter {
+  from { left:var(--card-x); top:var(--card-y); width:var(--card-width); height:var(--card-height); border-radius:var(--card-radius); }
+  to { left:0; top:0; width:100vw; height:100dvh; border-radius:0; }
+}
+@keyframes cardArtReveal {
+  from { opacity:1; transform:scale(1); }
+  to { opacity:0; transform:scale(1.015); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .curtain[data-route-art='true'][data-route-phase] { display:none; animation:none; }
+}
+
+/* Active only during an explicit card push; native history remains intact. */
+
+/* Economical landing navigation uses a short transform-only matte wipe. */
+@media(prefers-reduced-motion:no-preference){
+ .curtain[data-route-lightweight="true"][data-route-phase="cover"]{animation-duration:210ms;}
+ .curtain[data-route-lightweight="true"][data-route-phase="reveal"]{animation-duration:270ms;}
+}

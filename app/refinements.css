@@ -4653,9 +4653,7 @@ html[data-motion=on] .hero-sheet {
 
 @media (max-width: 768px) {
   .studio-manifesto-section {
-    padding: 0 16px !important;
-    margin-top: 36px !important;
-    margin-bottom: 24px !important;
+    display: none !important;
   }
   .manifesto-white-card {
     padding: 24px 18px !important;
@@ -8281,3 +8279,130 @@ html.js .wide-card.is-in {
   }
 }
 
+/* Full-width introduction: no enclosing card or divider above the text. */
+.studio-manifesto-section { border-top: 0 !important; border-bottom: 0 !important; }
+.studio-manifesto-wrap { max-width: none !important; padding-inline: clamp(24px, 4vw, 64px) !important; }
+.manifesto-white-card { border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+
+/* Hash Decode footer — Octo Hive matte blue, clear navigation. */
+#site-footer {
+  background: #24476b !important;
+  color: #fff !important;
+  border-top: 0 !important;
+  padding-block: 56px 32px !important;
+}
+#site-footer .site-footer__container { gap: 32px !important; width: 100% !important; max-width: none !important; padding-inline: clamp(24px, 4vw, 64px) !important; box-sizing: border-box !important; }
+#site-footer .site-footer__top { align-items: center !important; border-bottom: 0 !important; padding-bottom: 0 !important; }
+#site-footer .site-footer__wordmark { color: #fff !important; font-size: clamp(28px,4vw,48px) !important; letter-spacing: -.055em !important; line-height: 1.05 !important; font-weight: 800 !important; }
+#site-footer .site-footer__tagline { color: #fff !important; font-size: 17px !important; }
+#site-footer .site-footer__middle { grid-template-columns: repeat(4,minmax(0,1fr)) !important; gap: 28px !important; }
+#site-footer .site-footer__col-heading { color: #fff !important; font-size: 18px !important; border: 0 !important; padding: 0 0 4px !important; }
+#site-footer .site-footer__list { gap: 12px !important; }
+#site-footer .site-footer__link { color: #fff !important; font-size: 15px !important; text-decoration: none !important; overflow-wrap: anywhere; }
+#site-footer .site-footer__link:hover, #site-footer .site-footer__link:focus-visible { text-decoration: underline !important; text-decoration-color: #fff !important; }
+#site-footer .site-footer__bottom { border-color: rgba(255,255,255,.22) !important; }
+#site-footer .site-footer__copyright, #site-footer .site-footer__badge { color: #fff !important; font-size: 14px !important; }
+#site-footer .site-footer__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
+#site-footer .footer-subscribe-wrapper { background: rgba(255,255,255,.09) !important; border: 1px solid rgba(255,255,255,.20) !important; box-shadow: none !important; border-radius: 18px !important; }
+#site-footer .footer-subscribe-title, #site-footer .footer-subscribe-desc, #site-footer .footer-subscribe-success, #site-footer .footer-subscribe-error { color: #fff !important; }
+#site-footer .footer-subscribe-input { min-width: 0 !important; }
+#site-footer .footer-subscribe-btn { background: #fff !important; color: #24476b !important; box-shadow: none !important; }
+#site-footer .footer-subscribe-btn span { color: #24476b !important; }
+#site-footer .footer-subscribe-btn:hover { background: #eaf1f8 !important; transform: none !important; }
+@media (max-width: 900px) {
+  #site-footer .site-footer__middle { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+}
+@media (max-width: 650px) {
+  #site-footer { padding-block: 36px max(24px,env(safe-area-inset-bottom)) !important; }
+  #site-footer .site-footer__top { gap: 24px !important; }
+  #site-footer .site-footer__middle { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 28px 20px !important; }
+  #site-footer .site-footer__subscribe-block { max-width: 100% !important; }
+  #site-footer .footer-subscribe-wrapper { padding: 16px !important; }
+  #site-footer .footer-subscribe-input { width: 100% !important; }
+  #site-footer .footer-subscribe-btn { padding-inline: 14px !important; }
+  #site-footer .site-footer__bottom { align-items: flex-start !important; gap: 12px !important; }
+}
+
+/* Homepage team: portrait-only architectural silhouettes, four across; native swipe on small screens. */
+#team .home-team-portraits {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(12px,2vw,24px);
+  align-items: start; margin: 0; padding: 0;
+}
+#team .home-team-portrait {
+  margin: 0; min-width: 0; aspect-ratio: 4 / 5; overflow: hidden;
+  border-radius: 38% 9% 29% 9% / 23% 7% 18% 7%;
+  background: #eef1f3; box-shadow: 0 4px 18px rgba(11,31,58,.08);
+}
+#team .home-team-portrait:nth-child(even) {
+  border-radius: 9% 38% 9% 29% / 7% 23% 7% 18%;
+  margin-top: clamp(12px,1.3vw,22px);
+}
+#team .home-team-portrait img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center; }
+#team .home-team-portraits:focus-visible { outline: 3px solid #24476b; outline-offset: 5px; }
+@media (max-width: 768px) {
+  #team .home-team-portraits {
+    display: grid; grid-auto-flow: column; grid-auto-columns: min(74vw, 280px);
+    grid-template-columns: none; gap: 14px; overflow-x: auto; padding: 6px 4px 16px;
+    scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: thin;
+  }
+  #team .home-team-portrait { scroll-snap-align: start; }
+  #team .home-team-portrait:nth-child(even) { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #team .home-team-portraits { scroll-behavior: auto; }
+  #team .home-team-portrait { animation: none; transition: none; }
+}
+
+/* White homepage, preserving the colored liquid cards and the Hive footer. */
+html:has(#overview), body:has(#overview), body:has(#overview) .landing,
+body:has(#overview) .original-composition, body:has(#overview) #overview,
+body:has(#overview) .hero-runway, body:has(#overview) .hero-sheet {
+  background: #fff !important; background-color: #fff !important; color: #111 !important;
+}
+body:has(#overview) #overview::before, body:has(#overview) #overview::after,
+body:has(#overview) #work::before, body:has(#overview) #work::after { display: none !important; }
+body:has(#overview) #overview .hero-h1, body:has(#overview) #overview .hero-tag-first {
+  color: #111 !important; -webkit-text-fill-color: #111 !important; text-shadow: none !important;
+}
+body:has(#overview) #overview .hero-tag-last-word, body:has(#overview) #overview .hero-typing-word span {
+  color: #24476b !important; -webkit-text-fill-color: #24476b !important; text-shadow: none !important;
+}
+body:has(#overview) #overview .hero-subtext { color: #222 !important; -webkit-text-fill-color: #222 !important; text-shadow: none !important; }
+body:has(#overview) #overview .hero-explore-link, body:has(#overview) #overview .hero-explore-link * { color: #24476b !important; -webkit-text-fill-color: #24476b !important; }
+body:has(#overview) .site-header { background: transparent !important; }
+body:has(#overview) #services, body:has(#overview) #security, body:has(#overview) #work, body:has(#overview) #team, body:has(#overview) #faq { background: #fff !important; color: #111 !important; }
+body:has(#overview) #work .section-rule-heading, body:has(#overview) #work .section-rule-lead, body:has(#overview) #work .section-rule-label,
+body:has(#overview) #work .hd-section-title, body:has(#overview) #work .hd-section-sub, body:has(#overview) #work .hd-section-eyebrow { color: #111 !important; }
+/* Distinct restrained crystal colors, considerably lighter than former ink/teal. */
+.page-work-content .wide-card.liquid--cloud { background: linear-gradient(140deg,#c4d6e5,#e5edf3) !important; }
+.page-work-content .wide-card.liquid--mint { background: linear-gradient(140deg,#b8d6ca,#e4f0e9) !important; }
+.page-work-content .wide-card.liquid--peach { background: linear-gradient(140deg,#edc5b4,#f5e1d5) !important; }
+.page-work-content .wide-card.liquid--lilac { background: linear-gradient(140deg,#cfc3df,#eae1f2) !important; }
+.page-work-content .wide-card[data-mode="light"] .wide-card__title,
+.page-work-content .wide-card[data-mode="light"] .wide-card__desc,
+.page-work-content .wide-card[data-mode="light"] .wide-card__eyebrow { color: #111 !important; }
+
+/* Studio concepts: matte cool slate surface with separate liquid project cards. */
+body:has(#overview) #work { background: #24476b !important; background-image: none !important; color: #fff !important; }
+body:has(#overview) #work .hd-section-title, body:has(#overview) #work .hd-section-title .hd-accent-navy, body:has(#overview) #work .hd-section-sub, body:has(#overview) #work .hd-section-eyebrow { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+body:has(#overview) #work .wide-card.liquid--cloud { background: linear-gradient(140deg,#c4d6e5,#e5edf3) !important; }
+body:has(#overview) #work .wide-card.liquid--mint { background: linear-gradient(140deg,#b8d6ca,#e4f0e9) !important; }
+body:has(#overview) #work .wide-card.liquid--peach { background: linear-gradient(140deg,#edc5b4,#f5e1d5) !important; }
+body:has(#overview) #work .wide-card.liquid--lilac { background: linear-gradient(140deg,#cfc3df,#eae1f2) !important; }
+body:has(#overview) #work .wide-card[data-mode="light"] .wide-card__title,
+body:has(#overview) #work .wide-card[data-mode="light"] .wide-card__desc,
+body:has(#overview) #work .wide-card[data-mode="light"] .wide-card__eyebrow { color: #111 !important; }
+
+
+/* Public matte graphite palette balance: preserve slate hero and real artwork. */
+body:has(#overview) #work { background:#24476b!important; background-image:none!important; color:#fff!important; }
+body:has(#overview) #work .hd-btn-secondary { background:#f4f4f2!important; background-image:none!important; border-color:#f4f4f2!important; color:#17191b!important; box-shadow:none!important; }
+body:has(#overview) #work .hd-btn-secondary * { color:#17191b!important; -webkit-text-fill-color:#17191b!important; }
+body:has(#overview) #work .hd-btn-secondary:hover { background:#fff!important; box-shadow:none!important; }
+body:has(#overview) #team .hd-accent-navy {color:#17191b!important;-webkit-text-fill-color:#17191b!important;}
+body:has(#overview) #team .hd-btn-azure {background:#24272a!important;background-image:none!important;border-color:#24272a!important;color:#fff!important;box-shadow:none!important;}
+body:has(#overview) #team .hd-btn-azure * {color:#fff!important;-webkit-text-fill-color:#fff!important;}
+/* The shared public footer is not rendered by owner/admin/portal routes. */
+#site-footer {background:#191c1f!important;background-image:none!important;color:#fff!important;}
+#site-footer .footer-subscribe-btn,#site-footer .footer-subscribe-btn span {color:#191c1f!important;-webkit-text-fill-color:#191c1f!important;}
+#site-footer .footer-subscribe-btn:hover {background:#eaeae8!important;}

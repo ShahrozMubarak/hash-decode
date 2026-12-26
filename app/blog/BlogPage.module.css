@@ -1,0 +1,50 @@
+.journal { max-width:1440px; }
+.accent { color:#24476b!important; }
+.notes { margin-top:clamp(36px,6vw,74px); }
+.noteList { border-top:1px solid #dbe3e9; }
+.note { border-bottom:1px solid #dbe3e9; }
+.noteLink { display:grid; grid-template-columns:58px minmax(0,1fr) auto; min-height:150px; align-items:center; gap:clamp(18px,3.2vw,48px); padding:clamp(20px,3vw,36px) 0; color:#111!important; text-decoration:none!important; }
+.noteLink:has(.thumbnail) { grid-template-columns:58px minmax(0,1fr) minmax(160px,240px) auto; }
+.noteLink:hover .arrow { transform:translate(3px,-3px); }
+.number { color:#24476b; font-size:18px; font-weight:650; align-self:start; padding-top:4px; }
+.noteText { min-width:0; }
+.category { margin:0 0 8px; color:#24476b!important; font-size:15px; font-weight:640; letter-spacing:-.015em; display:inline-block; }
+.noteText h2,.noteText h3 { font-family:inherit; margin:0; font-size:clamp(24px,3.3vw,45px); letter-spacing:-.05em; line-height:1.1; font-weight:700; color:#111!important; }
+.noteText p { font-size:16px; line-height:1.5; color:#263745; margin:10px 0 12px; max-width:65ch; overflow-wrap:anywhere; }
+.meta { display:flex; align-items:center; flex-wrap:wrap; gap:8px 18px; color:#263745; font-size:14px; font-weight:520; line-height:1.45; }
+.meta .category { margin:0; }
+.arrow { color:#24476b; transition:transform .2s ease; flex:none; align-self:center; }
+.thumbnail { aspect-ratio:16/10; width:100%; border-radius:12px; overflow:hidden; background:#edf2f5; }
+.thumbnail img { display:block; width:100%; height:100%; object-fit:cover; }
+.simpleLink { display:inline-flex; align-items:center; gap:8px; min-height:44px; color:#24476b!important; text-decoration:none!important; font-weight:650; font-size:15px; }
+.simpleLink:hover { text-decoration:underline!important; }
+.noteLink:focus-visible,.simpleLink:focus-visible { outline:2px solid #24476b; outline-offset:4px; border-radius:4px; }
+.empty { padding:clamp(28px,5vw,56px); border-radius:20px; background:#edf2f5; color:#24476b; max-width:720px; }
+.empty h2 { font-size:clamp(26px,3vw,38px); line-height:1.12; font-weight:700; color:#111; letter-spacing:-.04em; margin:14px 0; }
+.empty p { font-size:17px; line-height:1.55; color:#263745; max-width:52ch; }
+.articleHeader { margin-bottom:clamp(32px,5vw,64px); max-width:1000px; margin-inline:auto; }
+.articleIntro { margin-top:clamp(24px,4vw,52px); border-bottom:1px solid #dbe3e9; padding-bottom:clamp(28px,4vw,50px); }
+.articleIntro h1 { font-size:clamp(44px,7vw,96px); line-height:1.02; letter-spacing:-.068em; font-weight:730; margin:16px 0 0; color:#111!important; overflow-wrap:anywhere; }
+.featured { width:min(100%,1000px); border-radius:20px; overflow:hidden; margin:0 auto clamp(25px,4vw,58px); }
+.featured img { display:block; width:100%; height:auto; }
+.prose { max-width:72ch; margin-inline:auto; min-width:0; }
+.prose h2 { font-size:clamp(27px,3vw,42px); font-weight:700; line-height:1.14; letter-spacing:-.045em; margin:clamp(28px,4vw,48px) 0 12px; color:#111!important; }
+.prose p { font-size:clamp(17px,1.6vw,20px); line-height:1.7; margin:0 0 24px; color:#263745; overflow-wrap:anywhere; white-space:pre-wrap; }
+.code { white-space:pre; overflow-x:auto; padding:20px; border-radius:12px; background:#172f45; color:#fff; font-family:var(--mono,monospace); font-size:14px; line-height:1.65; margin:24px 0; }
+.source { border-top:1px solid #dbe3e9; padding-top:14px; margin-top:28px!important; }
+.related { max-width:1000px; margin:clamp(50px,7vw,90px) auto 0; }
+.related > h2 { font-size:clamp(32px,4vw,55px); font-weight:700; line-height:1.1; margin:0 0 24px; letter-spacing:-.055em; color:#111!important; }
+.related .noteText h3 { font-size:clamp(24px,3vw,36px); }
+.journal :global(.reading-progress-bar) { transition:width 80ms ease-out; background-color:#24476b!important; }
+@media(max-width:720px) {
+  .noteLink,.noteLink:has(.thumbnail) { grid-template-columns:28px minmax(0,1fr) auto; gap:10px; padding:23px 0; }
+  .number { font-size:14px; }
+  .noteLink .thumbnail { grid-column:2; width:min(100%,210px); }
+  .noteLink:has(.thumbnail) .arrow { grid-column:3; grid-row:1; }
+  .noteText h2,.noteText h3 { font-size:27px; }
+  .noteText p { font-size:15px; }
+  .arrow { width:20px; }
+  .articleIntro h1 { font-size:clamp(42px,10vw,60px); }
+  .meta { gap:6px 13px; }
+}
+@media(prefers-reduced-motion:reduce) { .arrow { transition:none; transform:none!important; } .journal :global(.reading-progress-bar) { transition:none!important; } }

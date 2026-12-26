@@ -1,93 +1,39 @@
-'use client';
-
 import { defaultFounders, type Founder } from '@/lib/studio-defaults';
-import WideCard from './WideCard';
-import type { LiquidPalette } from './Liquid';
+import { founderName, founderLinkedIn, founderInstagram } from '@/lib/public-founder';
+import { ArrowUpRight, Plus } from 'lucide-react';
+import styles from './AboutTeamGrid.module.css';
+
+// Use the approved website portraits for the four original team photos. A
+// distinct CMS-provided image remains authoritative for any later profile edit.
+const portraits: Readonly<Record<string, string>> = {
+  '/team/shahroz.jpeg': '/team/homepage-portraits-v3/shahroz.jpg',
+  '/team/junaid.jpeg': '/team/homepage-portraits-v3/junaid.jpg',
+  '/team/shahmeer.jpeg': '/team/homepage-portraits-v3/shahmeer.jpg',
+  '/team/fawad.jpeg': '/team/homepage-portraits-v3/fawad.jpg',
+};
 
 export default function AboutTeamGrid({ founders }: { founders?: Founder[] }) {
-  const list = (founders && founders.length > 0) ? founders : defaultFounders;
-  const palettes: LiquidPalette[] = ['midnight', 'mint', 'peach', 'teal'];
-
+  const list = (founders?.length ? founders : defaultFounders).map(founder => founder.id === 'shahroz-dogar' ? { ...founder, name: founderName, url: founderLinkedIn } : founder);
   return (
-    <div
-      className="about-founders-wide-stack"
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 'var(--s-5)',
-        marginTop: 'var(--s-6)',
-        width: '100%',
-      }}
-    >
-      {list.map((founder, idx) => {
-        const palette = palettes[idx % palettes.length];
-        const isDark = palette === 'midnight' || palette === 'teal';
-
-        return (
-          <WideCard
-            key={founder.id || founder.name}
-            palette={palette}
-            reverse={idx % 2 === 1}
-            eyebrow={founder.role}
-            title={founder.name}
-            desc={
-              <>
-                <p style={{ margin: 0 }}>{founder.bio}</p>
-                {founder.quote && (
-                  <p className="desktop-only-quote" style={{ margin: '8px 0 0', fontStyle: 'italic', opacity: 0.85 }}>
-                    “{founder.quote}”
-                  </p>
-                )}
-              </>
-            }
-            linkText={founder.url ? 'Connect on LinkedIn ›' : undefined}
-            linkHref={founder.url || 'https://linkedin.com/company/hash-decode'}
-            visual={
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: '100%',
-                  height: '100%',
-                  padding: '16px',
-                }}
-              >
-                <div
-                  className="founder-photo-frame"
-                  style={{
-                    width: '100%',
-                    maxWidth: '345px',
-                    aspectRatio: '4 / 5',
-                    borderRadius: '24px',
-                    overflow: 'hidden',
-                    background: 'rgba(0,0,0,0.06)',
-                    border: isDark
-                      ? '1px solid rgba(255, 255, 255, 0.12)'
-                      : '1px solid rgba(0, 0, 0, 0.08)',
-                    boxShadow: '0 20px 40px rgba(0, 0, 0, 0.18)',
-                  }}
-                >
-                  <img
-                    src={founder.image}
-                    alt={founder.name}
-                    width={819}
-                    height={1024}
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                      display: 'block',
-                    }}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-              </div>
-            }
-          />
-        );
-      })}
+    <div className={styles.grid} aria-label="Studio leadership">
+      {list.map(founder => (
+        <article className={styles.member} key={founder.id || founder.name} id={founder.id === 'shahroz-dogar' ? 'shahroz-mubarak' : undefined}>
+          <div className={styles.portrait}>
+            <img src={portraits[founder.image] || founder.image} alt={founder.name} width={560} height={700} loading="lazy" decoding="async" />
+          </div>
+          <div className={styles.info}>
+            <h3>{founder.name}</h3>
+            <p className={styles.role}>{founder.role}</p>
+            <details className={styles.details}>
+              <summary>Profile <Plus size={17} aria-hidden="true" /></summary>
+              <p>{founder.bio}</p>
+              {founder.quote && <blockquote>“{founder.quote}”</blockquote>}
+            </details>
+            {founder.url && <a href={founder.url} target="_blank" rel="noopener noreferrer" className={styles.link}>{founder.id === 'shahroz-dogar' ? 'LinkedIn' : 'Connect'} <ArrowUpRight size={15} aria-hidden="true" /></a>}
+            {founder.id === 'shahroz-dogar' && <a href={founderInstagram} target="_blank" rel="noopener noreferrer" className={styles.link}>Instagram <ArrowUpRight size={15} aria-hidden="true" /></a>}
+          </div>
+        </article>
+      ))}
     </div>
   );
 }

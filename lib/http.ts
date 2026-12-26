@@ -23,8 +23,8 @@ export function failure(error: unknown) {
   const config = error instanceof ConfigurationError;
   const status = known ? error.status : 503;
   const code = known ? error.code : config ? 'CONFIGURATION' : 'UNAVAILABLE';
-  const detail = error instanceof Error ? error.message : String(error);
-  console.error(JSON.stringify({ requestId, code, status, detail }));
+  // Do not log raw provider/database errors, request bodies or possible connection details.
+  console.error(JSON.stringify({ requestId, code, status }));
   return Response.json(
     {
       ok: false,
@@ -43,70 +43,32 @@ export function failure(error: unknown) {
 }
 
 export function assertOrigin(req: Request) {
+  const reject = () => new HttpError(403, 'ORIGIN', 'Request denied.');
   const originHeader = req.headers.get('origin');
-  if (!originHeader) {
-    throw new HttpError(403, 'ORIGIN', 'Request denied.');
-  }
-
-  let originUrl: URL;
-  let targetUrl: URL;
-  try {
-    originUrl = new URL(originHeader);
-    targetUrl = new URL(req.url);
-  } catch {
-    throw new HttpError(403, 'ORIGIN', 'Request denied.');
-  }
-
-  const originHost = originUrl.host.toLowerCase();
-  const targetHost = targetUrl.host.toLowerCase();
-
-  const allowedHosts = new Set<string>([
-    'hashdecode.com',
-    'www.hashdecode.com',
-    'localhost:3000',
-    '127.0.0.1:3000',
-    'localhost:3001',
-    '127.0.0.1:3001',
-    'localhost:3002',
-    '127.0.0.1:3002',
-    'localhost:5000',
-    '127.0.0.1:5000',
-    'localhost:5173',
-    '127.0.0.1:5173',
-  ]);
-  if (targetHost) allowedHosts.add(targetHost);
-  if (/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(originHost)) {
-    allowedHosts.add(originHost);
-  }
-
-  if (process.env.APP_ORIGIN) {
+  if (!originHeader) throw reject();
+  let origin: URL, target: URL;
+  try { origin = new URL(originHeader); target = new URL(req.url); }
+  catch { throw reject(); }
+  // Browser Origin is a canonical scheme + authority, not a path, userinfo or forwarded header.
+  if (!['http:', 'https:'].includes(origin.protocol) || originHeader !== origin.origin) throw reject();
+  const configured = new Set<string>();
+  const add = (value: string | undefined, hostOnly = false) => {
+    if (!value) return;
     try {
-      allowedHosts.add(new URL(process.env.APP_ORIGIN).host.toLowerCase());
-    } catch {}
-  }
-  if (process.env.VERCEL_URL) {
-    allowedHosts.add(process.env.VERCEL_URL.trim().toLowerCase());
-  }
-  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
-    allowedHosts.add(process.env.VERCEL_PROJECT_PRODUCTION_URL.trim().toLowerCase());
-  }
-
-  const forwardedHost = req.headers.get('x-forwarded-host')?.split(',')[0]?.trim().toLowerCase();
-  const hostHeader = req.headers.get('host')?.split(',')[0]?.trim().toLowerCase();
-
-  const isVercelPreview =
-    originHost.endsWith('.vercel.app') &&
-    ((forwardedHost && originHost === forwardedHost) ||
-      (hostHeader && originHost === hostHeader) ||
-      originHost.includes('hash-decode'));
-
-  if (!allowedHosts.has(originHost) && !isVercelPreview) {
-    throw new HttpError(403, 'ORIGIN', 'Request denied.');
-  }
+      const url = new URL(hostOnly ? 'https://' + value.trim() : value.trim());
+      if (['http:', 'https:'].includes(url.protocol) && !url.username && !url.password) configured.add(url.origin);
+    } catch { /* invalid configuration cannot expand origins */ }
+  };
+  add(process.env.APP_ORIGIN);
+  add(process.env.VERCEL_URL, true);
+  add(process.env.VERCEL_PROJECT_PRODUCTION_URL, true);
+  const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(origin.hostname);
+  if (process.env.NODE_ENV === 'production' && (isLocal || origin.protocol !== 'https:') && !configured.has(origin.origin)) throw reject();
+  if (origin.origin !== target.origin && !configured.has(origin.origin)) throw reject();
 }
 
 export async function readJson(req: Request, max = 20480): Promise<Record<string, unknown>> {
-  if (!req.headers.get('content-type')?.startsWith('application/json'))
+  if (req.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json')
     throw new HttpError(415, 'CONTENT_TYPE', 'Send a JSON request.');
   const reader = req.body?.getReader();
   if (!reader) throw new HttpError(400, 'INPUT', 'Missing request body.');

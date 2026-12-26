@@ -1,0 +1,85 @@
+/* A tiny, inert top-center island: real feedback, never a navigation splash. */
+.host { display: contents; }
+.container {
+  position: fixed;
+  z-index: 1500;
+  top: calc(env(safe-area-inset-top, 0px) + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 28px);
+  pointer-events: none;
+}
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  max-width: min(320px, calc(100vw - 28px));
+  padding-inline: 11px;
+  border-radius: 999px;
+  background: #172435;
+  border: 1px solid #354760;
+  color: #fff;
+  box-shadow: 0 4px 12px #142d4925;
+  font-family: var(--font-sans, var(--font-body), Inter, system-ui, sans-serif);
+  font-weight: 650;
+  font-size: 12.5px;
+  line-height: 1;
+  letter-spacing: -.02em;
+  animation: popIn .23s cubic-bezier(.18,.78,.3,1) both;
+}
+.icon { flex: none; color: #b9d5ee; }
+.pill[data-kind='success'] .icon { color: #a6dec2; }
+.pill[data-kind='error'] .icon { color: #ffb3a9; }
+.label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.container[data-toast-phase='leaving'] .pill { animation: popOut .2s cubic-bezier(.4,0,.7,.4) both; }
+@keyframes popIn { from { opacity: 0; transform: translate3d(0,-7px,0) scale(.88,.84); } to { opacity:1; transform: none; } }
+@keyframes popOut { to { opacity:0; transform: translate3d(0,-6px,0) scale(.9,.84); } }
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  padding: 0;
+  margin: -1px;
+  border: 0;
+  pointer-events: none;
+}
+
+/* Shift the actual center link group, preserving the original transform (and
+   clickable areas). Header height and body layout never change. On mobile, only
+   the visible brand/menu targets move slightly, remaining fully operable. */
+.host ~ :global(header [data-hd-toast-shift='desktop']),
+.host ~ :global(.site-header .ronin-links) {
+  translate: 0 0;
+  transition: translate .24s cubic-bezier(.2,.75,.25,1) !important;
+}
+:global(html[data-hd-toast-active='true']) .host ~ :global(header [data-hd-toast-shift='desktop']),
+:global(html[data-hd-toast-active='true']) .host ~ :global(.site-header .ronin-links) {
+  translate: 0 16px;
+}
+@media (max-width: 900px) {
+  .host ~ :global(header [data-hd-toast-shift='mobile']),
+  .host ~ :global(.site-header .ronin-brand-wrap),
+  .host ~ :global(.site-header .ronin-actions) {
+    translate: 0 0;
+    transition: translate .24s cubic-bezier(.2,.75,.25,1) !important;
+  }
+  :global(html[data-hd-toast-active='true']) .host ~ :global(header [data-hd-toast-shift='mobile']),
+  :global(html[data-hd-toast-active='true']) .host ~ :global(.site-header .ronin-brand-wrap),
+  :global(html[data-hd-toast-active='true']) .host ~ :global(.site-header .ronin-actions) {
+    translate: 0 14px;
+  }
+  .pill { max-width: min(260px, calc(100vw - 28px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pill { animation: none !important; }
+  .host ~ :global(header [data-hd-toast-shift]),
+  .host ~ :global(.site-header .ronin-links),
+  .host ~ :global(.site-header .ronin-brand-wrap),
+  .host ~ :global(.site-header .ronin-actions) { transition: none !important; }
+}

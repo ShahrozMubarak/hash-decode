@@ -1,5 +1,5 @@
 export const faq=[
- ['How much does a project cost?','We price the agreed scope. The number of workflows, integrations and review requirements all affect the quote. Our estimator gives you a starting range before you send a brief.'],
+ ['How much does a project cost?','We price the agreed scope. The number of workflows, integrations and review requirements all affect the quote. Share your brief with us for a tailored quote.'],
  ['How long does a build take?','We set milestones after reviewing your requirements and dependencies. If you have a launch date, include it in your brief so we can identify what fits the first release.'],
  ['Who owns the source code?','We agree source ownership and third-party licences in the proposal. Handover covers repository access, deployment instructions and the accounts you need to run the software.'],
  ['Can you review an existing application?','Yes. Share the stack, the issue and who can authorise access. We agree the review boundaries before testing and provide findings your team can act on.'],

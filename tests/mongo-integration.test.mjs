@@ -15,6 +15,8 @@ const uri = process.env.TEST_MONGODB_URI;
 test('MongoDB route integration (isolated disposable database)', { skip: !uri }, async t => {
   process.env.MONGODB_URI = uri; process.env.MONGODB_DB_NAME = 'hashdecode_test_' + randomUUID().replaceAll('-', '') + '_dev';
   process.env.APP_ENV = 'development'; delete process.env.VERCEL_ENV; delete process.env.VERCEL;
+  // Explicitly exercise the existing owner flow only in this synthetic disposable DB.
+  process.env.NODE_ENV = 'test';
   process.env.ENCRYPTION_KEY = 'cd'.repeat(32); process.env.APP_ORIGIN = 'https://hashdecode.test';
   delete process.env.RESEND_API_KEY; delete process.env.EMAIL_FROM; delete process.env.EMAIL_TO;
   const db = await getDb(); await setup(db);

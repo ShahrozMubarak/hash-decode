@@ -1,9 +1,12 @@
-import { entries } from '@/lib/cms';
+import { publicPosts } from '@/lib/public-posts';
+import { founderName, founderLinkedIn, founderInstagram, publisherName } from '@/lib/public-founder';
 import { meta, origin } from '@/lib/meta';
 import { notFound } from 'next/navigation';
 import ReadingProgressBar from '@/components/studio/ReadingProgressBar';
-import BottomCta from '@/components/studio/BottomCta';
-import { ArrowLeft, ArrowUpRight, Calendar, Clock, Tag } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import editorial from '@/components/studio/EditorialInterior.module.css';
+import styles from '../BlogPage.module.css';
 
 export const revalidate = 300;
 
@@ -21,6 +24,7 @@ function formatDate(isoOrTimestamp?: string | number): string {
   if (!isoOrTimestamp) return 'Recent release';
   try {
     const d = new Date(isoOrTimestamp);
+    if (!Number.isFinite(d.getTime())) return 'Recent release';
     return d.toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
@@ -33,21 +37,37 @@ function formatDate(isoOrTimestamp?: string | number): string {
 
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
-  const posts = await entries('post');
+  const posts = await publicPosts();
   const p = posts.find((x) => x.id === slug);
   if (!p) {
     return { title: 'Note not found | Hash Decode', robots: { index: false } };
   }
-  return meta(
-    `${p.title} | Hash Decode Engineering Notes`,
-    p.body.replace(/\s+/g, ' ').slice(0, 156),
-    `/blog/${p.id}`
-  );
+  if ('author' in p) {
+    const base = meta(p.title, p.description, `/blog/${p.id}`);
+    const title = `${p.title} | Hash Decode`;
+    const image = origin && !p.image.endsWith('.svg') ? new URL(p.image, origin).href : undefined;
+    return {
+      ...base,
+      title,
+      authors: [{ name: founderName, url: founderLinkedIn }],
+      openGraph: {
+        ...base.openGraph,
+        title,
+        type: 'article' as const,
+        authors: [founderName],
+        publishedTime: p.publicationDate,
+        modifiedTime: p.publicationDate,
+        ...(image ? { images: [{ url: image, alt: p.title }] } : {}),
+      },
+      twitter: { ...base.twitter, title, ...(image ? { images: [image] } : {}) },
+    };
+  }
+  return meta(`${p.title} | Hash Decode Engineering Notes`, p.body.replace(/\s+/g, ' ').slice(0, 156), `/blog/${p.id}`);
 }
 
 export default async function Post({ params }: Props) {
   const { slug } = await params;
-  const allPosts = await entries('post');
+  const allPosts = await publicPosts();
   const p = allPosts.find((x) => x.id === slug);
 
   if (!p) notFound();
@@ -61,158 +81,84 @@ export default async function Post({ params }: Props) {
   const fallbackPosts = otherPosts.filter((x) => !sameTagPosts.includes(x));
   const relatedPosts = [...sameTagPosts, ...fallbackPosts].slice(0, 2);
 
+  const updated = p.updated ? new Date(p.updated) : null;
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: p.title,
-    author: {
-      '@type': 'Organization',
-      name: 'Hash Decode',
-    },
-    mainEntityOfPage: `${origin}/blog/${p.id}`,
-    ...(p.updated ? { dateModified: new Date(p.updated).toISOString() } : {}),
+    author: 'author' in p ? {
+      '@type': 'Person', name: p.author, sameAs: [founderLinkedIn, founderInstagram],
+      ...(origin ? { '@id': `${origin}/about#shahroz-mubarak`, url: `${origin}/about` } : {}),
+      worksFor: { '@type': 'Organization', name: publisherName },
+    } : { '@type': 'Organization', name: publisherName },
+    publisher: { '@type': 'Organization', name: publisherName, ...(origin ? { '@id': `${origin}/#organization`, url: origin } : {}) },
+    ...(origin ? { mainEntityOfPage: `${origin}/blog/${p.id}`, ...(p.image ? { image: new URL(p.image, origin).href } : {}) } : {}),
+    ...('description' in p ? { description: p.description, datePublished: p.publicationDate } : {}),
+    ...(updated && Number.isFinite(updated.getTime()) ? { dateModified: updated.toISOString() } : {}),
   };
 
   // Parse body text into structured blocks
   const rawBlocks = p.body.split(/\n\s*\n/).filter(Boolean);
 
   return (
-    <article className="wrap interior page-article-wrap">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }}
-      />
+    <article className={`${editorial.page} ${styles.journal}`}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
       <ReadingProgressBar />
-
-      {/* Navigation back link */}
-      <div className="article-top-nav">
-        <a className="article-back-link" href="/blog">
-          <ArrowLeft size={16} aria-hidden="true" />
-          <span>All engineering notes</span>
-        </a>
+      <div className={styles.articleHeader}>
+        <Link className={styles.simpleLink} href="/blog"><ArrowLeft size={18} aria-hidden="true" /> All engineering notes</Link>
+        <header className={styles.articleIntro}>
+          <div className={styles.meta}>
+            <span className={styles.category}>{p.label || 'Engineering'}</span><span>{dateStr}</span>{'author' in p && <span>By {p.author}</span>}<span>{readTime}</span>
+          </div>
+          <h1>{p.title}</h1>
+        </header>
       </div>
 
-      {/* Centered Article Header */}
-      <header className="page-intro" data-reveal="fade">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-          <span style={{ fontSize: '13px', fontWeight: 600, padding: '4px 12px', borderRadius: '9999px', background: 'rgba(0,0,0,0.06)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-            <Tag size={12} aria-hidden="true" />
-            <span>{p.label || 'Engineering'}</span>
-          </span>
-          <span style={{ fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-            <Calendar size={13} aria-hidden="true" />
-            <span>{dateStr}</span>
-          </span>
-          <span style={{ fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-            <Clock size={13} aria-hidden="true" />
-            <span>{readTime}</span>
-          </span>
-        </div>
+      {p.image && <div className={styles.featured}><img width={1200} height={640} loading="lazy" decoding="async" alt={p.title} src={p.image} /></div>}
 
-        <h1 className="inner-hero-h1">
-          {p.title}.
-        </h1>
-      </header>
-
-      {/* Optional Featured Image */}
-      {p.image && (
-        <div style={{ maxWidth: '900px', margin: '0 auto var(--s-6)', borderRadius: '24px', overflow: 'hidden' }} data-reveal="up">
-          <img
-            width={1200}
-            height={640}
-            loading="lazy"
-          decoding="async"
-            alt={p.title}
-            src={p.image}
-            style={{ width: '100%', height: 'auto', display: 'block' }}
-          />
-        </div>
-      )}
-
-      {/* Article Body Copy: 680px Reading Column */}
-      <div className="article-prose-container" data-reveal="up">
+      <div className={styles.prose}>
         {rawBlocks.map((block, idx) => {
           const trimmed = block.trim();
-
-          // Check if fenced code block
+          // Preserve the original article blocks and interpretation.
           if (trimmed.startsWith('```') && trimmed.endsWith('```')) {
             const lines = trimmed.split('\n');
             const codeContent = lines.slice(1, -1).join('\n');
-            return (
-              <pre key={idx} className="article-code-block">
-                <code>{codeContent}</code>
-              </pre>
-            );
+            return <pre key={idx} className={styles.code}><code>{codeContent}</code></pre>;
           }
-
-          // Section heading
           if (trimmed.length < 80 && !trimmed.includes('.') && !trimmed.startsWith('-')) {
-            return (
-              <h2 key={idx} className="article-section-heading">
-                {trimmed}
-              </h2>
-            );
+            return <h2 key={idx}>{trimmed}</h2>;
           }
-
-          return (
-            <p key={idx} className="article-paragraph">
-              {trimmed}
-            </p>
-          );
+          return <p key={idx}>{trimmed}</p>;
         })}
-
+        {'projectSlug' in p && <p className={styles.source}><Link href={`/portfolio/${p.projectSlug}`} className={styles.simpleLink}>Explore this project <ArrowUpRight size={16} aria-hidden="true" /></Link></p>}
         {p.url && (
-          <p style={{ marginTop: 'var(--s-4)', fontSize: '14px', fontWeight: 600 }}>
-            <a href={p.url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', textDecoration: 'none', color: '#000000' }}>
-              <span>External source / reference</span>
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
+          <p className={styles.source}>
+            <a href={p.url} target="_blank" rel="noopener noreferrer" className={styles.simpleLink}>External source / reference <ArrowUpRight size={16} aria-hidden="true" /></a>
           </p>
         )}
       </div>
 
-      {/* Related Posts */}
       {relatedPosts.length > 0 && (
-        <section style={{ margin: 'var(--s-8) 0' }} data-reveal="up">
-          <div className="section-head-rule">
-            <span className="section-rule-label">Keep reading</span>
-            <h2 className="section-rule-heading">
-              Related notes.
-            </h2>
-          </div>
-          <div className="blog-cards-grid" data-stagger>
-            {relatedPosts.map((rp) => (
-              <article key={rp.id} className="blog-card" data-reveal="up">
-                <a href={`/blog/${rp.id}`} style={{ textDecoration: 'none', color: 'inherit', display: 'flex', flexDirection: 'column', height: '100%', padding: 'var(--s-4)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 600, padding: '2px 8px', borderRadius: '6px', background: 'rgba(0,0,0,0.06)' }}>
-                      {rp.label || 'Engineering'}
-                    </span>
-                    <span style={{ fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                      <Clock size={13} aria-hidden="true" />
-                      <span>{calculateReadTime(rp.body)}</span>
-                    </span>
-                  </div>
-                  <h3 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 8px 0' }}>{rp.title}</h3>
-                  <p style={{ fontSize: '14px', lineHeight: 1.5, margin: '0 0 16px 0', flexGrow: 1 }}>
-                    {rp.body.replace(/\s+/g, ' ').slice(0, 110)}...
-                  </p>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid rgba(0,0,0,0.06)', paddingTop: '12px', fontSize: '13px', fontWeight: 600 }}>
-                    <span>{formatDate(rp.updated)}</span>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                      <span>Read note</span>
-                      <ArrowUpRight size={15} aria-hidden="true" />
-                    </span>
-                  </div>
-                </a>
+        <section className={styles.related} aria-labelledby="related-notes-heading">
+          <h2 id="related-notes-heading">Related notes.</h2>
+          <div className={styles.noteList}>
+            {relatedPosts.map((rp, i) => (
+              <article className={styles.note} key={rp.id}>
+                <Link className={styles.noteLink} href={`/blog/${rp.id}`}>
+                  <span className={styles.number} aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  <div className={styles.noteText}><span className={styles.category}>{rp.label || 'Engineering'}</span><h3>{rp.title}</h3><p>{rp.body.replace(/\s+/g, ' ').slice(0, 110)}...</p><div className={styles.meta}><span>{formatDate(rp.updated)}</span><span>{calculateReadTime(rp.body)}</span></div></div>
+                  <ArrowUpRight className={styles.arrow} size={24} aria-hidden="true" />
+                </Link>
               </article>
             ))}
           </div>
         </section>
       )}
 
-      {/* Single Wide Ink CTA Card */}
-      <BottomCta />
+      <div className={editorial.cta}>
+        <div><h2>Start a project.</h2><p>Tell us what you&apos;re building. We&apos;ll tell you how we can help.</p></div>
+        <Link href="/contact" className={editorial.ctaLink}>Start a project <ArrowUpRight size={20} aria-hidden="true" /></Link>
+      </div>
     </article>
   );
 }

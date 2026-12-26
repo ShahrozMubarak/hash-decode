@@ -8,6 +8,8 @@ import { emailConfigured, mailBrief, sendMail } from '@/lib/notify';
 import { hashPassword, recoveryCodes, sha256, randomToken } from '@/lib/security-crypto.mjs';
 import { clearCmsCache } from '@/lib/cms';
 import { clearStudioDataCache } from '@/lib/studio-data';
+import { conceptControlUpdateSchema, conceptSettingId } from '@/lib/concept-controls';
+import { clearConceptControlsCache, readConceptControls, writeConceptControl } from '@/lib/concept-controls-data';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 const editable = ['projects', 'founders', 'posts'] as const;
@@ -27,6 +29,7 @@ export async function GET(req: Request) {
       const logs = await db.collection('auditLogs').find({}, { projection: { _id: 0 } }).sort({ createdAt: -1 }).limit(100).toArray();
       return ok({ sessions: sessions.map(s => ({ ...s, current: s.tokenHash === session.tokenHash })), logs, twoFactor: true });
     }
+    if (action === 'concepts') return ok({ controls: await readConceptControls(db) });
     if (action === 'settings') return ok({ site: await db.collection('settings').findOne({ id: 'site' }, { projection: { _id: 0 } }), emailConfigured: emailConfigured() });
     if (['inquiries', 'projects', 'founders', 'posts', 'subscribers'].includes(action)) {
       const page = Math.max(1, Math.min(10000, Number(new URL(req.url).searchParams.get('page')) || 1));
@@ -36,17 +39,18 @@ export async function GET(req: Request) {
     }
     if (action !== 'overview') throw new HttpError(400, 'INPUT', 'Unknown view.');
     const since = new Date(Date.now() - 30 * 86400000);
-    const [newInquiries, projects, published, drafts, failedEmails, subscribers, attention, activity] = await Promise.all([
+    const [newInquiries, projects, published, drafts, failedEmails, subscribers, teamProfiles, attention, activity] = await Promise.all([
       db.collection('inquiries').countDocuments({ createdAt: { $gte: since }, status: { $ne: 'deleted' } }),
       db.collection('projects').countDocuments({ status: { $ne: 'deleted' } }),
       db.collection('posts').countDocuments({ status: 'published', $or: [{ publishAt: null }, { publishAt: { $lte: new Date() } }] }),
       db.collection('posts').countDocuments({ status: 'draft' }),
       db.collection('inquiries').countDocuments({ emailStatus: { $in: ['failed', 'skipped', 'pending'] }, status: { $ne: 'deleted' } }),
       db.collection('subscribers').countDocuments({ status: 'active' }),
+      db.collection('founders').countDocuments({ status: { $ne: 'deleted' } }),
       db.collection('inquiries').find({ status: { $ne: 'deleted' }, $or: [{ status: 'new' }, { emailStatus: { $in: ['failed', 'skipped', 'pending'] } }] }, { projection: { _id: 0, name: 1, topic: 1, emailStatus: 1 } }).sort({ createdAt: -1 }).limit(10).toArray(),
       db.collection('auditLogs').find({}, { projection: { _id: 0 } }).sort({ createdAt: -1 }).limit(10).toArray(),
     ]);
-    return ok({ counts: { 'Inquiries in 30 days': newInquiries, 'Portfolio projects': projects, 'Published posts': published, 'Draft posts': drafts, 'Emails needing attention': failedEmails, Subscribers: subscribers }, attention, activity });
+    return ok({ counts: { 'Inquiries in 30 days': newInquiries, 'Portfolio projects': projects, 'Published posts': published, 'Draft posts': drafts, 'Emails needing attention': failedEmails, Subscribers: subscribers, 'Team profiles': teamProfiles }, attention, activity });
   } catch (error) { return failure(error); }
 }
 export async function POST(req: Request) {
@@ -57,9 +61,10 @@ export async function POST(req: Request) {
     const action = field(d.action);
     if (action === 'reauth') {
       await enforceLimit(req, 'reauth', 5, 15 * 60000);
-      const owner = await db.collection<Owner>('adminUsers').findOne({ _id: 'owner' });
+      const owner = await db.collection<Owner>('adminUsers').findOne({ _id: 'owner', credentialVersion: session.credentialVersion });
       if (!owner || !(await consumeSecondFactor(owner, field(d.code), false))) throw new HttpError(401, 'REAUTH_FAILED', 'Verification failed. Use a fresh authenticator code.');
-      await db.collection('sessions').updateOne({ tokenHash: session.tokenHash }, { $set: { reauthenticatedAt: new Date() } });
+      const touched = await db.collection('sessions').updateOne({ tokenHash: session.tokenHash, credentialVersion: session.credentialVersion }, { $set: { reauthenticatedAt: new Date() } });
+      if (!touched.matchedCount) throw new HttpError(401, 'UNAUTHORIZED', 'Sign in to continue.');
       await audit(req, 'reauthenticated'); return ok({});
     }
     if (action === 'revokeSession') {
@@ -75,7 +80,7 @@ export async function POST(req: Request) {
       await db.collection('sessions').deleteMany({ ownerId: session.ownerId });
       const mail = await sendMail('Hash Decode: password changed', 'Your owner password changed. All owner sessions were revoked.');
       await audit(req, 'password_changed', 'owner', mail.emailStatus);
-      return ok({}, 200, { 'Set-Cookie': sessionCookie('', 0, ) });
+      return ok({}, 200, { 'Set-Cookie': sessionCookie('', 0, req) });
     }
     if (action === 'recovery') {
       requireRecent(session); const codes = recoveryCodes();
@@ -107,6 +112,13 @@ export async function POST(req: Request) {
       const result = await db.collection<{ id: string; status: string; notes: string; updatedAt: Date; statusHistory: { status: string; at: Date }[] }>('inquiries').updateOne({ id }, { $set: { status, notes, updatedAt: new Date() }, $push: { statusHistory: { status, at: new Date() } } });
       if (!result.matchedCount) throw new HttpError(404, 'NOT_FOUND', 'Inquiry not found.');
       await audit(req, 'inquiry_updated', id);
+    } else if (action === 'conceptControls') {
+      const parsed = conceptControlUpdateSchema.safeParse(d.data);
+      if (!parsed.success) throw new HttpError(400, 'INPUT', parsed.error.issues[0].message);
+      const { slug, ...control } = parsed.data;
+      const id = conceptSettingId(slug);
+      await writeConceptControl(db, slug, control);
+      await audit(req, 'concept_controls_updated', id);
     } else if (action === 'settings') {
       const parsed = settingsSchema.safeParse(d.data); if (!parsed.success) throw new HttpError(400, 'INPUT', parsed.error.issues[0].message);
       await db.collection('settings').updateOne({ id: 'site' }, { $set: { ...parsed.data, updatedAt: new Date() }, $setOnInsert: { createdAt: new Date() } }, { upsert: true });
@@ -138,7 +150,8 @@ export async function POST(req: Request) {
     } else throw new HttpError(400, 'INPUT', 'Unknown action.');
     clearCmsCache();
     clearStudioDataCache();
-    for (const path of ['/', '/shahroz', '/about', '/portfolio', '/blog', '/contact', '/sitemap.xml']) revalidatePath(path, 'layout');
+    clearConceptControlsCache();
+    for (const path of ['/', '/octo', '/about', '/portfolio', '/blog', '/contact', '/sitemap.xml']) revalidatePath(path, 'layout');
     return ok({});
   } catch (error) { return failure(error); }
 }

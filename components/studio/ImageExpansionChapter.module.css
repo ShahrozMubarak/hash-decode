@@ -1,0 +1,57 @@
+/* Native static fallback, including reduced motion/unavailable CSS timelines. */
+.chapter {position:relative;isolation:isolate;z-index:0!important;background:#fff;padding:0!important;margin-top:0!important;max-width:none!important;width:100%;}
+.stage {position:relative;width:100%;padding:clamp(28px,5vw,80px) clamp(15px,4vw,64px);}
+.frame {position:relative;width:min(100%,1320px);aspect-ratio:1672/941;margin:0 auto;border-radius:clamp(15px,2.2vw,29px);overflow:hidden;background:#294761;}
+.frame picture {display:block;width:100%;height:100%;}
+.frame img {display:block;width:100%;height:100%;object-fit:cover;}
+
+/* The dedicated runway allows the first viewport of the following chapter to
+   genuinely pass OVER the fully expanded image. No extra fake hold, no scroll
+   capture; at the same scroll coordinate the same pose is rendered in reverse. */
+@supports (animation-timeline:view()) {
+ @media(min-width:850px) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .chapter {
+   --expansion-rail:calc(73px + env(safe-area-inset-top,0px));
+   --expansion-view:calc(100svh - var(--expansion-rail));
+   height:260svh;
+   margin-bottom:-72svh;
+   view-timeline-name:--hd-expansion;
+   view-timeline-axis:block;
+   view-timeline-inset:var(--expansion-rail) 0px;
+  }
+  .stage {position:sticky;top:var(--expansion-rail);height:var(--expansion-view);padding:0;overflow:clip;isolation:isolate;}
+  .frame {
+   position:absolute;
+   inset:0;
+   width:100%;height:100%;aspect-ratio:auto;
+   margin:0;
+   overflow:hidden;
+   transform-origin:0 0;
+   animation:hdImageExpand 1s linear both;
+   animation-timeline:--hd-expansion;
+   animation-range:contain 0% contain 44%;
+  }
+  /* Next real content is the foreground, while our sticky image is its true
+     visible backdrop. The margin is exactly the overlay window, not a duplicate
+     placeholder or an invisible second section. */
+  .chapter + *, .chapter ~ :global([data-layered-scroll]) {position:relative;z-index:1!important;isolation:isolate;}
+ }
+ @media(max-width:849px) and (prefers-reduced-motion:no-preference), (pointer:coarse) and (prefers-reduced-motion:no-preference){
+  .stage {overflow:clip;}
+  .frame {animation:hdMobileApproach 1s linear both;animation-timeline:view();animation-range:entry 0% entry 98%;transform-origin:center;}
+ }
+}
+@keyframes hdImageExpand {
+ 0% {transform:translate3d(7%,35%,0) scale(.30);border-radius:86px;}
+ 42% {transform:translate3d(31%,17%,0) scale(.64);border-radius:44px;}
+ 65% {transform:translate3d(17%,11%,0) scale(.80);border-radius:25px;}
+ 100% {transform:translate3d(0,0,0) scale(1);border-radius:0;}
+}
+@keyframes hdMobileApproach {0% {transform:translateX(-7%) scale(.92);border-radius:42px;} 100% {transform:none;border-radius:15px;}}
+
+@media (max-width:400px){.frame{animation:none!important;transform:none!important;} }
+
+/* Economy and low bandwidth: ordinary image, no artificial scroll runway. */
+:global(html[data-hd-performance="economy"]) .chapter{height:auto!important;margin-bottom:0!important;view-timeline-name:none}
+:global(html[data-hd-performance="economy"]) .stage{position:relative;top:auto;height:auto;padding:clamp(28px,5vw,80px) clamp(15px,4vw,64px);overflow:visible}
+:global(html[data-hd-performance="economy"]) .frame{position:relative;inset:auto;width:min(100%,1320px);height:auto;aspect-ratio:1672/941;margin:0 auto;border-radius:clamp(15px,2.2vw,29px);animation:none!important;transform:none!important}

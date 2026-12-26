@@ -1,0 +1,50 @@
+/* Portal directly to body: fixed companion remains pinned through transformed/pinned page panels. */
+.stage {
+  position: fixed !important;
+  top: calc(84px + env(safe-area-inset-top, 0px)) !important;
+  right: max(12px, env(safe-area-inset-right)) !important;
+  z-index: 1100;
+  display: block !important;
+  width: 184px !important;
+  height: 144px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 12px;
+  appearance: none;
+  background: transparent !important;
+  color: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  touch-action: manipulation;
+  isolation: isolate;
+  transform-origin: center;
+  /* No page overlay: actual button is the only pointer target. */
+}
+.stage:disabled { cursor: default; }
+.stage:focus-visible { outline: 2px solid #729bbc; outline-offset: 2px; }
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.stage[data-manta-status='unavailable'] canvas { visibility: hidden; }
+/* Untouched archived original render, framed with CSS only. */
+.fallback {
+  position: absolute;
+  inset: 5px 4px;
+  border-radius: 10px;
+  background: #24476b url('/models/manta/original-static.png') 50% 46% / 180% auto no-repeat;
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  .stage { width: min(148px, 40vw) !important; height: 112px !important; top: calc(72px + env(safe-area-inset-top, 0px)) !important; right: max(8px, env(safe-area-inset-right)) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage { transform: none !important; }
+}

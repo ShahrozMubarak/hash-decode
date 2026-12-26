@@ -1,0 +1,281 @@
+/* Homepage only: consistent, moderate content padding without changing sticky scroll geometry. */
+.rhythm { --landing-section-space:clamp(48px,5.1vw,96px); }
+.rhythm:global(.landing.original-composition) :global(#services),
+.rhythm:global(.landing.original-composition) :global(#work),
+.rhythm:global(.landing.original-composition) :global(#team),
+.rhythm:global(.landing.original-composition) :global(#faq) {
+ padding-top:var(--landing-section-space)!important;
+ padding-bottom:var(--landing-section-space)!important;
+ margin-block:0!important;
+}
+/* Avoid a second large spacing layer on FAQ; align its container to the main grid. */
+.rhythm:global(.landing.original-composition) :global(#faq) :global(.hd-container) { max-width:var(--container,1600px); }
+@media(max-width:850px){.rhythm{--landing-section-space:clamp(36px,7vw,58px)}}
+
+.heroCover { position:relative; isolation:isolate; }
+/* Native pin: service sheet rises over the static first viewport. No scroll capture. */
+@media(min-width:850px) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .rhythm:global(.landing.original-composition) .heroCover > :global(#overview) { position:sticky!important; top:0!important; z-index:1!important; }
+ .rhythm:global(.landing.original-composition) .heroCover > :global(#services) { position:relative!important; z-index:2!important; border-radius:24px 24px 0 0; box-shadow:0 -6px 24px rgba(15,34,52,.1); }
+ .rhythm:global(.landing.original-composition) .heroCover > :global(#overview):focus-within{position:relative!important;top:auto!important}
+}
+/* THREE NATIVE SCROLL CHAPTERS — no wheel capture, animation libraries, JS
+   frame scheduler, or artificial loading. Default is the approved static page.
+   Hero recedes beneath a rounded incoming slate-to-white sheet; media plates
+   grow out of a rounded bubble, then perform staggered image convoy reveals;
+   the final Work viewport yields to a rounded Team sheet/portrait cascade.
+   All progress is driven by the browser's actual scroll position, reversible. */
+@supports (animation-timeline: view()) {
+ @media(prefers-reduced-motion:no-preference) {
+  /* Replace the one-shot card settle only on this landing. Other public route
+     galleries keep their existing observer-driven entry and route transition. */
+  .rhythm :global(#services [data-project-card]),
+  .rhythm :global(#work [data-project-card]) {
+   animation:none!important;
+   view-timeline-name:--hd-card-reveal;
+   view-timeline-axis:block;
+   --hd-entry-start:entry 0%;
+   --hd-entry-end:entry 96%;
+   --hd-image-from:-18%;
+   --hd-image-past:2%;
+   --hd-mask-left:22%;
+   --hd-mask-right:5%;
+  }
+  .rhythm :global(#services [data-project-card]:nth-child(even)),
+  .rhythm :global(#work [data-project-card]:nth-child(even)) {
+   --hd-entry-start:entry 15%;
+   --hd-entry-end:cover 44%;
+   --hd-image-from:18%;
+   --hd-image-past:-2%;
+   --hd-mask-left:5%;
+   --hd-mask-right:22%;
+  }
+  /* Give only Work 1 / .7 times the scroll distance, keeping the same
+     entry offsets. The even cards mix entry and cover, so 61% is approximate. */
+  .rhythm :global(#work [data-project-card]) {
+   --hd-entry-end:entry 137.143%;
+   --hd-caption-end:entry 128.571%;
+  }
+  .rhythm :global(#work [data-project-card]:nth-child(even)) {
+   --hd-entry-end:cover 61%;
+  }
+  /* Whole decorative media crop starts compact and round. The surrounding
+     actual anchor, title, card geometry and hitbox remain stable. */
+  .rhythm :global(#services [data-project-card] > div:first-child) {
+   animation:hdServiceBubble 1s linear both;
+   animation-timeline:--hd-card-reveal;
+   animation-range:var(--hd-entry-start) var(--hd-entry-end);
+   transform-origin:50% 70%;
+  }
+  .rhythm :global(#work [data-project-card] > a > div:first-child) {
+   animation:hdWorkConvoy 1s linear both;
+   animation-timeline:--hd-card-reveal;
+   animation-range:var(--hd-entry-start) var(--hd-entry-end);
+   transform-origin:50% 65%;
+  }
+  /* Compelling lateral movement occurs inside the clipped frame, not between
+     columns: no horizontal travel of actual links or collision with siblings. */
+  .rhythm :global(#services [data-project-card] img),
+  .rhythm :global(#work [data-project-card] img) {
+   animation:hdImageConvoy 1s linear both;
+   animation-timeline:--hd-card-reveal;
+   animation-range:var(--hd-entry-start) var(--hd-entry-end);
+   transform-origin:center;
+  }
+  .rhythm :global(#services [data-project-card] > div:nth-child(2)),
+  .rhythm :global(#work [data-project-card] > a > div:nth-child(2)) {
+   animation:hdCaptionSettle 1s linear both;
+   animation-timeline:--hd-card-reveal;
+   animation-range:entry 10% var(--hd-caption-end,entry 93%);
+  }
+  .rhythm :global(#work .hd-section-header),
+  .rhythm :global(#team .hd-section-header),
+  .rhythm :global(#faq .hd-container > div > div:first-child) {
+   animation:hdHeadingRise 1s linear both;
+   animation-timeline:view();
+   animation-range:entry 0% cover 32%;
+  }
+  .rhythm :global(#team .home-team-portrait) {
+   animation:hdPortraitDance 1s linear both;
+   animation-timeline:view();
+   animation-range:entry 0% cover 40%;
+   transform-origin:50% 80%;
+  }
+  .rhythm :global(#team .home-team-portrait:nth-child(even)) {animation-range:entry 12% cover 46%;}
+  .rhythm :global(#faq [aria-label="Frequently asked questions"] > div) {
+   animation:hdFaqRise 1s linear both;
+   animation-timeline:view();
+   animation-range:entry 0% cover 24%;
+  }
+  /* Focus is never held behind a reveal; normal full art and caption are
+     restored immediately on keyboard access, including sticky section links. */
+  .rhythm :global(#services [data-project-card]:focus-within > div),
+  .rhythm :global(#services [data-project-card]:focus-within img),
+  .rhythm :global(#work [data-project-card]:focus-within > a > div),
+  .rhythm :global(#work [data-project-card]:focus-within img),
+  .rhythm :global(#team .home-team-portraits:focus-within .home-team-portrait),
+  .rhythm :global(#faq [aria-label="Frequently asked questions"] > div:focus-within),
+  .rhythm :global(#faq .hd-container > div > div:first-child:focus-within) {
+   animation:none!important;
+   translate:none!important;scale:none!important;clip-path:none!important;opacity:1!important;
+  }
+ }
+ @media(min-width:850px) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  /* The incoming sheet owns the timeline; its outgoing sibling stays pinned
+     in ordinary document flow. The mascot's settled hero stays identical. */
+  @supports (timeline-scope: --hd-service-sheet) {
+   .heroCover {timeline-scope:--hd-service-sheet;}
+   .rhythm .heroCover > :global(#services) {view-timeline-name:--hd-service-sheet;view-timeline-axis:block;}
+   .rhythm .heroCover > :global(#overview) :global(.hero-sheet) {
+    animation:hdHeroRecede 1s linear both;
+    animation-timeline:--hd-service-sheet;
+    animation-range:entry 0% entry 90%;
+    transform-origin:50% 40%;
+   }
+   .rhythm .heroCover > :global(#overview):focus-within :global(.hero-sheet) {animation:none!important;translate:none!important;scale:none!important;opacity:1!important;}
+  }
+  /* Rounded white surfaces morph out of the preceding chapter without
+     clipping their semantic content. Their content still moves naturally. */
+  .rhythm:global(.landing.original-composition) :global(#services),
+  .rhythm:global(.landing.original-composition) :global(#team) {
+   animation:hdChapterShape 1s linear both;
+   animation-timeline:view();
+   animation-range:entry 0% entry 70%;
+  }
+ }
+ @media(max-width:849px) and (prefers-reduced-motion:no-preference), (pointer:coarse) and (prefers-reduced-motion:no-preference){
+  .rhythm :global(#services [data-project-card]),
+  .rhythm :global(#work [data-project-card]),
+  .rhythm :global(#services [data-project-card]:nth-child(even)),
+  .rhythm :global(#work [data-project-card]:nth-child(even)) {
+   --hd-entry-start:entry 0%;--hd-entry-end:entry 84%;
+   --hd-image-from:-7%;--hd-image-past:0%;
+  }
+  .rhythm :global(#work [data-project-card]),
+  .rhythm :global(#work [data-project-card]:nth-child(even)) {--hd-entry-end:entry 120%;}
+  .rhythm :global(#services [data-project-card] > div:first-child),
+  .rhythm :global(#work [data-project-card] > a > div:first-child) {animation-name:hdMobileClip;}
+  .rhythm :global(#services [data-project-card] img),
+  .rhythm :global(#work [data-project-card] img) {animation-name:hdMobileImage;}
+  .rhythm :global(#services [data-project-card] > div:nth-child(2)),
+  .rhythm :global(#work [data-project-card] > a > div:nth-child(2)),
+  .rhythm :global(#work .hd-section-header),
+  .rhythm :global(#team .hd-section-header),
+  .rhythm :global(#faq .hd-container > div > div:first-child),
+  .rhythm :global(#faq [aria-label="Frequently asked questions"] > div) {animation-name:hdMobileText;}
+  .rhythm :global(#team .home-team-portrait),
+  .rhythm :global(#team .home-team-portrait:nth-child(even)) {animation-name:hdMobilePortrait;animation-range:entry 0% cover 29%;}
+ }
+}
+/* Deliberate scroll-keyframe overshoot — no time-based bounce or scroll lock. */
+@keyframes hdServiceBubble {
+ 0% {clip-path:inset(22% 25% 22% 25% round 999px);scale:.76;translate:0 102px;}
+ 45% {clip-path:inset(7% 9% 7% 9% round 108px);scale:.92;translate:0 32px;}
+ 78% {clip-path:inset(0 round 30px);scale:1.016;translate:0 -9px;}
+ 100% {clip-path:inset(0 round 0);scale:1;translate:0 0;}
+}
+@keyframes hdWorkConvoy {
+ 0% {clip-path:inset(12% var(--hd-mask-right) 12% var(--hd-mask-left) round 150px);scale:.82;translate:0 86px;}
+ 50% {clip-path:inset(4% 8% 4% 8% round 74px);scale:.95;translate:0 21px;}
+ 80% {clip-path:inset(0 round 26px);scale:1.012;translate:0 -7px;}
+ 100% {clip-path:inset(0 round 0);scale:1;translate:0 0;}
+}
+@keyframes hdImageConvoy {
+ 0% {scale:1.46;translate:var(--hd-image-from) 18px;}
+ 52% {scale:1.18;translate:var(--hd-image-past) -6px;}
+ 78% {scale:1.065;translate:var(--hd-image-past) 0;}
+ 100% {scale:1;translate:0 0;}
+}
+@keyframes hdCaptionSettle {0% {translate:0 40px;opacity:.94;} 77% {translate:0 -4px;opacity:1;} 100% {translate:0 0;opacity:1;}}
+@keyframes hdHeroRecede {0% {scale:1;translate:0 0;opacity:1;} 60% {scale:.91;translate:0 -34px;opacity:.96;} 100% {scale:.84;translate:0 -64px;opacity:.9;}}
+@keyframes hdChapterShape {0% {border-top-left-radius:clamp(70px,14vw,220px);border-top-right-radius:clamp(70px,14vw,220px);} 70% {border-top-left-radius:18px;border-top-right-radius:18px;} 100% {border-top-left-radius:24px;border-top-right-radius:24px;}}
+@keyframes hdHeadingRise {0% {translate:0 70px;opacity:.88;} 75% {translate:0 -8px;opacity:1;} 100% {translate:0 0;opacity:1;}}
+@keyframes hdPortraitDance {0% {scale:.9;translate:0 76px;opacity:.95;} 72% {scale:1.02;translate:0 -10px;opacity:1;} 100% {scale:1;translate:0 0;opacity:1;}}
+@keyframes hdFaqRise {0% {translate:0 38px;opacity:.94;} 75% {translate:0 -3px;opacity:1;} 100% {translate:0 0;opacity:1;}}
+@keyframes hdMobileClip {0% {clip-path:inset(9% 11% 9% 11% round 68px);scale:.93;translate:0 38px;} 80% {clip-path:inset(0 round 18px);scale:1.004;translate:0 -3px;} 100% {clip-path:inset(0 round 0);scale:1;translate:0 0;}}
+@keyframes hdMobileImage {0% {scale:1.19;translate:var(--hd-image-from) 8px;} 100% {scale:1;translate:0 0;}}
+@keyframes hdMobileText {0% {translate:0 18px;opacity:.96;} 100% {translate:0 0;opacity:1;}}
+@keyframes hdMobilePortrait {0% {scale:.965;translate:0 24px;} 100% {scale:1;translate:0 0;}}
+
+/* Small phones: static media crops instead of per-scroll clip/scale paint;
+   keep the short text settle and all controls available. */
+@media(max-width:400px){
+ .rhythm :global(#services [data-project-card] > div:first-child),
+ .rhythm :global(#work [data-project-card] > a > div:first-child),
+ .rhythm :global(#services [data-project-card] img),
+ .rhythm :global(#work [data-project-card] img),
+ .rhythm :global(#team .home-team-portrait) {animation:none!important;translate:none!important;scale:none!important;clip-path:none!important;opacity:1!important;}
+}
+
+/* Shared economy tier restores natural document flow, not a hidden site. */
+:global(html[data-hd-performance="economy"]) .rhythm:global(.landing.original-composition) .heroCover > :global(#overview){position:relative!important;top:auto!important}
+:global(html[data-hd-performance="economy"]) .rhythm :global(#overview .hero-sheet),
+:global(html[data-hd-performance="economy"]) .rhythm :global(#services),
+:global(html[data-hd-performance="economy"]) .rhythm :global(#team),
+:global(html[data-hd-performance="economy"]) .rhythm :global(#services [data-project-card] > div),
+:global(html[data-hd-performance="economy"]) .rhythm :global(#work [data-project-card] > a > div),
+:global(html[data-hd-performance="economy"]) .rhythm :global(#services [data-project-card] img),
+:global(html[data-hd-performance="economy"]) .rhythm :global(#work [data-project-card] img),
+:global(html[data-hd-performance="economy"]) .rhythm :global(#work .hd-section-header),
+:global(html[data-hd-performance="economy"]) .rhythm :global(#team .hd-section-header),
+:global(html[data-hd-performance="economy"]) .rhythm :global(#team .home-team-portrait),
+:global(html[data-hd-performance="economy"]) .rhythm :global(#faq .hd-container > div > div:first-child),
+:global(html[data-hd-performance="economy"]) .rhythm :global(#faq [aria-label="Frequently asked questions"] > div){animation:none!important;translate:none!important;scale:none!important;clip-path:none!important;opacity:1!important}
+
+/* Claude screenshot review: shared Services and Work measure. */
+.rhythm:global(.landing.original-composition) :global(#services > .hd-container) {
+ width:100%!important;
+ max-width:1760px!important;
+ padding-inline:clamp(16px,4.5vw,86px)!important;
+ box-sizing:border-box;
+}
+.rhythm :global(#services .hd-container > [aria-label="Services"]) {
+ column-gap:clamp(20px,2.5vw,42px);
+}
+.rhythm:global(.landing.original-composition) :global(#work .hd-section-header) {
+ margin-bottom:clamp(18px,2.1vw,36px)!important;
+}
+
+/* Economy: visible one-shot editorial settle, no sticky scenes, masks,
+   filters, per-frame script or hidden content. Static before observation.
+   Only the inner artwork/caption moves; the real link stays in layout. */
+@media(prefers-reduced-motion:no-preference){
+ .rhythm :global(#work) {
+  --hd-lite-plate-duration:886ms;
+  --hd-lite-caption-duration:686ms;
+ }
+ :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#services [data-hd-economy-seen="media"]),
+ :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#work [data-hd-economy-seen="media"]){
+  --hd-lite-side:-12px;
+  animation:hdLitePlate var(--hd-lite-plate-duration,620ms) cubic-bezier(.22,.7,.22,1) none!important;
+  transform-origin:50% 70%;
+ }
+ :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#services [data-project-card]:nth-child(even) [data-hd-economy-seen="media"]),
+ :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#work [data-project-card]:nth-child(even) [data-hd-economy-seen="media"]){--hd-lite-side:12px;}
+ :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#services [data-hd-economy-seen="caption"]),
+ :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#work [data-hd-economy-seen="caption"]){animation:hdLiteCaption var(--hd-lite-caption-duration,480ms) 65ms cubic-bezier(.2,.74,.2,1) none!important;}
+ :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#work [data-hd-economy-seen="heading"]),
+ :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#team [data-hd-economy-seen="heading"]),
+ :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#faq [data-hd-economy-seen="heading"]){animation:hdLiteHeading 570ms cubic-bezier(.2,.74,.2,1) none!important;}
+ :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#team [data-hd-economy-seen="portrait"]),
+ :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global([data-image-expansion] [data-hd-economy-seen="portrait"]),
+ :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global([data-portal-chapter] [data-hd-economy-seen="portrait"]){animation:hdLitePortrait 620ms cubic-bezier(.2,.74,.2,1) none!important;}
+ :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#services [data-project-card]:focus-within [data-hd-economy-seen]),
+ :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#work [data-project-card]:focus-within [data-hd-economy-seen]),
+ :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#team [data-hd-economy-seen]:focus-within),
+ :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#faq [data-hd-economy-seen]:focus-within),
+ :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#work [data-hd-economy-seen]:focus-within){
+  animation:none!important;transform:none!important;
+ }
+}
+@media(max-width:640px){
+ :global(html[data-hd-performance="economy"]) .rhythm[data-hd-economy-motion="on"] :global([data-hd-economy-seen="media"]){--hd-lite-side:0px!important;}
+}
+@keyframes hdLitePlate {
+ 0% {transform:translate(var(--hd-lite-side),38px) scale(.93);}
+ 75% {transform:translate(0,-5px) scale(1);}
+ 100% {transform:none;}
+}
+@keyframes hdLiteCaption {0%{transform:translateY(21px);}100%{transform:none;}}
+@keyframes hdLiteHeading {0%{transform:translateY(36px);}75%{transform:translateY(-3px);}100%{transform:none;}}
+@keyframes hdLitePortrait {0%{transform:translateY(28px) scale(.95);}100%{transform:none;}}

@@ -1,16 +1,14 @@
 import AboutTeamGrid from '@/components/studio/AboutTeamGrid';
 import { studioCopy, listFounders } from '@/lib/studio-data';
 import { meta } from '@/lib/meta';
-import WideCard from '@/components/studio/WideCard';
-import PhoneMockup from '@/components/studio/visuals/PhoneMockup';
-import LaptopMockup from '@/components/studio/visuals/LaptopMockup';
-import BottomCta from '@/components/studio/BottomCta';
-import { Terminal, Shield, KeyRound, Award, Code2, Cpu, FileCheck } from 'lucide-react';
+import Link from 'next/link';
+import { Shield, KeyRound, Award, Code2, Cpu, FileCheck, ArrowUpRight, Plus } from 'lucide-react';
+import styles from './AboutPage.module.css';
 
 export const revalidate = 300;
 export const metadata = meta(
   'About Hash Decode | Software Design & Security Studio',
-  'Learn about Hash Decode, founded by Shahroz Dogar. Independent software engineering, clean code, and authorized security audits.',
+  'Learn about Hash Decode, founded by Shahroz Mubarak. Independent software engineering, clean code, and authorized security audits.',
   '/about'
 );
 
@@ -53,161 +51,86 @@ const studioProtections = [
   },
 ];
 
+const principles = [
+  { title: 'Clarity over complexity.', desc: 'We speak plain English, not confusing technical jargon. We start with the actual user workflow so the software is intuitive and easy to use.' },
+  { title: 'Security by design.', desc: 'Security is not an afterthought. Every form, API, and database query is audited against vulnerabilities before it ever goes live.' },
+  { title: 'Client ownership.', desc: 'You own every line of code, every repository, and every cloud credential. We never lock you in, and we provide clean documentation so any engineer can continue our work.' },
+  { title: 'Direct engineering.', desc: 'You work directly with the senior engineers designing and building your product. No account managers, no lost translations, no wasted time.' },
+];
+
 export default async function About() {
   const [copy, founders] = await Promise.all([studioCopy(), listFounders()]);
 
   return (
-    <div className="wrap interior page-about-content">
-      {/* Centered Hero */}
-      <header className="page-intro" data-reveal="fade">
-        <p className="section-rule-label">About Hash Decode</p>
-        <h1 className="inner-hero-h1">
-          About <span className="hd-accent-navy">Hash Decode</span>.
-        </h1>
-        <p className="section-rule-lead">
-          {copy.about ||
-            'An independent software studio founded by Shahroz Dogar. We build custom web platforms, digital tools, and secure cloud systems for growing companies.'}
-        </p>
+    <div className={styles.page}>
+      <header className={styles.intro}>
+        <h1>About <span>Hash Decode.</span></h1>
+        <p>{copy.about || 'An independent software studio founded by Shahroz Mubarak. We build custom web platforms, digital tools, and secure cloud systems for growing companies.'}</p>
       </header>
 
-      {/* Leadership & Engineering Team */}
-      <section className="about-founder-section" id="team" data-reveal="up" style={{ scrollMarginTop: '96px', marginBottom: 'var(--s-8)' }}>
-        <div className="section-head-rule">
-          <span className="section-rule-label">Leadership</span>
-          <h2 className="section-rule-heading">
-            The <span className="hd-accent-navy">team</span> behind the <span className="hd-accent-navy">studio</span>.
-          </h2>
-          <p className="section-rule-lead">
-            Independent architects, product designers, and penetration testers who take pride in crafting resilient software.
-          </p>
+      <section className={styles.section} id="team" aria-labelledby="about-team-heading">
+        <div className={styles.sectionHead}>
+          <h2 id="about-team-heading">Meet the <span>team.</span></h2>
+          <p>Independent architects, product designers, and penetration testers who take pride in crafting resilient software.</p>
         </div>
-
         <AboutTeamGrid founders={founders} />
       </section>
 
-      {/* 4 Core Principles in Alternating WideCards */}
-      <section className="about-principles-section" id="principles" data-reveal="up" style={{ scrollMarginTop: '96px', marginBottom: 'var(--s-8)' }}>
-        <div className="section-head-rule">
-          <span className="section-rule-label">Core values</span>
-          <h2 className="section-rule-heading">
-            How we <span className="hd-accent-navy">operate</span>.
-          </h2>
-          <p className="section-rule-lead">Clear expectations, direct engineering, and zero technical debt.</p>
+      <section className={styles.principles} id="principles" aria-labelledby="about-values-heading">
+        <div className={styles.panelHead}>
+          <h2 id="about-values-heading">How we operate.</h2>
+          <p>Clear thinking. Straightforward work.</p>
         </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--s-4)', marginTop: 'var(--s-5)' }}>
-          <WideCard
-            palette="lilac"
-            eyebrow="01 · Clarity"
-            title={<><span className="hd-accent-navy">Clarity</span> over complexity.</>}
-            desc="We speak plain English, not confusing technical jargon. We start with the actual user workflow so the software is intuitive and easy to use."
-            visual={<PhoneMockup variant="web" />}
-          />
-          <WideCard
-            palette="mint"
-            reverse
-            eyebrow="02 · Security"
-            title={<><span className="hd-accent-navy">Security</span> by design.</>}
-            desc="Security is not an afterthought. Every form, API, and database query is audited against vulnerabilities before it ever goes live."
-            visual={<PhoneMockup variant="security" />}
-          />
-          <WideCard
-            palette="peach"
-            eyebrow="03 · Ownership"
-            title={<>Client <span className="hd-accent-navy">ownership</span>.</>}
-            desc="You own every line of code, every repository, and every cloud credential. We never lock you in, and we provide clean documentation so any engineer can continue our work."
-            visual={<LaptopMockup variant="cloud" />}
-          />
-          <WideCard
-            palette="cloud"
-            reverse
-            eyebrow="04 · Direct"
-            title={<><span className="hd-accent-navy">Direct</span> engineering.</>}
-            desc="You work directly with the senior engineers designing and building your product. No account managers, no lost translations, no wasted time."
-            visual={<PhoneMockup variant="tools" />}
-          />
-        </div>
-      </section>
-
-      {/* Tech Arsenal & Standards */}
-      <section className="about-tech-section" id="stack" data-reveal="up" style={{ scrollMarginTop: '96px', marginBottom: 'var(--s-8)' }}>
-        <div className="section-head-rule">
-          <span className="section-rule-label">Tools of the craft</span>
-          <h2 className="section-rule-heading">
-            Our <span className="hd-accent-navy">technology</span> stack.
-          </h2>
-          <p className="section-rule-lead">Modern, battle-tested technologies chosen for speed, reliability, and security.</p>
-        </div>
-        <div className="tech-badge-cloud" data-reveal="up">
-          {techStack.map((tech) => (
-            <span key={tech} className="tech-badge">
-              <Terminal size={14} aria-hidden="true" />
-              <span>{tech}</span>
-            </span>
+        <div className={styles.principleList}>
+          {principles.map((principle, number) => (
+            <details key={principle.title} className={styles.darkDetail}>
+              <summary>
+                <span className={styles.num}>0{number + 1}</span>
+                <span>{principle.title}</span>
+                <Plus className={styles.plus} size={22} aria-hidden="true" />
+              </summary>
+              <p>{principle.desc}</p>
+            </details>
           ))}
         </div>
       </section>
 
-      {/* The Studio Protections Info - Heading removed, less thick font, richer info */}
-      <section className="about-guarantee-section" id="guarantees" data-reveal="up" style={{ scrollMarginTop: '96px', marginBottom: 'var(--s-8)' }}>
-        <div
-          className="guarantee-grid"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: '24px',
-            marginTop: 'var(--s-4)',
-          }}
-        >
-          {studioProtections.map((p) => {
-            const Icon = p.icon;
+      <section className={styles.section} id="stack" aria-labelledby="about-tech-heading">
+        <div className={styles.sectionHead}>
+          <h2 id="about-tech-heading">Tools of the <span>craft.</span></h2>
+          <p>Modern, battle-tested technologies chosen for speed, reliability, and security.</p>
+        </div>
+        <ul className={styles.techList}>
+          {techStack.map(tech => <li key={tech}>{tech}</li>)}
+        </ul>
+      </section>
+
+      <section className={styles.section} id="guarantees" aria-labelledby="about-protections-heading">
+        <div className={styles.sectionHead}>
+          <h2 id="about-protections-heading">Studio <span>protections.</span></h2>
+          <p>See the details of our existing studio commitments.</p>
+        </div>
+        <div className={styles.protectionList}>
+          {studioProtections.map(protection => {
+            const Icon = protection.icon;
             return (
-              <div
-                key={p.title}
-                className="guarantee-card"
-                style={{
-                  background: 'rgba(0, 0, 0, 0.02)',
-                  border: '1px solid rgba(0, 0, 0, 0.08)',
-                  borderRadius: '24px',
-                  padding: '24px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '12px',
-                  transition: 'border-color 0.2s ease, transform 0.2s ease',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <Icon size={20} color="#0B1F3A" aria-hidden="true" style={{ flexShrink: 0 }} />
-                  <span
-                    style={{
-                      fontSize: '16px',
-                      fontWeight: 600,
-                      color: '#0B1F3A',
-                      letterSpacing: '-0.01em',
-                    }}
-                  >
-                    {p.title}
-                  </span>
-                </div>
-                <p
-                  style={{
-                    margin: 0,
-                    fontSize: '14px',
-                    fontWeight: 400,
-                    lineHeight: 1.55,
-                    color: '#333333',
-                  }}
-                >
-                  {p.desc}
-                </p>
-              </div>
+              <details key={protection.title} className={styles.lightDetail}>
+                <summary>
+                  <Icon className={styles.protectionIcon} size={22} aria-hidden="true" />
+                  <span>{protection.title}</span>
+                  <Plus className={styles.plus} size={22} aria-hidden="true" />
+                </summary>
+                <p>{protection.desc}</p>
+              </details>
             );
           })}
         </div>
       </section>
 
-      {/* Single Wide Ink CTA Card */}
-      <BottomCta />
+      <div className={styles.contact}>
+        <div><h2>Start a project.</h2><p>Tell us what you&apos;re building. We&apos;ll tell you how we can help.</p></div>
+        <Link href="/contact" className={styles.contactLink}>Start a project <ArrowUpRight size={20} aria-hidden="true" /></Link>
+      </div>
     </div>
   );
 }

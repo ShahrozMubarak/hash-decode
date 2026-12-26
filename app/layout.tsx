@@ -15,6 +15,8 @@ import './refinements.css';
 import './liquid.css';
 import { Header, Footer } from '@/components/studio/Shell';
 import { origin } from '@/lib/meta';
+import { founderName, founderLinkedIn, founderInstagram } from '@/lib/public-founder';
+import { PUBLIC_CONTACT_PHONES } from '@/lib/public-contact';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-body', display: 'swap' });
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
@@ -28,7 +30,8 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: origin ? new URL(origin) : undefined,
   title: 'Hash Decode | Software Design & Engineering',
-  description: 'Custom software, web platforms and security reviews for teams building their next release.',
+  description: 'Independent software studio founded by Shahroz Mubarak, building websites, apps, games and custom software with authorized security reviews.',
+  authors: [{ name: founderName, url: founderLinkedIn }],
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },
@@ -45,12 +48,19 @@ export const metadata: Metadata = {
 const organizationJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
+  '@id': (origin || 'https://hashdecode.com') + '/#organization',
   name: 'Hash Decode',
+  founder: [
+    { '@type': 'Person', '@id': (origin || 'https://hashdecode.com') + '/about#shahroz-mubarak', name: founderName, jobTitle: 'Co-Founder & Lead Systems Architect', sameAs: [founderLinkedIn, founderInstagram] },
+    { '@type': 'Person', name: 'Junaid Tariq', jobTitle: 'Co-Founder & Full-Stack Systems Engineer' },
+    { '@type': 'Person', name: 'Fawad Feroz', jobTitle: 'Founder and Sales Head' },
+  ],
+  member: [{ '@type': 'Person', name: 'Shahmeer Khan', jobTitle: 'Lead Product & Interaction Designer' }],
   url: origin || 'https://hashdecode.com',
   logo: (origin || 'https://hashdecode.com') + '/logo.png',
-  description: 'Custom software, web platforms and security reviews for teams building their next release.',
+  description: 'Independent software studio founded by Shahroz Mubarak, building websites, apps, games and custom software with authorized security reviews.',
   email: 'hashdecodeofficial@gmail.com',
-  telephone: '+923001237124',
+  telephone: PUBLIC_CONTACT_PHONES.map(phone => phone.e164),
   address: {
     '@type': 'PostalAddress',
     streetAddress: 'Johar Town',
@@ -58,30 +68,23 @@ const organizationJsonLd = {
     addressRegion: 'Punjab',
     addressCountry: 'PK',
   },
-  contactPoint: [
-    {
-      '@type': 'ContactPoint',
-      telephone: '+92-300-1237124',
-      contactType: 'customer support',
-      availableLanguage: ['English', 'Urdu'],
-    },
-    {
-      '@type': 'ContactPoint',
-      telephone: '+92-321-4866916',
-      contactType: 'technical inquiries',
-      availableLanguage: ['English', 'Urdu'],
-    },
-  ],
+  contactPoint: PUBLIC_CONTACT_PHONES.map(phone => ({
+    "@type": "ContactPoint",
+    telephone: phone.e164,
+    name: phone.name,
+    contactType: phone.role + " contact",
+    availableLanguage: ["English", "Urdu"],
+  })),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${mono.variable}`}>
       <body id="top" className={`${inter.variable} ${mono.variable}`}>
-        <script
+        {origin && (<script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
-        />
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, '\\u003c') }}
+        />)}
         <a href="#main" className="skip-link">Skip to main content</a>
         <NavigationProgressBar />
         <RevealObserver />

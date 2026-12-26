@@ -1,0 +1,14 @@
+/* Full bleed, no frame, gap, padding, heading or persistent controls. */
+.section{position:relative;z-index:3;background:#101315;padding:0!important;margin:0!important;box-sizing:border-box;width:100%;max-width:none;}
+.surface{position:relative;width:100%;max-width:none;margin:0;padding:0;background:#101315;overflow:hidden;isolation:isolate;}
+.video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#101315;pointer-events:none;}
+.playSurface{position:absolute;inset:0;z-index:2;display:block;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer;touch-action:pan-y;}
+.playSurface:focus-visible{outline:3px solid #e7ecef;outline-offset:-6px;}
+.focusLabel,.soundFocus{position:absolute;right:16px;bottom:16px;border:1px solid #ffffff7a;border-radius:7px;color:#fff;background:#12171dcc;padding:7px 11px;font:inherit;font-size:14px;opacity:0;pointer-events:none;}
+.playSurface:focus-visible .focusLabel,.soundFocus:focus-visible{opacity:1;pointer-events:auto;}
+.soundFocus{z-index:3;bottom:55px;cursor:pointer;}
+.soundFocus:focus-visible{outline:2px solid white;outline-offset:2px;}
+.srOnly{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+
+.captionFocus{position:absolute;right:16px;bottom:94px;z-index:3;border:1px solid #ffffff7a;border-radius:7px;color:#fff;background:#12171dcc;padding:7px 11px;font:inherit;font-size:14px;opacity:0;pointer-events:none;cursor:pointer;}
+.captionFocus:focus-visible{opacity:1;pointer-events:auto;outline:2px solid white;outline-offset:2px;}

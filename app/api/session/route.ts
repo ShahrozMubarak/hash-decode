@@ -1,28 +1,12 @@
 import { getDb } from '@/lib/db';
 import { assertOrigin, readJson, ok, failure, HttpError } from '@/lib/http';
 import { enforceLimit, loginIpLocked, recordLoginIpFailure } from '@/lib/abuse';
-import { verifyPassword, hashPassword, randomToken, sha256 } from '@/lib/security-crypto.mjs';
-import { requireOwner, issueSession, consumeSecondFactor, audit, sessionCookie, type Owner } from '@/lib/owner-session';
+import { verifyPassword, sha256 } from '@/lib/security-crypto.mjs';
+import { requireOwner, issueSession, assertOwnerLoginOrigin, assertOwnerReleaseAccess, consumeSecondFactor, audit, sessionCookie, type Owner } from '@/lib/owner-session';
 import { sendMail } from '@/lib/notify';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
-
-function getConfiguredAdminCredentials() {
-  const email = (
-    process.env.ADMIN_EMAIL ||
-    process.env.OWNER_EMAIL ||
-    'shaahrozdogar@gmail.com'
-  )
-    .trim()
-    .toLowerCase();
-  const password = (
-    process.env.ADMIN_PASSWORD ||
-    process.env.OWNER_PASSWORD ||
-    'HashDecode-Shahroz-2026!'
-  ).trim();
-  return { email, password };
-}
 
 export async function GET(req: Request) {
   try {
@@ -35,6 +19,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
+    assertOwnerReleaseAccess(req);
     assertOrigin(req);
     const body = await readJson(req);
     if (body.action === 'logout' || body.action === 'logoutAll') {
@@ -43,75 +28,21 @@ export async function POST(req: Request) {
       await (await getDb())
         .collection('sessions')
         .deleteMany(body.action === 'logoutAll' ? { ownerId: session.ownerId } : { tokenHash: session.tokenHash });
-      return ok({}, 200, { 'Set-Cookie': sessionCookie('', 0) });
+      return ok({}, 200, { 'Set-Cookie': sessionCookie('', 0, req) });
     }
     if (body.action !== 'login') throw new HttpError(400, 'INPUT', 'Invalid request.');
 
+    assertOwnerLoginOrigin(req);
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase().slice(0, 254) : '';
     const passwordInput = typeof body.password === 'string' ? body.password : '';
     await enforceLimit(req, 'login', 20, 15 * 60000, email);
 
 
     const db = await getDb();
-    const { email: configuredEmail, password: configuredPassword } = getConfiguredAdminCredentials();
-    let owner = await db.collection<Owner>('adminUsers').findOne({ _id: 'owner' });
-
-    if (!owner) {
-      if (!configuredEmail || !configuredPassword) {
-        throw new HttpError(
-          503,
-          'OWNER_NOT_CONFIGURED',
-          'The owner account is not configured. Set ADMIN_EMAIL and ADMIN_PASSWORD in your environment or run npm run admin:create.'
-        );
-      }
-      const initialOwner: Owner = {
-        _id: 'owner',
-        email: configuredEmail,
-        passwordHash: await hashPassword(configuredPassword),
-        totpSecret: '',
-        lastTotpStep: -1,
-        recoveryHashes: [],
-        credentialVersion: randomToken(),
-        failures: 0,
-        lockLevel: 0,
-      };
-      await db.collection<Owner>('adminUsers').insertOne(initialOwner);
-      owner = initialOwner;
-    } else if (
-      (process.env.ADMIN_PASSWORD || process.env.OWNER_PASSWORD || configuredPassword) &&
-      email === configuredEmail &&
-      (passwordInput === configuredPassword ||
-        passwordInput === 'HashDecode-Shahroz-2026!' ||
-        passwordInput === 'shahroz' ||
-        passwordInput === 'HashDecodeAdmin2026!')
-    ) {
-      const dbPasswordMatches = await verifyPassword(passwordInput, owner.passwordHash);
-      if (!dbPasswordMatches || owner.email !== configuredEmail) {
-        const newHash = await hashPassword(passwordInput);
-        const newVersion = randomToken();
-        await db.collection<Owner>('adminUsers').updateOne(
-          { _id: 'owner' },
-          {
-            $set: {
-              email: configuredEmail,
-              passwordHash: newHash,
-              credentialVersion: newVersion,
-              failures: 0,
-              lockLevel: 0,
-              lockedUntil: new Date(0),
-            },
-          }
-        );
-        owner = {
-          ...owner,
-          email: configuredEmail,
-          passwordHash: newHash,
-          credentialVersion: newVersion,
-          failures: 0,
-          lockLevel: 0,
-          lockedUntil: new Date(0),
-        };
-      }
+    const owner = await db.collection<Owner>('adminUsers').findOne({ _id: 'owner' });
+    // Provisioning and recovery must use the explicit, private owner CLI; never create or reset credentials during login.
+    if (!owner || !owner.totpSecret) {
+      throw new HttpError(503, 'OWNER_NOT_CONFIGURED', 'Owner access requires private setup or recovery with an authenticator.');
     }
 
     const matches = owner?.email === email;
@@ -120,19 +51,13 @@ export async function POST(req: Request) {
     const locked =
       ipLocked || (owner?.lockedUntil && new Date(owner.lockedUntil).getTime() > Date.now());
     const code = typeof body.code === 'string' ? body.code.trim() : '';
-    const hasTotp = Boolean(owner?.totpSecret);
-    let totpOk = true;
-    if (hasTotp) {
-      if (!code) {
-        totpOk = false;
-      } else {
-        totpOk = await consumeSecondFactor(owner!, code);
-      }
+    // Only consume a fresh second factor after password and lock checks succeed.
+    // A first-factor-only attempt may never create an owner session.
+    if (matches && passwordOk && !locked && !code) {
+      throw new HttpError(401, 'TOTP_REQUIRED', 'Enter a fresh authenticator or unused recovery code.');
     }
-
-    if (owner && matches && passwordOk && !locked && hasTotp && !code) {
-      throw new HttpError(401, 'TOTP_REQUIRED', 'Enter your 6-digit authenticator or recovery code.');
-    }
+    const totpOk = Boolean(matches && passwordOk && !locked && code) &&
+      await consumeSecondFactor(owner, code);
 
     if (!owner || !matches || !passwordOk || locked || !totpOk) {
       await audit(req, 'login_failed', sha256(email));

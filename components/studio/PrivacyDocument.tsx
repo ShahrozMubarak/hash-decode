@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { ShieldCheck, Lock, FileText, Trash2, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Lock, FileText, Trash2, CheckCircle2, ArrowUpRight } from 'lucide-react';
+import styles from './PrivacyDocument.module.css';
 
 type SectionItem = {
   id: string;
@@ -21,11 +22,13 @@ export default function PrivacyDocument() {
 
   useEffect(() => {
     const handleScroll = () => {
-      const scrollPosition = window.scrollY + 140;
+      // The shared sticky navigation and scroll transition can place a target
+      // below the old 140px cutoff. Use a bounded reading-line within the viewport.
+      const scrollPosition = Math.min(260, Math.max(140, window.innerHeight * 0.29));
 
       for (let i = sections.length - 1; i >= 0; i--) {
         const el = document.getElementById(sections[i].id);
-        if (el && el.offsetTop <= scrollPosition) {
+        if (el && el.getBoundingClientRect().top <= scrollPosition) {
           setActiveId(sections[i].id);
           return;
         }
@@ -33,12 +36,11 @@ export default function PrivacyDocument() {
       setActiveId(sections[0].id);
     };
 
-    let ticking = false;
+    let frame = 0;
     const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        ticking = false;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
         handleScroll();
       });
     };
@@ -46,27 +48,29 @@ export default function PrivacyDocument() {
     window.addEventListener('scroll', onScroll, { passive: true });
     handleScroll();
 
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
 
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+      el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off' ? 'auto' : 'smooth' });
       setActiveId(id);
       window.history.replaceState(null, '', `#${id}`);
     }
   };
 
   return (
-    <div className="privacy-layout-grid">
+    <div className={styles.layout}>
       {/* Sticky Table of Contents (Desktop sidebar) */}
-      <aside className="privacy-toc-sidebar" aria-label="Table of contents">
-        <div className="privacy-toc-sticky-box hd-card">
-          <div className="card-glare" aria-hidden="true" />
-          <span className="privacy-toc-label">On this page</span>
-          <nav className="privacy-toc-nav">
+      <aside className={styles.sidebar} aria-label="Table of contents">
+        <div className={styles.toc}>
+          <span className={styles.tocLabel}>On this page</span>
+          <nav className={styles.tocNav}>
             {sections.map((sec) => {
               const isActive = activeId === sec.id;
               const Icon = sec.icon;
@@ -75,9 +79,10 @@ export default function PrivacyDocument() {
                   key={sec.id}
                   href={`#${sec.id}`}
                   onClick={(e) => scrollToSection(e, sec.id)}
-                  className={`privacy-toc-link ${isActive ? 'is-active' : ''}`}
+                  className={styles.tocLink}
+                  aria-current={isActive ? 'location' : undefined}
                 >
-                  <Icon size={15} className="toc-icon" aria-hidden="true" />
+                  <Icon size={15} className={styles.tocIcon} aria-hidden="true" />
                   <span>{sec.title}</span>
                 </a>
               );
@@ -87,18 +92,17 @@ export default function PrivacyDocument() {
       </aside>
 
       {/* Main Document Body (max-width 68ch) */}
-      <div className="privacy-document-body">
+      <div className={styles.body}>
         {/* Section 1 */}
         <section
           id="project-inquiries"
-          className="privacy-doc-section"
-          style={{ scrollMarginTop: '96px' }}
+          className={styles.section}
         >
-          <div className="privacy-section-header">
-            <span className="section-rule-label">Section 01</span>
-            <h2 className="privacy-section-title">Project inquiries</h2>
+          <div className={styles.sectionHead}>
+            <span className={styles.sectionNumber}>Section 01</span>
+            <h2 className={styles.sectionTitle}>Project inquiries</h2>
           </div>
-          <div className="privacy-section-copy">
+          <div className={styles.copy}>
             <p>
               We store the name, email, budget, and project details you submit so the studio owner can
               review and respond with a tailored proposal. When email notifications are configured, a copy
@@ -109,9 +113,8 @@ export default function PrivacyDocument() {
               storage and our database so the conversation can continue seamlessly while the panel is open.
               The visitor access token stays in session storage in your browser tab.
             </p>
-            <div className="privacy-tip-box hd-card">
-              <div className="card-glare" aria-hidden="true" />
-              <CheckCircle2 size={18} className="tip-icon" aria-hidden="true" />
+            <div className={styles.tip}>
+                  <CheckCircle2 size={18} className={styles.tipIcon} aria-hidden="true" />
               <p>
                 <strong>Security note:</strong> For your protection, never submit account passwords,
                 production API secrets, or confidential client keys through our public inquiry forms.
@@ -123,14 +126,13 @@ export default function PrivacyDocument() {
         {/* Section 2 */}
         <section
           id="traffic-prevention"
-          className="privacy-doc-section"
-          style={{ scrollMarginTop: '96px' }}
+          className={styles.section}
         >
-          <div className="privacy-section-header">
-            <span className="section-rule-label">Section 02</span>
-            <h2 className="privacy-section-title">Traffic and abuse prevention</h2>
+          <div className={styles.sectionHead}>
+            <span className={styles.sectionNumber}>Section 02</span>
+            <h2 className={styles.sectionTitle}>Traffic and abuse prevention</h2>
           </div>
-          <div className="privacy-section-copy">
+          <div className={styles.copy}>
             <p>
               We aggregate page view counts by day, page section, and broad referral category. These are
               aggregate counts, not unique visitor profiles or behavioral trackers.
@@ -146,14 +148,13 @@ export default function PrivacyDocument() {
         {/* Section 3 */}
         <section
           id="external-providers"
-          className="privacy-doc-section"
-          style={{ scrollMarginTop: '96px' }}
+          className={styles.section}
         >
-          <div className="privacy-section-header">
-            <span className="section-rule-label">Section 03</span>
-            <h2 className="privacy-section-title">Preferences and external providers</h2>
+          <div className={styles.sectionHead}>
+            <span className={styles.sectionNumber}>Section 03</span>
+            <h2 className={styles.sectionTitle}>Preferences and external providers</h2>
           </div>
-          <div className="privacy-section-copy">
+          <div className={styles.copy}>
             <p>
               Your interface motion preferences (reduced-motion vs standard) are saved locally on your
               device. Owner sign-in uses a secure, time-limited HTTP session cookie with strict cryptographic
@@ -171,14 +172,13 @@ export default function PrivacyDocument() {
         {/* Section 4 */}
         <section
           id="contact-deletion"
-          className="privacy-doc-section"
-          style={{ scrollMarginTop: '96px' }}
+          className={styles.section}
         >
-          <div className="privacy-section-header">
-            <span className="section-rule-label">Section 04</span>
-            <h2 className="privacy-section-title">Contact and data deletion</h2>
+          <div className={styles.sectionHead}>
+            <span className={styles.sectionNumber}>Section 04</span>
+            <h2 className={styles.sectionTitle}>Contact and data deletion</h2>
           </div>
-          <div className="privacy-section-copy">
+          <div className={styles.copy}>
             <p>
               You maintain full rights to inspect, update, or permanently delete any inquiry information you
               have submitted to Hash Decode.
@@ -188,9 +188,9 @@ export default function PrivacyDocument() {
               your project reference or the original email address used during submission so we can locate
               and purge your records.
             </p>
-            <div style={{ marginTop: '1.5rem' }}>
-              <a className="hd-btn-primary" href="/contact">
-                <span>Submit a data request</span>
+            <div className={styles.request}>
+              <a className={styles.requestLink} href="/contact">
+                <span>Submit a data request</span><ArrowUpRight size={18} aria-hidden="true" />
               </a>
             </div>
           </div>

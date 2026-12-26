@@ -7,6 +7,8 @@ const eslintConfig = defineConfig([
   ...nextTs,
   globalIgnores([
     "dist/**",
+    // Standalone Formula One hashed production bundle; its source is tested separately.
+    "public/showcases/cadillac/assets/index-*.js",
     ".vinext/**",
     ".wrangler/**",
     ".sites-runtime/**",

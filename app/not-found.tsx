@@ -1,11 +1,11 @@
 import { ArrowLeft, Briefcase, Cpu, Mail } from 'lucide-react';
-import { meta } from '@/lib/meta';
+import type { Metadata } from 'next';
 
-export const metadata = meta(
-  'Page Not Found | Hash Decode',
-  'The requested page could not be located. Explore our studio work or contact our engineering team.',
-  '/404'
-);
+export const metadata: Metadata = {
+  title: 'Page Not Found | Hash Decode',
+  description: 'The requested page could not be located. Explore our studio work or contact our engineering team.',
+  robots: { index: false, follow: true },
+};
 
 export default function NotFound() {
   return (

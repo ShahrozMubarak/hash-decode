@@ -1,12 +1,14 @@
-import { entries } from '@/lib/cms';
+import { publicPosts } from '@/lib/public-posts';
 import { meta } from '@/lib/meta';
-import BottomCta from '@/components/studio/BottomCta';
-import { ArrowUpRight, BookOpen, Clock, Calendar } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowUpRight, BookOpen } from 'lucide-react';
+import editorial from '@/components/studio/EditorialInterior.module.css';
+import styles from './BlogPage.module.css';
 
 export const revalidate = 300;
 export const metadata = meta(
   'Engineering Notes | Hash Decode',
-  'Practical notes on web development, software handovers, mobile performance and application security.',
+  'Project stories and practical notes on software development, web design, delivery and application security.',
   '/blog'
 );
 
@@ -20,6 +22,7 @@ function formatDate(isoOrTimestamp?: string | number): string {
   if (!isoOrTimestamp) return 'Recent release';
   try {
     const d = new Date(isoOrTimestamp);
+    if (!Number.isFinite(d.getTime())) return 'Recent release';
     return d.toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
@@ -31,108 +34,48 @@ function formatDate(isoOrTimestamp?: string | number): string {
 }
 
 export default async function Blog() {
-  const posts = await entries('post');
+  const posts = await publicPosts();
 
   return (
-    <div className="wrap interior page-blog-content">
-      {/* Centered Hero */}
-      <header className="page-intro" data-reveal="fade">
-        <p className="section-rule-label">Studio journal</p>
-        <h1 className="inner-hero-h1">
-          Engineering notes.
-        </h1>
-        <p className="section-rule-lead">
-          Practical notes on web development, software handovers, system performance, and application security.
-        </p>
+    <div className={`${editorial.page} ${styles.journal}`}>
+      <header className={editorial.intro}>
+        <h1>Engineering <span className={styles.accent}>notes.</span></h1>
+        <p>Project stories and practical notes on software development, delivery, performance and application security.</p>
       </header>
 
-      {/* Blog Cards Grid */}
-      <section className="blog-posts-section" data-reveal="up" style={{ marginBottom: 'var(--s-8)' }}>
+      <section aria-label="Published engineering notes" className={styles.notes}>
         {posts.length > 0 ? (
-          <div className="blog-cards-grid" data-stagger>
-            {posts.map((p, i) => {
-              const readTime = calculateReadTime(p.body);
-              const dateStr = formatDate(p.updated);
-
-              return (
-                <article
-                  key={p.id}
-                  className="blog-card"
-                  data-reveal="up"
-                  data-reveal-delay={i * 80}
-                >
-                  <a href={`/blog/${p.id}`} style={{ textDecoration: 'none', color: 'inherit', display: 'flex', flexDirection: 'column', height: '100%' }}>
-                    {/* Thumbnail */}
-                    <div className="blog-card-thumbnail">
-                      {p.image ? (
-                        <img
-                          src={p.image}
-                          alt={p.title}
-                          loading="lazy"
-                        decoding="async"
-                          width={480}
-                          height={260}
-                          className="blog-thumbnail-img"
-                        />
-                      ) : (
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', background: 'rgba(0,0,0,0.04)' }} aria-hidden="true">
-                          <BookOpen size={36} />
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="blog-card-content">
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                        <span style={{ fontSize: '12px', fontWeight: 600, padding: '2px 8px', borderRadius: '6px', background: 'rgba(0,0,0,0.06)' }}>
-                          {p.label || 'Engineering'}
-                        </span>
-                        <span style={{ fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                          <Clock size={13} aria-hidden="true" />
-                          <span>{readTime}</span>
-                        </span>
-                      </div>
-
-                      <h3 style={{ fontSize: '19px', fontWeight: 700, margin: '0 0 8px 0', lineHeight: 1.3 }}>{p.title}</h3>
-
-                      <p style={{ fontSize: '14px', lineHeight: 1.5, margin: '0 0 16px 0', flexGrow: 1 }}>
-                        {p.body.replace(/\s+/g, ' ').slice(0, 130)}...
-                      </p>
-
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid rgba(0,0,0,0.06)', paddingTop: '12px', fontSize: '13px', fontWeight: 600 }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                          <Calendar size={13} aria-hidden="true" />
-                          <span>{dateStr}</span>
-                        </span>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                          <span>Read note</span>
-                          <ArrowUpRight size={15} aria-hidden="true" />
-                        </span>
-                      </div>
-                    </div>
-                  </a>
-                </article>
-              );
-            })}
+          <div className={styles.noteList}>
+            {posts.map((p, i) => (
+              <article className={styles.note} key={p.id}>
+                <Link className={styles.noteLink} href={`/blog/${p.id}`}>
+                  <span className={styles.number} aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  <div className={styles.noteText}>
+                    <span className={styles.category}>{p.label || 'Engineering'}</span>
+                    <h2>{p.title}</h2>
+                    <p>{'description' in p ? p.description : p.body.replace(/\s+/g, ' ').slice(0, 130) + '...'}</p>
+                    <div className={styles.meta}><span>{formatDate(p.updated)}</span>{'author' in p && <span>By {p.author}</span>}<span>{calculateReadTime(p.body)}</span></div>
+                  </div>
+                  {p.image && <div className={styles.thumbnail}><img src={p.image} alt={p.title} loading="lazy" decoding="async" width={480} height={260} /></div>}
+                  <ArrowUpRight className={styles.arrow} size={24} aria-hidden="true" />
+                </Link>
+              </article>
+            ))}
           </div>
         ) : (
-          <div style={{ background: 'var(--off-white)', borderRadius: '28px', padding: 'var(--s-7) var(--s-5)', textAlign: 'center' }} data-reveal="up">
-            <BookOpen size={40} style={{ margin: '0 auto 16px' }} aria-hidden="true" />
-            <h3 style={{ fontSize: '22px', fontWeight: 700, margin: '0 0 8px' }}>No engineering notes published yet</h3>
-            <p style={{ fontSize: '16px', maxWidth: '480px', margin: '0 auto 24px' }}>
-              We are documenting production systems, architecture teardowns, and security insights.
-              Check back soon or submit a project brief to start a conversation.
-            </p>
-            <div>
-              <a className="hd-btn-primary" href="/contact">
-                <span className="btn-label">Start a project</span>
-              </a>
-            </div>
+          <div className={styles.empty}>
+            <BookOpen size={34} aria-hidden="true" />
+            <h2>No engineering notes published yet</h2>
+            <p>We are documenting production systems, architecture teardowns, and security insights. Check back soon or submit a project brief to start a conversation.</p>
+            <Link href="/contact" className={styles.simpleLink}>Start a project <ArrowUpRight size={18} aria-hidden="true" /></Link>
           </div>
         )}
       </section>
 
-      {/* Single Wide Ink CTA Card */}
-      <BottomCta />
+      <div className={editorial.cta}>
+        <div><h2>Start a project.</h2><p>Tell us what you&apos;re building. We&apos;ll tell you how we can help.</p></div>
+        <Link href="/contact" className={editorial.ctaLink}>Start a project <ArrowUpRight size={20} aria-hidden="true" /></Link>
+      </div>
     </div>
   );
 }

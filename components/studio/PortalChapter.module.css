@@ -1,0 +1,28 @@
+.chapter{position:relative;isolation:isolate;background:#172432;width:100%;padding:0!important;margin:0!important;--portal-rail:calc(73px + env(safe-area-inset-top,0px));}
+.stage{position:relative;height:clamp(390px,70svh,620px);overflow:hidden;isolation:isolate;display:grid;place-items:center;background:#1d2d3b;color:#f4f5f6;--world:.88;--portal-scale:1;--portal-opacity:1;--frame-scale:.62;--frame-opacity:0;--depth:.15;}
+.backdrop{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#344c61 0%,#203244 45%,#172432 100%);opacity:calc(1 - var(--world)*.24)}
+.editorial{position:absolute;width:min(68vw,960px);aspect-ratio:16/9;border:1px solid #8d9eab;border-radius:8px;background:#d7e1e9 url('/projects/hero-workspace-plate.svg') center/cover no-repeat;box-shadow:0 18px 52px #08152360;transform:scale(var(--frame-scale));opacity:var(--frame-opacity);z-index:1}
+.world{position:absolute;inset:0;perspective:950px;opacity:var(--world);overflow:hidden}
+.floor{position:absolute;left:-50%;width:200%;height:150%;top:55%;background:linear-gradient(#637e9250 1px,transparent 1px),linear-gradient(90deg,#637e9250 1px,transparent 1px);background-size:76px 76px;transform:rotateX(70deg) translateY(calc(var(--depth)*28%));transform-origin:50% 0;mask-image:linear-gradient(#000,transparent 80%)}
+.codePlane{position:absolute;top:31%;width:25%;aspect-ratio:4/3;border:1px solid #506d85;border-radius:8px;background:#263e50;box-shadow:0 10px 30px #08121d50;overflow:hidden;display:flex;flex-direction:column;gap:9px;padding:2.1vw;font:clamp(12px,1.1vw,20px)/1.45 ui-monospace,monospace;color:#dde6ec}
+.left{left:4%;transform:translate3d(calc(var(--depth)*-14vw),0,calc(var(--depth)*120px)) rotateY(18deg)}.right{right:4%;transform:translate3d(calc(var(--depth)*14vw),0,calc(var(--depth)*120px)) rotateY(-18deg)}
+.codePlane b{color:#d4e3ec;font-weight:650}.codePlane i{color:#f4aa96;font-style:normal}.codePlane span:nth-child(3n){color:#b7cfce}
+.portal{position:absolute;width:min(48vw,560px);aspect-ratio:1;border-radius:50%;border:clamp(6px,.72vw,12px) solid #d05a40;background:radial-gradient(circle,#263b4e 45%,#1e3041 73%,#7c332c 100%);box-shadow:0 0 0 7px #8a3d31,0 0 0 12px #b95e4d6b,inset 0 0 32px #7d362b73;z-index:2;transform:scale(var(--portal-scale));opacity:var(--portal-opacity)}
+.portal::after{content:"";position:absolute;inset:10px;border:1px solid #e4a18e;border-radius:50%;opacity:.6}
+.model{position:absolute;inset:0;pointer-events:none;z-index:3}.model canvas{width:100%;height:100%;display:block}
+.fallback{position:absolute;width:min(50vw,420px);height:auto;object-fit:contain;z-index:3;pointer-events:none;filter:drop-shadow(0 14px 22px #09121b66)}
+.stage[data-render="live"] .fallback{display:none}
+.caption{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);padding:8px 12px;white-space:nowrap;font-size:12px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:#dae3ea;z-index:4}
+.progress{position:absolute;bottom:5%;left:calc(50% - 24px);width:48px;display:flex;gap:4px;z-index:4}.progress span{display:block;width:9px;height:3px;background:#8196a8;border-radius:3px}.progress span[data-current=true]{background:#e99d89}
+.soundToggle{position:absolute;z-index:4;left:clamp(12px,3vw,42px);bottom:4%;border:0;padding:8px 4px;background:transparent;color:#dce4ea;font:600 12px/1.4 Arial,sans-serif;cursor:pointer}.soundToggle:hover{text-decoration:underline}.soundToggle:focus-visible{outline:2px solid #f3b1a0;outline-offset:3px}
+/* The journey is time-driven within one natural section, never a sticky
+   runway or wheel-captured sequence. No extra scroll is needed to complete it. */
+.chapter[data-mode="auto"] .stage{height:100svh;min-height:390px;--world:0;--portal-opacity:.7;--frame-opacity:1;--portal-scale:.36}
+.stage[data-mode="auto"] .fallback{transform:translate3d(var(--lite-x,0%),var(--lite-y,0%),0) scale(var(--lite-scale,1)) rotate(var(--lite-rotation,0deg));transform-origin:center;}
+.stage[data-mode="static"]{--world:.88!important;--portal-scale:1!important;--portal-opacity:1!important;--frame-opacity:0!important;--depth:.15!important}
+.stage[data-mode="static"] .progress{display:none}
+@media(max-width:849px){.stage{height:clamp(390px,63svh,560px)}.portal{width:min(72vw,390px)}.fallback{width:min(76vw,350px)}.codePlane{width:39%;top:37%;height:auto;font-size:10px;gap:5px;padding:10px;opacity:.66}.left{left:-12%}.right{right:-12%}.caption{font-size:11px;bottom:10%}.soundToggle{bottom:3%;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.chapter{height:auto!important}.stage{position:relative!important;top:auto!important;height:clamp(390px,63svh,560px)!important;--world:.88!important;--portal-scale:1!important;--portal-opacity:1!important;--frame-opacity:0!important;--depth:.15!important}.progress{display:none}.stage .fallback{transform:none!important}}
+
+/* Full viewport journey, natural flow; keep controls clear of the safe area. */
+.chapter[data-mode="auto"] .soundToggle{bottom:max(4%,calc(env(safe-area-inset-bottom,0px) + 10px));}

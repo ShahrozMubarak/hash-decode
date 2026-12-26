@@ -1,0 +1,198 @@
+/* Landing-only quiet controls on the matte slate hero. Keep the
+   existing 72/64px document rail: the hero and fixed companion use it. */
+.header {
+  --nav-blue: #24272a;
+  --nav-slate: #294761;
+  --nav-accent: #ff6347;
+  --nav-accent-hover: #f45b43;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--nav-slate);
+  border-bottom: 1px solid transparent;
+  color: #fff;
+  padding-top: env(safe-area-inset-top, 0px);
+  transition: background-color .32s ease, color .25s ease;
+  font-family: var(--font-sans);
+}
+.header[data-scrolled="true"] { background: #fff; color: #111; }
+.nav {
+  width: 100%;
+  max-width: 1536px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 64px);
+  min-height: 72px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+.brand {
+  display: inline-flex;
+  flex: 0 1 auto;
+  width: fit-content;
+  gap: 9px;
+  align-items: center;
+  min-height: 44px;
+  color: inherit !important;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -.055em;
+  white-space: nowrap;
+  text-decoration: none !important;
+}
+.brand img { flex: none; width: 30px; height: 30px; object-fit: contain; border-radius: 5px; }
+.decode { color: #dce4ea; }
+.header[data-scrolled="true"] .decode { color: var(--nav-blue); }
+.actions { display: flex; flex: none; align-items: center; gap: 8px; }
+.contact, .toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 10px;
+  padding: 0 16px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -.025em;
+  white-space: nowrap;
+  text-decoration: none !important;
+  transition: background-color .22s ease, color .22s ease, border-color .22s ease;
+  cursor: pointer;
+}
+.contact { background: var(--nav-accent); color: #191c1f !important; }
+.contact:hover { background: var(--nav-accent-hover); }
+.toggle { background: #424b52; color: #fff !important; }
+.toggle:hover { background: #343d44; }
+/* Tiny liquid-glass accent on the neutral menu control only. Solid fallback
+   keeps contrast and touch targets on low-capability devices. */
+.toggle { border-color: #ffffff29; box-shadow: inset 0 1px 0 #ffffff12; }
+.header[data-scrolled="true"] .toggle { border-color: #1e34431a; box-shadow: inset 0 1px 0 #ffffffc9; }
+@supports (backdrop-filter: blur(8px)) {
+ :global(html[data-hd-performance="full"]) .header:not([data-scrolled="true"]) .toggle {
+  background: #ffffff20; backdrop-filter: blur(8px) saturate(1.05);
+ }
+ :global(html[data-hd-performance="full"]) .header:not([data-scrolled="true"]) .toggle:hover { background: #ffffff2b; }
+}
+
+.header[data-scrolled="true"] .contact { background: var(--nav-accent); color: #191c1f !important; }
+.header[data-scrolled="true"] .contact:hover { background: var(--nav-accent-hover); }
+.header[data-scrolled="true"] .toggle { background: #eeefed; color: #111 !important; }
+.header[data-scrolled="true"] .toggle:hover { background: #e2e3df; }
+.contact svg { transition: transform .24s cubic-bezier(.2,.75,.2,1); flex: none; }
+.contact:hover svg { transform: translate(2px,-2px); }
+.bars { display: grid; width: 18px; gap: 5px; }
+.bars i { height: 1.5px; width: 100%; background: currentColor; border-radius: 2px; transition: transform .24s ease; }
+.toggle:hover .bars i:last-child { transform: scaleX(.72); transform-origin: right; }
+.header :is(a,button):focus-visible { outline: 2px solid #b8d4ed; outline-offset: 4px; }
+.header[data-scrolled="true"] :is(a,button):focus-visible { outline-color: #24272a; }
+/* An original, compact matte menu surfaced from the right action, not a full
+   page menu. Native dialog supplies focus trapping and inert backdrop. */
+.dialog {
+  box-sizing: border-box;
+  background: #f6f6f4;
+  color: #111;
+  padding: 0;
+  margin: 0;
+  width: min(390px, calc(100% - 36px));
+  min-width: 0;
+  max-width: calc(100% - 36px);
+  max-height: calc(100dvh - 92px);
+  position: fixed;
+  inset: calc(72px + env(safe-area-inset-top, 0px)) max(18px, calc((100vw - 1536px) / 2 + 64px), 4vw) auto auto;
+  border: 1px solid #dcdcd7;
+  border-radius: 19px;
+  overflow: auto;
+  box-shadow: 0 20px 60px #142d4924;
+  font-family: var(--font-sans);
+  transform-origin: 100% 0;
+}
+.dialog::backdrop { background: #0d1f3026; animation: backdropIn .24s ease both; }
+.dialog[open] { animation: panelIn .29s cubic-bezier(.2,.8,.28,1) both; }
+.dialog[data-closing="true"] { animation: panelOut .18s ease both; }
+.dialog[data-closing="true"]::backdrop { animation: backdropOut .18s ease both; }
+.panel { padding: 20px 22px 18px; }
+.menuTop { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.menuBrand { font-size: 15px; font-weight: 650; color: #24272a; letter-spacing: -.02em; }
+.close { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 11px; background: #e5ebef; color: #111; cursor: pointer; transition: background-color .2s ease; }
+.close:hover { background: #d8e1e7; }
+.menuLinks { display: grid; gap: 2px; }
+.menuLink {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: center;
+  min-height: 64px;
+  padding: 12px 5px;
+  border-bottom: 1px solid #dce3e7;
+  font-size: clamp(28px, 5.5vw, 34px);
+  font-weight: 650;
+  letter-spacing: -.052em;
+  line-height: 1.1;
+  color: #191c1f !important;
+  text-decoration: none !important;
+  transition: padding-left .25s cubic-bezier(.2,.75,.2,1), color .2s ease;
+}
+.menuLink:last-child { border-bottom: none; }
+.dialog[open] .menuLink { animation: linkIn .3s cubic-bezier(.2,.8,.2,1) both; }
+.menuLink svg { color: #24272a; flex: none; transition: transform .24s ease; }
+.menuLink:hover, .menuLink:focus-visible { color: #24272a !important; padding-left: 12px; }
+.menuLink:hover svg { transform: translate(3px,-3px); }
+.dialog :is(a,button):focus-visible { outline: 2px solid #24272a; outline-offset: 2px; }
+@keyframes panelIn { from { opacity: 0; transform: translateY(-9px) scale(.965); } to { opacity: 1; transform: none; } }
+@keyframes panelOut { to { opacity: 0; transform: translateY(-6px) scale(.98); } }
+@keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes backdropOut { to { opacity: 0; } }
+@keyframes linkIn { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
+@media (max-width: 900px) {
+  .nav { min-height: 64px; gap: 12px; padding-inline: 15px; }
+  .brand { font-size: 16px; gap: 7px; }
+  .brand img { width: 26px; height: 26px; }
+  .dialog { inset: calc(64px + env(safe-area-inset-top, 0px)) 12px auto auto; width: min(390px, calc(100% - 24px)); max-width: calc(100% - 24px); max-height: calc(100dvh - 78px); }
+}
+@media (max-width: 480px) {
+  .nav { gap: 8px; padding-inline: 12px; }
+  .actions { gap: 6px; }
+  .contact,.toggle { font-size: 13px; padding-inline: 11px; gap: 7px; }
+  .contact svg { display: none; }
+  .bars { width: 15px; }
+  .panel { padding-inline: 18px; }
+}
+@media (max-width: 350px) {
+  .brand img { display: none; }
+  .brand { font-size: 15px; }
+  .toggle .bars { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header *, .header, .dialog::backdrop { animation: none !important; transition: none !important; }
+}
+/* Bounded existing decorative intro mask owns readiness; keep controls
+   measurable and keyboard reachable; reveal follows mask completion. */
+@media (prefers-reduced-motion: no-preference) {
+  .nav { transition: transform .3s cubic-bezier(.2,.75,.25,1), opacity .24s ease; }
+  :global(body:has([data-intro-phase='loading'], [data-intro-phase='revealing'])) .nav:not(:focus-within) { transform: translateY(-10px); opacity: 0; }
+}
+
+/* Existing global mobile bottom-sheet rule targets all non-studio dialogs with
+   !important; this public menu is intentionally a top-right popup, not a
+   bottom sheet. Scope the override to this one exact dialog only. */
+@media (max-width: 640px) {
+  .dialog:global(#landing-navigation-menu) {
+    inset: calc(64px + env(safe-area-inset-top, 0px)) 12px auto 12px;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 1px solid #d8e1e7 !important;
+    border-radius: 19px !important;
+    max-height: calc(100dvh - 78px) !important;
+  }
+}
+
+/* Keep 360px controls inside the actual viewport after scrollbar allocation. */
+@media(max-width:375px){.toggle .bars{display:none}}

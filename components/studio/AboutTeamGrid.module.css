@@ -1,0 +1,34 @@
+.grid {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(16px,2.2vw,32px);
+  align-items:start; min-width:0;
+}
+.member { min-width:0; }
+.portrait { aspect-ratio:4/5; width:100%; border-radius:16px; overflow:hidden; background:#e8edf1; }
+.member:nth-child(2n) .portrait { border-radius:16px 16px 3px 16px; }
+.member:nth-child(2n+1) .portrait { border-radius:16px 3px 16px 16px; }
+.portrait img { width:100%; height:100%; display:block; object-fit:cover; transition:transform .28s cubic-bezier(.2,.75,.25,1); }
+.info { padding-top:18px; min-width:0; }
+.info h3 { margin:0; font-size:clamp(20px,2vw,27px); line-height:1.1; font-weight:720; letter-spacing:-.045em; color:#111; }
+.role { margin:8px 0 15px; min-height:2.7em; font-size:15px; font-weight:500; line-height:1.4; color:#24476b; }
+.details { margin:0; border-top:1px solid #dbe3e9; border-bottom:1px solid #dbe3e9; }
+.details summary { min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; list-style:none; font-weight:650; font-size:14px; color:#111; }
+.details summary::-webkit-details-marker { display:none; }
+.details summary svg { transition:transform .22s ease; flex:none; color:#24476b; }
+.details[open] summary svg { transform:rotate(45deg); }
+.details p,.details blockquote { font-size:14px; line-height:1.65; color:#263745; margin:0 0 14px; }
+.details blockquote { border-left:2px solid #a8bbc9; padding-left:12px; }
+.link { display:inline-flex; align-items:center; gap:5px; min-height:44px; color:#24476b !important; text-decoration:none; font-size:14px; font-weight:650; }
+.link:hover { text-decoration:underline; }
+.details summary:focus-visible,.link:focus-visible { outline:2px solid #24476b; outline-offset:3px; border-radius:3px; }
+@media(hover:hover) { .member:hover .portrait img { transform:scale(1.025); } }
+@media(max-width:950px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px 20px; } }
+@media(max-width:560px) {
+  .grid { grid-template-columns:minmax(0,1fr); gap:24px; }
+  .member { display:grid; grid-template-columns:minmax(112px,40%) minmax(0,1fr); gap:16px; align-items:start; padding-bottom:24px; border-bottom:1px solid #dbe3e9; }
+  .member:last-child { padding-bottom:0; border-bottom:none; }
+  .info { padding-top:4px; }
+  .info h3 { font-size:23px; }
+  .role { min-height:0; font-size:14px; margin-bottom:12px; }
+  .details p,.details blockquote { font-size:13px; }
+}
+@media(prefers-reduced-motion:reduce) { .portrait img,.details summary svg { transition:none; transform:none !important; } }

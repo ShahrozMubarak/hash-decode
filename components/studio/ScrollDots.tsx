@@ -6,9 +6,8 @@ import { usePathname } from 'next/navigation';
 const SECTIONS = [
   { id: 'overview', label: 'Overview' },
   { id: 'services', label: 'Services' },
-  { id: 'security', label: 'Security' },
   { id: 'work', label: 'Work' },
-  { id: 'brief', label: 'Contact' },
+  { id: 'site-footer', label: 'Contact' },
 ];
 
 export default function ScrollDots() {
@@ -74,7 +73,7 @@ export default function ScrollDots() {
   // Hide on admin and portal screens
   if (
     pathname &&
-    (pathname.startsWith('/shahroz') ||
+    ((pathname.startsWith('/octo') || pathname.startsWith('/shahroz')) ||
       pathname.startsWith('/admin') ||
       pathname.startsWith('/portal'))
   ) {
@@ -82,14 +81,15 @@ export default function ScrollDots() {
   }
 
   const scrollToSection = (index: number) => {
+    const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off' ? 'auto' : 'smooth';
     const targetSection = document.getElementById(SECTIONS[index].id);
     if (targetSection) {
-      targetSection.scrollIntoView({ behavior: 'smooth' });
+      targetSection.scrollIntoView({ behavior });
     } else {
       const maxScroll =
         document.documentElement.scrollHeight - window.innerHeight;
       const targetY = (maxScroll * index) / (SECTIONS.length - 1);
-      window.scrollTo({ top: targetY, behavior: 'smooth' });
+      window.scrollTo({ top: targetY, behavior });
     }
   };
 

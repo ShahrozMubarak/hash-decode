@@ -1,6 +1,8 @@
 import { meta } from '@/lib/meta';
 import PrivacyDocument from '@/components/studio/PrivacyDocument';
-import BottomCta from '@/components/studio/BottomCta';
+import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
+import styles from './PrivacyPage.module.css';
 
 export const revalidate = 3600;
 
@@ -12,25 +14,28 @@ export const metadata = meta(
 
 export default function Privacy() {
   return (
-    <article className="wrap interior page-privacy-content">
+    <article className={styles.page}>
       {/* Centered Hero */}
-      <header className="page-intro" data-reveal="fade">
-        <p className="section-rule-label">Studio policy</p>
-        <h1 className="inner-hero-h1">
+      <header className={styles.intro}>
+        <p className={styles.label}>Studio policy</p>
+        <h1 className={styles.title}>
           Privacy notice.
         </h1>
-        <p className="section-rule-lead">
+        <p className={styles.lead}>
           Honest data practices. No advertising cookies, no behavioural profiling, and complete client ownership over your project information.
         </p>
       </header>
 
       {/* Main Document with Sticky Desktop TOC */}
-      <div data-reveal="up" style={{ marginBottom: 'var(--s-8)' }}>
+      <div className={styles.document}>
         <PrivacyDocument />
       </div>
 
       {/* Single Wide Ink CTA Card */}
-      <BottomCta />
+      <div className={styles.contact}>
+        <div><h2>Start a project.</h2><p>Tell us what you&apos;re building. We&apos;ll tell you how we can help.</p></div>
+        <Link href="/contact" className={styles.link}>Start a project <ArrowUpRight size={20} aria-hidden="true" /></Link>
+      </div>
     </article>
   );
 }

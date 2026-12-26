@@ -16,7 +16,7 @@ export const defaultFAQs: FAQItem[] = [
   {
     question: 'How does pricing work?',
     answer:
-      'We price the agreed scope. The number of workflows, integrations and review requirements all affect the quote. Our estimator gives you a starting range before you send a brief.',
+      'We price the agreed scope. The number of workflows, integrations and review requirements all affect the quote. Share your brief with us for a tailored quote.',
   },
   {
     question: 'Which technologies do you use?',

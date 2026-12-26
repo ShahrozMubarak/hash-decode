@@ -1,4 +1,5 @@
 import { getDb } from './db';
+import { ownerReleaseEnabled, OWNER_UNAVAILABLE_CODE, OWNER_UNAVAILABLE_MESSAGE } from './owner-release';
 import { assertOrigin, HttpError } from './http';
 import { sha256, randomToken, equal, decrypt, validTotpStep } from './security-crypto.mjs';
 import { getClientIp, ipHash } from './abuse';
@@ -34,10 +35,40 @@ export interface Session {
   reauthenticatedAt?: Date;
 }
 
-export function getToken(cookies: string | null) {
+function isLocalDevelopmentRequest(req?: Request) {
+  if (!req || !['development', 'test'].includes(process.env.NODE_ENV || '')) return false;
+  try {
+    const url = new URL(req.url);
+    return url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+  } catch { return false; }
+}
+
+// The request-less server page has no trusted URL. Use explicit server configuration,
+ // never Host or forwarded headers, so an HTTP development session can reopen safely.
+export function ownerPageRequest(headers: HeadersInit) {
+  return new Request(process.env.APP_ORIGIN || "https://hashdecode.com", { headers });
+}
+
+export function assertOwnerReleaseAccess(req?: Request) {
+  const origin = req ? new URL(req.url).origin : undefined;
+  if (!ownerReleaseEnabled(process.env, origin)) throw new HttpError(503, OWNER_UNAVAILABLE_CODE, OWNER_UNAVAILABLE_MESSAGE);
+}
+
+export function assertOwnerLoginOrigin(req: Request) {
+  assertOwnerReleaseAccess(req);
+  const url = new URL(req.url);
+  const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  if (url.protocol !== "http:" || !loopback) return;
+  if (!isLocalDevelopmentRequest(req) || process.env.APP_ORIGIN !== url.origin) {
+    throw new HttpError(503, "LOCAL_OWNER_ORIGIN", "Local owner sign-in requires development mode and APP_ORIGIN set to this exact HTTP loopback origin. Restart the local development server after configuring it.");
+  }
+}
+
+export function getToken(cookies: string | null, req?: Request) {
   if (!cookies) return null;
   const parts = cookies.split(';').map((p) => p.trim());
-  for (const name of [cookieName, legacyCookieName, 'hd_admin']) {
+  const names = isLocalDevelopmentRequest(req) ? [cookieName, fallbackCookieName] : [cookieName];
+  for (const name of names) {
     const match = parts.find((p) => p.startsWith(name + '='));
     if (match) {
       const token = match.slice(name.length + 1);
@@ -48,11 +79,7 @@ export function getToken(cookies: string | null) {
 }
 
 export function sessionCookie(token: string, age = sessionSeconds, req?: Request) {
-  const proto = req?.headers.get('x-forwarded-proto')?.split(',')[0]?.trim();
-  const isHttpLocal =
-    (proto === 'http' || (req?.url && req.url.startsWith('http://'))) &&
-    process.env.NODE_ENV !== 'production';
-  if (isHttpLocal) {
+  if (isLocalDevelopmentRequest(req)) {
     return `${fallbackCookieName}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${age}`;
   }
   return `${cookieName}=${token}; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=${age}`;
@@ -65,12 +92,13 @@ export function sessionFresh(session: Session, now = Date.now()) {
 }
 
 export async function requireOwner(req?: Request, write = false): Promise<Session> {
+  assertOwnerReleaseAccess(req);
   let request = req;
   if (!request) {
     const { headers } = await import('next/headers');
-    request = new Request(process.env.APP_ORIGIN || 'https://hashdecode.com', { headers: await headers() });
+    request = ownerPageRequest(await headers());
   }
-  const token = getToken(request.headers.get('cookie'));
+  const token = getToken(request.headers.get('cookie'), request);
   if (!token) throw new HttpError(401, 'UNAUTHORIZED', 'Sign in to continue.');
   const db = await getDb();
   const session = await db.collection<Session>('sessions').findOne({ tokenHash: sha256(token) });
@@ -80,7 +108,7 @@ export async function requireOwner(req?: Request, write = false): Promise<Sessio
   const owner = await db
     .collection<Owner>('adminUsers')
     .findOne({ _id: 'owner', credentialVersion: session.credentialVersion });
-  if (!owner) throw new HttpError(401, 'UNAUTHORIZED', 'Sign in to continue.');
+  if (!owner || !owner.totpSecret || session.ownerId !== 'owner') throw new HttpError(401, 'UNAUTHORIZED', 'Sign in to continue.');
   if (write) {
     assertOrigin(request);
     if (!equal(request.headers.get('x-csrf-token') || '', session.csrf))
@@ -94,6 +122,7 @@ export async function requireOwner(req?: Request, write = false): Promise<Sessio
 }
 
 export async function consumeSecondFactor(owner: Owner, code: string, allowRecovery = true) {
+  assertOwnerReleaseAccess();
   const db = await getDb();
   const step = validTotpStep(decrypt(owner.totpSecret), code, owner.lastTotpStep);
   if (step !== null) {
@@ -118,6 +147,7 @@ export async function consumeSecondFactor(owner: Owner, code: string, allowRecov
 }
 
 export async function issueSession(req: Request, owner: Owner) {
+  assertOwnerReleaseAccess(req);
   const db = await getDb(),
     token = randomToken(),
     now = new Date();
@@ -136,7 +166,7 @@ export async function issueSession(req: Request, owner: Owner) {
     ),
   };
   await db.collection<Session>('sessions').insertOne(session);
-  return { cookie: sessionCookie(token), session };
+  return { cookie: sessionCookie(token, sessionSeconds, req), session };
 }
 
 export async function audit(req: Request, action: string, target = '', detail = '') {
@@ -150,11 +180,14 @@ export async function audit(req: Request, action: string, target = '', detail = 
       userAgent: (req.headers.get('user-agent') || '').slice(0, 160),
       createdAt: new Date(),
     });
-  } catch (error) {
-    console.error('Audit logging failed:', error);
+  } catch {
+    console.error('Audit logging failed.');
   }
 }
 
-export function requireRecent(session: Session) {
-  void session;
+export function requireRecent(session: Session, now = Date.now()) {
+  const at = session.reauthenticatedAt ? new Date(session.reauthenticatedAt).getTime() : NaN;
+  if (!Number.isFinite(at) || at > now || now - at >= 15 * 60000) {
+    throw new HttpError(403, 'REAUTH_REQUIRED', 'Verify a fresh authenticator code first. Verification is valid for 15 minutes.');
+  }
 }

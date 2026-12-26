@@ -1,156 +1,68 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Check, AlertCircle, Info } from 'lucide-react';
+import { createToastQueue, type ToastInput, type ToastView } from '@/lib/toast-queue';
+import styles from './ToastManager.module.css';
 
-export interface ToastItem {
-  id: string;
-  type: 'success' | 'error' | 'info';
-  message: string;
-  title?: string;
-  duration?: number;
+export type { ToastInput as ToastItem };
+const SIGN_IN_FLASH = 'hd.toast.signed-in';
+
+export function showToast(toast: ToastInput) {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('hd:toast', { detail: toast }));
 }
 
-export function showToast(toast: Omit<ToastItem, 'id'>) {
-  if (typeof window === 'undefined') return;
-  window.dispatchEvent(
-    new CustomEvent('hd:toast', {
-      detail: toast,
-    })
-  );
+// The successful login currently performs a full navigation. Keep only a short,
+// non-sensitive marker so the next page can acknowledge that confirmed event.
+// No session credentials, request fields, or server response details are stored.
+export function showSignInSuccessAfterNavigation() {
+  try { window.sessionStorage.setItem(SIGN_IN_FLASH, String(Date.now())); } catch { /* optional UI only */ }
 }
 
 export default function ToastManager() {
-  const [toasts, setToasts] = useState<ToastItem[]>([]);
-  const timeoutsRef = useRef<Record<string, NodeJS.Timeout>>({});
-  const startTimesRef = useRef<Record<string, number>>({});
-  const remainingTimesRef = useRef<Record<string, number>>({});
-
-  const removeToast = useCallback((id: string) => {
-    if (timeoutsRef.current[id]) {
-      clearTimeout(timeoutsRef.current[id]);
-      delete timeoutsRef.current[id];
-    }
-    delete startTimesRef.current[id];
-    delete remainingTimesRef.current[id];
-    setToasts((prev) => prev.filter((t) => t.id !== id));
-  }, []);
-
-  const pauseToast = useCallback((id: string) => {
-    if (timeoutsRef.current[id]) {
-      clearTimeout(timeoutsRef.current[id]);
-      const elapsed = Date.now() - (startTimesRef.current[id] || Date.now());
-      const currentRemaining = remainingTimesRef.current[id] ?? 5000;
-      remainingTimesRef.current[id] = Math.max(0, currentRemaining - elapsed);
-    }
-  }, []);
-
-  const resumeToast = useCallback(
-    (id: string) => {
-      const remaining = remainingTimesRef.current[id] ?? 5000;
-      if (remaining <= 0) {
-        removeToast(id);
-        return;
-      }
-      startTimesRef.current[id] = Date.now();
-      timeoutsRef.current[id] = setTimeout(() => {
-        removeToast(id);
-      }, remaining);
-    },
-    [removeToast]
-  );
-
+  const [view, setView] = useState<ToastView>(null);
   useEffect(() => {
-    const handleToastEvent = (e: Event) => {
-      const customEvent = e as CustomEvent<Omit<ToastItem, 'id'>>;
-      const detail = customEvent.detail;
-      if (!detail || !detail.message) return;
-
-      const id = typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : String(Date.now() + Math.random());
-      const duration = detail.duration || 5000;
-
-      const newToast: ToastItem = {
-        id,
-        type: detail.type || 'info',
-        message: detail.message,
-        title: detail.title,
-        duration,
-      };
-
-      setToasts((prev) => {
-        // Keep maximum 3 stacked
-        const updated = [...prev, newToast];
-        if (updated.length > 3) {
-          const removed = updated.shift();
-          if (removed && timeoutsRef.current[removed.id]) {
-            clearTimeout(timeoutsRef.current[removed.id]);
-          }
+    const root = document.documentElement;
+    const queue = createToastQueue(next => {
+      if (next?.phase === 'visible') root.dataset.hdToastActive = 'true';
+      else delete root.dataset.hdToastActive;
+      setView(next);
+    }, () => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const onToast = (event: Event) => queue.push((event as CustomEvent<unknown>).detail);
+    window.addEventListener('hd:toast', onToast);
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        const stamp = Number(window.sessionStorage.getItem(SIGN_IN_FLASH));
+        window.sessionStorage.removeItem(SIGN_IN_FLASH);
+        if (stamp > 0 && Date.now() >= stamp && Date.now() - stamp < 15000) {
+          queue.push({ type: 'success', title: 'Signed in', message: 'You are signed in.' });
         }
-        return updated;
-      });
-
-      startTimesRef.current[id] = Date.now();
-      remainingTimesRef.current[id] = duration;
-      timeoutsRef.current[id] = setTimeout(() => {
-        removeToast(id);
-      }, duration);
-    };
-
-    const timeouts = timeoutsRef.current;
-    window.addEventListener('hd:toast', handleToastEvent);
+      } catch { /* optional UI only */ }
+    });
     return () => {
-      window.removeEventListener('hd:toast', handleToastEvent);
-      Object.values(timeouts).forEach(clearTimeout);
+      active = false;
+      window.removeEventListener('hd:toast', onToast);
+      queue.dispose();
+      delete root.dataset.hdToastActive;
     };
-  }, [removeToast]);
+  }, []);
 
-  if (toasts.length === 0) return null;
-
-  return (
-    <div className="hd-toast-container" role="status" aria-live="polite">
-      {toasts.map((toast) => {
-        const Icon =
-          toast.type === 'success'
-            ? CheckCircle2
-            : toast.type === 'error'
-            ? AlertCircle
-            : Info;
-
-        return (
-          <div
-            key={toast.id}
-            className={`hd-toast hd-toast-${toast.type}`}
-            onMouseEnter={() => pauseToast(toast.id)}
-            onMouseLeave={() => resumeToast(toast.id)}
-            onFocus={() => pauseToast(toast.id)}
-            onBlur={() => resumeToast(toast.id)}
-            tabIndex={0}
-          >
-            <div className="hd-toast-content">
-              <span className="hd-toast-icon-wrap" aria-hidden="true">
-                <Icon size={18} />
-              </span>
-              <div className="hd-toast-text">
-                {toast.title && <strong className="hd-toast-title">{toast.title}</strong>}
-                <p className="hd-toast-message">{toast.message}</p>
-              </div>
-              <button
-                type="button"
-                className="hd-toast-close"
-                onClick={() => removeToast(toast.id)}
-                aria-label="Dismiss notification"
-              >
-                <X size={15} />
-              </button>
-            </div>
-            <div
-              className="hd-toast-progress-bar"
-              style={{ animationDuration: `${toast.duration || 5000}ms` }}
-              aria-hidden="true"
-            />
-          </div>
-        );
-      })}
-    </div>
-  );
+  const item = view?.item;
+  const label = item ? [item.title, item.message].filter(Boolean).join('. ') : '';
+  const Icon = item?.type === 'success' ? Check : item?.type === 'error' ? AlertCircle : Info;
+  return <div className={styles.host}>
+    {/* Separate permanent live regions for polite confirmations and errors. */}
+    <div className={styles.srOnly} role="status" aria-live="polite" aria-atomic="true">{view?.phase === 'visible' && item?.type !== 'error' ? label : ''}</div>
+    <div className={styles.srOnly} role="alert" aria-live="assertive" aria-atomic="true">{view?.phase === 'visible' && item?.type === 'error' ? label : ''}</div>
+    {item && view && (
+      <div className={styles.container} aria-hidden="true" data-toast-phase={view.phase}>
+        <div key={item.id} className={styles.pill} data-kind={item.type}>
+          <Icon size={15} strokeWidth={2.3} className={styles.icon} />
+          <span className={styles.label}>{item.title || item.message}</span>
+        </div>
+      </div>
+    )}
+  </div>;
 }

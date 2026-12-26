@@ -25,9 +25,10 @@ export const budgetOptions = [
 interface ContactFormProps {
   initial?: string;
   initialBrief?: string;
+  presentation?: 'contact';
 }
 
-export default function ContactForm({ initial = '', initialBrief = '' }: ContactFormProps) {
+export default function ContactForm({ initial = '', initialBrief = '', presentation }: ContactFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
   const emailInputRef = useRef<HTMLInputElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -45,7 +46,7 @@ export default function ContactForm({ initial = '', initialBrief = '' }: Contact
   const [shaking, setShaking] = useState(false);
 
   // Progressive disclosure: Stage 1 = Email only; Stage 2 = full form
-  const [isExpanded, setIsExpanded] = useState<boolean>(Boolean(initial || initialBrief));
+  const [isExpanded, setIsExpanded] = useState<boolean>(presentation === 'contact' || Boolean(initial || initialBrief));
   const [emailValue, setEmailValue] = useState<string>('');
 
   // Form state
@@ -140,7 +141,7 @@ export default function ContactForm({ initial = '', initialBrief = '' }: Contact
         </div>
         <h2>Thanks for the brief.</h2>
         <p className="confirmation-copy">
-          Your inquiry is in our studio inbox. A senior architect will review your requirements and follow up within 24 hours.
+          Your inquiry is in our studio inbox. We will review your requirements and follow up.
         </p>
         <div className="confirmation-action" style={{ marginTop: '1.5rem' }}>
           <a className="hd-btn-primary" href="/portfolio">
@@ -296,19 +297,19 @@ export default function ContactForm({ initial = '', initialBrief = '' }: Contact
       }}
     >
       <div className="simple-form-head">
-        <h3 className="simple-form-title">Start a project</h3>
-        <p className="simple-form-sub">
+        <h2 className="simple-form-title">{presentation === 'contact' ? 'Your project brief' : 'Start a project'}</h2>
+        {presentation !== 'contact' && <p className="simple-form-sub">
           {isExpanded
             ? 'Complete your project specifications below. A senior architect will review and respond within 24 hours.'
-            : 'Enter your work email to get started. We will review your project needs and respond within 24 hours.'}
-        </p>
+            : 'Enter your work email to get started. We will review your project needs and respond.'}
+        </p>}
       </div>
 
       {/* Stage 1: Work Email input (Visible before expansion) */}
       {!isExpanded ? (
         <div className="stage-email-wrap">
           <label className="simple-field-label">
-            <span className="simple-field-name">Work Email *</span>
+            <span className="simple-field-name">Work email *</span>
             <div className="progressive-email-input-group">
               <input
                 ref={emailInputRef}
@@ -361,7 +362,7 @@ export default function ContactForm({ initial = '', initialBrief = '' }: Contact
           {/* Responsive Row 1: Email + Name */}
           <div className="form-responsive-row">
             <label className="simple-field-label">
-              <span className="simple-field-name">Work Email *</span>
+              <span className="simple-field-name">Work email *</span>
               <input
                 name="email"
                 type="email"
@@ -388,7 +389,7 @@ export default function ContactForm({ initial = '', initialBrief = '' }: Contact
             </label>
 
             <label className="simple-field-label">
-              <span className="simple-field-name">Your Name *</span>
+              <span className="simple-field-name">Your name *</span>
               <input
                 ref={nameInputRef}
                 name="name"
@@ -411,9 +412,9 @@ export default function ContactForm({ initial = '', initialBrief = '' }: Contact
             </label>
           </div>
 
-          {/* Service Needed */}
+          {/* Service */}
           <div className="simple-field-group">
-            <span className="simple-field-name">Service Needed</span>
+            <span className="simple-field-name">Service</span>
             <div className="simple-pills-row" role="radiogroup" aria-label="Service Selection">
               {scopeOptions.map((opt) => {
                 const isSelected = selectedScope === opt;
@@ -435,7 +436,7 @@ export default function ContactForm({ initial = '', initialBrief = '' }: Contact
 
           {/* Budget Range */}
           <div className="simple-field-group">
-            <span className="simple-field-name">Approximate Budget</span>
+            <span className="simple-field-name">Budget</span>
             <div className="simple-pills-row" role="radiogroup" aria-label="Budget Selection">
               {budgetOptions.map((b) => {
                 const isSelected = selectedBudget === b;
@@ -455,10 +456,10 @@ export default function ContactForm({ initial = '', initialBrief = '' }: Contact
             </div>
           </div>
 
-          {/* Project Details */}
+          {/* Project details */}
           <div className="simple-field-group">
             <label className="simple-field-label">
-              <span className="simple-field-name">Project Details *</span>
+              <span className="simple-field-name">Project details *</span>
               <textarea
                 value={briefText}
                 onChange={(e) => setBriefText(e.target.value)}
@@ -492,7 +493,7 @@ export default function ContactForm({ initial = '', initialBrief = '' }: Contact
             />
             <span className="simple-checkbox-text">
               <ShieldCheck size={14} className="simple-shield-icon" aria-hidden="true" />
-              <span>Require mutual NDA prior to technical discussion</span>
+              <span>Request a mutual NDA before discussing technical details</span>
             </span>
           </label>
 
@@ -523,10 +524,10 @@ export default function ContactForm({ initial = '', initialBrief = '' }: Contact
               <span className="btn-spinner" aria-hidden="true" />
             </button>
 
-            <span className="form-sla-guarantee">
+            {presentation !== 'contact' && <span className="form-sla-guarantee">
               <ShieldCheck size={14} aria-hidden="true" />
-              <span>Direct response from senior architects within 24 hours</span>
-            </span>
+              <span>We will review your brief and follow up.</span>
+            </span>}
           </div>
         </div>
       </div>

@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 import path from "node:path";
+import { readFileSync } from "node:fs";
+import { publicStaticCacheHeaders } from "./lib/public-static-cache";
 
 const nextConfig: NextConfig = {
   productionBrowserSourceMaps: false,
@@ -18,7 +20,9 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
+    const publicManifest = readFileSync(path.join(process.cwd(), "public/_headers"), "utf8");
     return [
+      ...publicStaticCacheHeaders(publicManifest),
       {
         source: '/:path*',
         headers: [

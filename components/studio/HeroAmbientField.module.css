@@ -1,0 +1,16 @@
+.field{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none!important;}
+/* Preserve the original quiet matte surface. */
+.base{position:absolute;left:50%;top:50%;width:min(68%,940px);height:clamp(150px,30vw,330px);background:#69747a;border-radius:50%;opacity:.14;transform:translate(-50%,-50%);pointer-events:none;}
+/* A localized stationary wash inside the background, never a cursor ring. */
+.anchor{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;}
+.glow{display:block;width:clamp(220px,32vw,460px);aspect-ratio:1;background:radial-gradient(ellipse at center,#e7edf080 0%,#b9cbd44d 32%,transparent 72%);transform:translate(-50%,-50%) scale(.72);opacity:0;pointer-events:none;}
+@media(max-width:849px){.base{top:53%;width:92%;height:clamp(110px,40vw,200px);opacity:.10;}}
+@media(prefers-reduced-motion:reduce){.anchor{display:none!important;}}
+:global(html[data-hd-performance="economy"]) .anchor,:global(html[data-motion="off"]) .anchor{display:none!important;}
+
+/* Fixed, short hairline scratches in the background layer. Each is anchored;
+   browser opacity animation fades it without any continuous JS or pointer ring. */
+.scratches{position:absolute;inset:0;pointer-events:none!important;overflow:hidden;}
+.scratch{position:absolute;top:0;left:0;width:0;height:2px;transform-origin:0 50%;background:linear-gradient(90deg,#e6e9e500 0%,#dae2e9 16%,#e9eee6 50%,#c4d0d300 100%);opacity:0;border-radius:50%;pointer-events:none!important;}
+@media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.scratches{display:none!important;}}
+:global(html[data-hd-performance="economy"]) .scratches,:global(html[data-motion="off"]) .scratches{display:none!important;}

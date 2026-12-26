@@ -6,9 +6,16 @@ export function validOrigin(value:unknown){
   }catch{return '';}
 }
 export const origin=validOrigin(process.env.SITE_ORIGIN);
-export function meta(title:string,description:string,path:string):Metadata {
- const fullTitle=title.length<=44 ? title+' | Hash Decode' : title.slice(0,59);
- const summary=description.trim().slice(0,159);
+/** Keep meaningful titles intact, adding the studio name only when it is absent. */
+export function publicTitle(title:string){
+ const clean=title.trim().replace(/\s+/g,' ');
+ return /\bHash Decode\b/i.test(clean)?clean:clean+' | Hash Decode';
+}
+export function meta(title:string,description:string,path:string,artwork?:string):Metadata {
+ const fullTitle=publicTitle(title);
+ const summary=description.trim().replace(/\s+/g,' ');
+ // Use known same-origin raster artwork; SVG concepts fall back to the studio's PNG card.
+ const socialImage=artwork&&/^\/[a-z0-9/_-]+\.(?:png|jpe?g|webp)$/i.test(artwork)?artwork:undefined;
  const canonical=origin ? new URL(path,origin).href : undefined;
  
  return {
@@ -21,13 +28,13 @@ export function meta(title:string,description:string,path:string):Metadata {
      url:canonical,
      siteName:'Hash Decode',
      type:'website',
-     ...(origin?{images:[{url:origin+'/studio-og.png',width:1200,height:630,alt:'Hash Decode software and web security studio'}]}:{})
+     ...(origin?{images:[socialImage?{url:origin+socialImage,alt:title}:{url:origin+'/studio-og.png',width:1200,height:630,alt:'Hash Decode software design and engineering studio'}]}:{})
    },
    twitter:{
      card:'summary_large_image',
      title:fullTitle,
      description:summary,
-     ...(origin?{images:[origin+'/studio-og.png']}:{})
+     ...(origin?{images:[origin+(socialImage||'/studio-og.png')]}:{})
    },
    ...(!origin?{robots:{index:false,follow:false}}:{})
  };

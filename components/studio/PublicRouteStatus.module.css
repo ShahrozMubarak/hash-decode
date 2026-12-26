@@ -1,0 +1,6 @@
+/* Compact, noninteractive, stable status; no layout shifts or full-screen layer. */
+.host{position:fixed;z-index:150;top:max(10px,env(safe-area-inset-top));left:0;right:0;margin-inline:auto;width:max-content;transform:translateY(-6px) scale(.96);display:flex;align-items:center;gap:7px;max-width:min(270px,calc(100vw - 26px));padding:7px 12px;background:#182227ed;color:#fff;border:1px solid #dce8e24d;border-radius:999px;box-shadow:0 6px 16px #10201832;font:600 12px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.015em;opacity:0;pointer-events:none;transition:opacity .2s,transform .22s cubic-bezier(.18,.8,.3,1);white-space:nowrap;overflow:hidden;}
+.host[data-active="true"]{opacity:1;transform:translateY(0) scale(1)}
+.host span:last-child{overflow:hidden;text-overflow:ellipsis;}
+.dot{width:7px;height:7px;border-radius:50%;background:#79d89b;flex:none;box-shadow:0 0 0 2px #79d89b26;}
+@media(prefers-reduced-motion:reduce){.host{transition:none;transform:translateY(0);}}

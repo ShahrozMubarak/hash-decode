@@ -4563,3 +4563,8 @@ select:focus-visible {
 
 
 
+
+
+/* Global card-scroll and home Work layout selectors (not CSS Modules). */
+html[data-hd-card-scroll='true'] { scroll-behavior:auto !important; }
+.original-composition #work .hd-project-gallery-container.hd-container { width:100%!important; max-width:1760px!important; padding-inline:clamp(16px,4.5vw,86px)!important; box-sizing:border-box; }

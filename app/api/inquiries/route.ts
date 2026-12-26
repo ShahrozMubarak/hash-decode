@@ -11,8 +11,8 @@ export async function POST(req: Request) {
     assertOrigin(req);
     const parsed = inquirySchema.safeParse(await readJson(req));
     if (!parsed.success) throw new HttpError(400, 'INPUT', 'Check your name, email and project details.');
-    const { submissionId: id, startedAt, website: _w, ...fields } = parsed.data;
-    void _w;
+    const { submissionId: id, startedAt, name, email, topic, budget, brief, timeline, nda } = parsed.data;
+    const fields = { name, email, topic, budget, brief, ...(timeline === undefined ? {} : { timeline }), ...(nda === undefined ? {} : { nda }) };
     if (!humanTiming(startedAt) || (fields.brief.match(/https?:\/\//gi) || []).length > 3) throw new HttpError(400, 'SPAM_CHECK', 'Please take a moment to review your details, then submit again.');
     await enforceLimit(req, 'inquiry', 5, 3600000, fields.email);
     const db = await getDb();
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
       try { await db.collection('inquiries').updateOne({ id }, { $set: { ...mail, updatedAt: new Date() } }); }
       catch { console.error(JSON.stringify({ requestId: id, code: 'EMAIL_STATUS_WRITE_FAILED' })); }
     }
-    revalidatePath('/shahroz');
+    revalidatePath('/octo');
     return Response.json({ ok: true, data: { id }, reference: id.slice(0, 8).toUpperCase() }, { status: saved ? 200 : 201, headers: privateHeaders });
   } catch (error) { return failure(error); }
 }

@@ -1,0 +1,33 @@
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,5.6vw,86px) clamp(22px,3.2vw,52px);width:100%;padding-block:8px 22px}
+.card{display:block;min-width:0;color:#111!important;text-decoration:none!important;border-radius:20px;outline-offset:7px}
+.plate{position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:clamp(14px,1.4vw,24px);background:#eef1f3;isolation:isolate}
+.art{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1);transition:transform 260ms cubic-bezier(.2,.75,.3,1)}
+.label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 1px 0;min-height:48px}
+.title{font-family:var(--font-sans,Arial,sans-serif);font-weight:650;font-size:clamp(22px,2.6vw,39px);line-height:1.13;letter-spacing:-.042em;color:#111!important}
+.arrow{display:grid;place-items:center;flex:0 0 30px;opacity:1;transform:translateX(0);transition:transform 220ms ease,opacity 180ms ease;color:#111}
+.card:focus-visible{outline:2px solid #24476b}
+@media(hover:hover) and (pointer:fine){
+ .arrow{opacity:0;transform:translateX(-9px)}
+ .card:hover .arrow,.card:focus-visible .arrow{opacity:1;transform:translateX(0)}
+ .card:hover .art,.card:focus-visible .art{transform:scale(1.025)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .card[data-project-seen='true'] { animation:service-card-settle 480ms cubic-bezier(.22,.75,.24,1) both; }
+}
+@keyframes service-card-settle { 0% { opacity:.94; transform:translateY(18px); } 68% { opacity:1; transform:translateY(-3px); } 100% { opacity:1; transform:none; } }
+@media(max-width:750px){
+ .grid{grid-template-columns:1fr;gap:32px;padding-block:0 12px}
+ .label{padding-top:13px;min-height:42px}
+ .title{font-size:clamp(22px,6vw,29px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .card,.plate,.art,.arrow{animation:none!important;transition:none!important;transform:none!important;opacity:1!important}
+}
+
+.detailCard{min-width:0;scroll-margin-top:104px}
+.detailed .description{font-size:clamp(1.05rem,1.35vw,1.25rem);line-height:1.55;font-weight:450;margin:8px 0 0;max-width:43ch;color:#111!important}
+.detailed .label{padding-top:17px}
+@media(max-width:750px){.detailed .description{margin-top:5px;font-size:1rem;line-height:1.5}.detailed .label{padding-top:12px}.detailCard{scroll-margin-top:80px}}
+
+.picture{display:block;width:100%;height:100%}
+:global(html[data-hd-performance="economy"]) .card[data-project-seen='true']{animation:none!important}

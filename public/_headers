@@ -1,0 +1,133 @@
+# Public static asset policy. Worker HTML/API/auth continue existing no-store behavior.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/projects/portfolio-lusion-v2/*
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/projects/service-photos-v1/*
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/projects/scroll-chapter/photo-v1/*
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/team/homepage-portraits-v3/*
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/projects/studio-concepts/*
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/models/reaper/original-static.webp
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/models/manta/original-static.png
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/projects/hero-workspace-plate.svg
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/fonts/dm-sans-latin.woff2
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/fonts/ibm-plex-mono-latin.woff2
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/showcases/cadillac/models/cadillac-mac26-light-neutral-native.glb
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/showcases/cadillac/editorial/showroom-still.jpg
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/showcases/cadillac/editorial/formula-track.webp
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/showcases/cadillac/editorial/formula-coupe.webp
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/showcases/octo-hive/fonts/ShareTechMono-Regular.ttf
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/showcases/octo-hive/octo-avatar-original.png
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/showcases/cadillac/assets/index-QZ4UClJi.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/showcases/cadillac/assets/index-BX2UW8vm.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/films/hashdecode-services-04-720p.mp4
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/films/hashdecode-services-04-poster.jpg
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/films/hashdecode-services-04-en.vtt
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/logo.png
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/favicon.svg
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/favicon-32x32.png
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/showcases/cadillac/index.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/showcases/cadillac/
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/showcases/octo-hive/index.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/showcases/octo-hive/
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/showcases/octo-hive/status.json
+  Cache-Control: no-store
+
+/showcases/octo-hive/cadillac.json
+  Cache-Control: no-store
+
+/showcases/octo-hive/assignments.json
+  Cache-Control: no-store
+
+/demos/octo-hive-personal/index.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/demos/octo-hive-personal/
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/demos/octo-hive-personal/workspace.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/demos/octo-hive-personal/game.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/demos/octo-hive-personal/plan.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/demos/octo-hive-personal/tools.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/demos/octo-hive-personal/service-worker.js
+  Cache-Control: no-store
+
+/demos/octo-hive-personal/manifest.webmanifest
+  Cache-Control: no-store

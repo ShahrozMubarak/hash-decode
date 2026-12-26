@@ -1,0 +1,12 @@
+.stage{position:absolute;inset:0;width:100%;height:100%;display:block;background:transparent;overflow:hidden;pointer-events:none}
+.stage canvas{display:block;width:100%;height:100%;background:transparent;pointer-events:none!important}
+.loader{position:absolute;left:50%;top:52%;width:54px;height:3px;border-radius:999px;background:currentColor;opacity:.24;transform:translate(-50%,-50%)}
+
+.stage:focus-visible{outline:2px solid #24476b;outline-offset:-4px;border-radius:18px}
+
+/* Wide emotes only: paint above the hero copy/CTA without swallowing pointer input. */
+.stage[data-reaper-wide="true"] { overflow: visible; }
+:global(#overview) :global(.hero-stage-card):has(.stage[data-reaper-wide="true"]) { z-index: 30 !important; pointer-events: none !important; }
+:global(#overview) :global(.hero-stage-card):has(.stage[data-reaper-wide="true"]) :global(.specimen-visual) { pointer-events: none !important; overflow: visible !important; }
+.stage[data-reaper-status='unavailable'] canvas{visibility:hidden}
+.staticPreview{position:absolute;inset:5% 10%;width:80%;height:90%;object-fit:contain;border-radius:16px;pointer-events:none}
