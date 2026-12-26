@@ -1,8 +1,8 @@
 'use client';
 import {useEffect} from 'react';
-import {readPerformanceTier,readEconomyMotionAllowed,watchPerformanceTier} from '@/lib/performance-tier';
+import {readLandingMotionMode,watchPerformanceTier} from '@/lib/performance-tier';
 
-/** One native observer for the economical HOME experience. No initial hiding,
+/** One native observer for low-cost HOME motion when scroll timelines are unsupported or the device is constrained. No initial hiding,
  * scroll listeners, timeline loop, extra image requests, or new renderer. */
 export default function ResponsiveStage(){
  useEffect(()=>{
@@ -10,24 +10,32 @@ export default function ResponsiveStage(){
   if(!root||!('IntersectionObserver' in window))return;
   const seen=new WeakSet<Element>();
   let observer:IntersectionObserver|null=null;
+  let mode:'off'|'blocked'|'on'|'frame'='off';
   const marked=new Set<HTMLElement>();
   const reset=()=>{
    observer?.disconnect();observer=null;
    delete root.dataset.hdEconomyMotion;
+   mode='off';
    for(const el of marked){delete el.dataset.hdEconomySeen;}
    marked.clear();
   };
   const update=()=>{
-   const enabled=readPerformanceTier()==='economy'&&readEconomyMotionAllowed();
-   if(!enabled){reset();return;}
-   if(observer)return;
-   root.dataset.hdEconomyMotion='on';
+   const next=readLandingMotionMode();
+   if(next===mode&&(observer||next==='blocked'||next==='off'))return;
+   reset();
+   if(next==='off')return;
+   mode=next;
+   root.dataset.hdEconomyMotion=next;
+   if(next==='blocked')return;
    const kinds=new Map<Element,string>();
    const add=(selector:string,kind:string)=>root.querySelectorAll<HTMLElement>(selector).forEach(el=>{if(!seen.has(el))kinds.set(el,kind);});
-   add('#services [data-project-card] > div:first-child, #work [data-project-card] > a > div:first-child','media');
+   if(next==='on'){
+    add('#services [data-project-card] > div:first-child, #work [data-project-card] > a > div:first-child','media');
    add('#services [data-project-card] > div:nth-child(2), #work [data-project-card] > a > div:nth-child(2)','caption');
    add('#work .hd-section-header, #team .hd-section-header, #faq .hd-container > div > div:first-child','heading');
-   add('#team .home-team-portrait, [data-image-expansion] figure picture, [data-portal-chapter][data-mode="static"] > img','portrait');
+   add('#team .home-team-portrait, [data-portal-chapter][data-mode="static"] > img','portrait');
+   }
+   add('[data-image-expansion] figure picture','portrait');
    observer=new IntersectionObserver(entries=>{
     for(const entry of entries){
      if(!entry.isIntersecting)continue;

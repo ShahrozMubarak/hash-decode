@@ -10,3 +10,10 @@
 :global(#overview) :global(.hero-stage-card):has(.stage[data-reaper-wide="true"]) :global(.specimen-visual) { pointer-events: none !important; overflow: visible !important; }
 .stage[data-reaper-status='unavailable'] canvas{visibility:hidden}
 .staticPreview{position:absolute;inset:5% 10%;width:80%;height:90%;object-fit:contain;border-radius:16px;pointer-events:none}
+
+/* Late model readiness: don't flash a freshly attached canvas before its first render. */
+.stage[data-reaper-status='loading'] canvas{opacity:0}
+.stage[data-reaper-status='live'] canvas{opacity:1}
+.stage[data-reaper-handoff='smooth'] canvas{transition:opacity 320ms cubic-bezier(.22,.72,.35,1)}
+:global(html[data-motion='off']) .stage[data-reaper-handoff='smooth'] canvas{transition:none}
+@media(prefers-reduced-motion:reduce){.stage[data-reaper-handoff='smooth'] canvas{transition:none}}

@@ -1,4 +1,5 @@
 import { defaultFounders, type Founder } from '@/lib/studio-defaults';
+import { prioritizePublicFounderOrder } from '@/lib/public-team';
 import { founderName, founderLinkedIn, founderInstagram } from '@/lib/public-founder';
 import { ArrowUpRight, Plus } from 'lucide-react';
 import styles from './AboutTeamGrid.module.css';
@@ -13,7 +14,7 @@ const portraits: Readonly<Record<string, string>> = {
 };
 
 export default function AboutTeamGrid({ founders }: { founders?: Founder[] }) {
-  const list = (founders?.length ? founders : defaultFounders).map(founder => founder.id === 'shahroz-dogar' ? { ...founder, name: founderName, url: founderLinkedIn } : founder);
+  const list = prioritizePublicFounderOrder(founders?.length ? founders : defaultFounders).map(founder => founder.id === 'shahroz-dogar' ? { ...founder, name: founderName, url: founderLinkedIn } : founder);
   return (
     <div className={styles.grid} aria-label="Studio leadership">
       {list.map(founder => (

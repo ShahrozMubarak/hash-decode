@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {readPerformanceTier,watchPerformanceTier} from '@/lib/performance-tier';
+import {readPerformanceTier,readEconomyMotionAllowed,portalMotionMode,watchPerformanceTier} from '@/lib/performance-tier';
 import {newPortalClock,pausePortalClock,advancePortalClock} from '@/lib/portal-playback';
 import styles from './PortalChapter.module.css';
 const clamp=(n:number)=>Math.min(1,Math.max(0,n));
@@ -63,10 +63,11 @@ export default function PortalChapter(){
   const section=chapter.current,surface=stage.current,host=model.current;if(!section||!surface||!host)return;
   const narrow=matchMedia('(max-width:849px)');let active=false,alive=true,loading=false,failed=false,frame=0,rendered=-1,renderer:PortalRenderer|null=null,generation=0,oldPhase=-1;
   let clock=newPortalClock(),lastVisual=-Infinity;
-  const staticMode=()=>readPerformanceTier()==='economy'||document.documentElement.dataset.motion==='off';
+  let tier=readPerformanceTier(),policy=portalMotionMode({tier,allowed:readEconomyMotionAllowed(),narrow:narrow.matches});
+  const staticMode=()=>policy==='static'||document.documentElement.dataset.motion==='off';
   // The existing single renderer is optional; compact screens retain the
   // same visible-time choreography using the already included alpha image.
-  const canRender3D=()=>!narrow.matches&&!staticMode();
+  const canRender3D=()=>policy==='3d'&&!staticMode();
   function release(){generation++;loading=false;renderer?.dispose();renderer=null;rendered=-1;surface!.dataset.render='fallback';}
   function pause(){if(frame)cancelAnimationFrame(frame);frame=0;pausePortalClock(clock);}
   function request(){if(alive&&active&&!document.hidden&&!frame)frame=requestAnimationFrame(update);}
@@ -87,6 +88,7 @@ export default function PortalChapter(){
    if(phase!==oldPhase){const previous=oldPhase;oldPhase=phase;if(caption.current)caption.current.textContent=isStatic?'Inside the code':phases[phase];Array.from(dots.current?.children??[]).forEach((n,i)=>(n as HTMLElement).dataset.current=String(i===phase));if(!isStatic&&previous>=0)window.dispatchEvent(new Event('hd:portal-cue'));}
   }
   function mode(){
+   tier=readPerformanceTier();policy=portalMotionMode({tier,allowed:readEconomyMotionAllowed(),narrow:narrow.matches});
    const next=staticMode()?'static':'auto';
    if(section!.dataset.mode!==next){
     pause();section!.dataset.mode=next;surface!.dataset.mode=next;oldPhase=-1;rendered=-1;clock=newPortalClock();lastVisual=-Infinity;
@@ -100,9 +102,9 @@ export default function PortalChapter(){
    frame=0;if(!active||document.hidden)return;
    const isStatic=staticMode();
    const p=isStatic?.5:advancePortalClock(clock,now,true);
-   // Keep one small frame clock, but cap the decorative visual work at ~30 fps;
+   // Keep one small frame clock, but cap decorative work at ~30 fps, ~15 fps in hardware economy;
    // elapsed-time progress remains independent of the render cadence.
-   if(!isStatic&&p<1&&now-lastVisual<32){request();return;}
+   if(!isStatic&&p<1&&now-lastVisual<(tier==='economy'?65:32)){request();return;}
    lastVisual=now;paint(p,isStatic);
    if(isStatic){pausePortalClock(clock);if(renderer||loading)release();return;}
    if(renderer&&(Math.abs(rendered-p)>.001||(p===1&&rendered!==1))){if(renderer.render(p)){rendered=p;surface!.dataset.render='live';}}

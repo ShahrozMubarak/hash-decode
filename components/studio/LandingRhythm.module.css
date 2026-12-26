@@ -236,7 +236,23 @@
  margin-bottom:clamp(18px,2.1vw,36px)!important;
 }
 
-/* Economy: visible one-shot editorial settle, no sticky scenes, masks,
+/* A browser can support basic scroll timelines but not named ranges. Restore
+   true ordinary flow before the one-shot fallback in that browser as well. */
+.rhythm:is([data-hd-economy-motion="on"],[data-hd-economy-motion="blocked"]) :global(#services [data-project-card] > div),
+.rhythm:is([data-hd-economy-motion="on"],[data-hd-economy-motion="blocked"]) :global(#work [data-project-card] > a > div),
+.rhythm:is([data-hd-economy-motion="on"],[data-hd-economy-motion="blocked"]) :global(#services [data-project-card] img),
+.rhythm:is([data-hd-economy-motion="on"],[data-hd-economy-motion="blocked"]) :global(#work [data-project-card] img),
+.rhythm:is([data-hd-economy-motion="on"],[data-hd-economy-motion="blocked"]) :global(#work .hd-section-header),
+.rhythm:is([data-hd-economy-motion="on"],[data-hd-economy-motion="blocked"]) :global(#team .hd-section-header),
+.rhythm:is([data-hd-economy-motion="on"],[data-hd-economy-motion="blocked"]) :global(#team .home-team-portrait),
+.rhythm:is([data-hd-economy-motion="on"],[data-hd-economy-motion="blocked"]) :global(#faq .hd-container > div > div:first-child),
+.rhythm:is([data-hd-economy-motion="on"],[data-hd-economy-motion="blocked"]) :global(#faq [aria-label="Frequently asked questions"] > div),
+.rhythm:is([data-hd-economy-motion="on"],[data-hd-economy-motion="blocked"]) :global(#overview .hero-sheet),
+.rhythm:is([data-hd-economy-motion="on"],[data-hd-economy-motion="blocked"]) :global(#services),
+.rhythm:is([data-hd-economy-motion="on"],[data-hd-economy-motion="blocked"]) :global(#team){animation:none!important;translate:none!important;scale:none!important;clip-path:none!important;opacity:1!important}
+
+.rhythm:is([data-hd-economy-motion="on"],[data-hd-economy-motion="blocked"]):global(.landing.original-composition) .heroCover > :global(#overview){position:relative!important;top:auto!important}
+/* Compatibility/economy: visible one-shot editorial settle, no sticky scenes, masks,
    filters, per-frame script or hidden content. Static before observation.
    Only the inner artwork/caption moves; the real link stays in layout. */
 @media(prefers-reduced-motion:no-preference){
@@ -244,32 +260,32 @@
   --hd-lite-plate-duration:886ms;
   --hd-lite-caption-duration:686ms;
  }
- :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#services [data-hd-economy-seen="media"]),
- :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#work [data-hd-economy-seen="media"]){
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#services [data-hd-economy-seen="media"]),
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#work [data-hd-economy-seen="media"]){
   --hd-lite-side:-12px;
   animation:hdLitePlate var(--hd-lite-plate-duration,620ms) cubic-bezier(.22,.7,.22,1) none!important;
   transform-origin:50% 70%;
  }
- :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#services [data-project-card]:nth-child(even) [data-hd-economy-seen="media"]),
- :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#work [data-project-card]:nth-child(even) [data-hd-economy-seen="media"]){--hd-lite-side:12px;}
- :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#services [data-hd-economy-seen="caption"]),
- :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#work [data-hd-economy-seen="caption"]){animation:hdLiteCaption var(--hd-lite-caption-duration,480ms) 65ms cubic-bezier(.2,.74,.2,1) none!important;}
- :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#work [data-hd-economy-seen="heading"]),
- :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#team [data-hd-economy-seen="heading"]),
- :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#faq [data-hd-economy-seen="heading"]){animation:hdLiteHeading 570ms cubic-bezier(.2,.74,.2,1) none!important;}
- :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#team [data-hd-economy-seen="portrait"]),
- :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global([data-image-expansion] [data-hd-economy-seen="portrait"]),
- :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global([data-portal-chapter] [data-hd-economy-seen="portrait"]){animation:hdLitePortrait 620ms cubic-bezier(.2,.74,.2,1) none!important;}
- :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#services [data-project-card]:focus-within [data-hd-economy-seen]),
- :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#work [data-project-card]:focus-within [data-hd-economy-seen]),
- :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#team [data-hd-economy-seen]:focus-within),
- :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#faq [data-hd-economy-seen]:focus-within),
- :global(html[data-hd-performance="economy"]:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#work [data-hd-economy-seen]:focus-within){
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#services [data-project-card]:nth-child(even) [data-hd-economy-seen="media"]),
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#work [data-project-card]:nth-child(even) [data-hd-economy-seen="media"]){--hd-lite-side:12px;}
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#services [data-hd-economy-seen="caption"]),
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#work [data-hd-economy-seen="caption"]){animation:hdLiteCaption var(--hd-lite-caption-duration,480ms) 65ms cubic-bezier(.2,.74,.2,1) none!important;}
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#work [data-hd-economy-seen="heading"]),
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#team [data-hd-economy-seen="heading"]),
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#faq [data-hd-economy-seen="heading"]){animation:hdLiteHeading 570ms cubic-bezier(.2,.74,.2,1) none!important;}
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#team [data-hd-economy-seen="portrait"]),
+ :global(html:not([data-motion="off"])) .rhythm:is([data-hd-economy-motion="on"],[data-hd-economy-motion="frame"]) :global([data-image-expansion] [data-hd-economy-seen="portrait"]),
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global([data-portal-chapter] [data-hd-economy-seen="portrait"]){animation:hdLitePortrait 620ms cubic-bezier(.2,.74,.2,1) none!important;}
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#services [data-project-card]:focus-within [data-hd-economy-seen]),
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#work [data-project-card]:focus-within [data-hd-economy-seen]),
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#team [data-hd-economy-seen]:focus-within),
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#faq [data-hd-economy-seen]:focus-within),
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(#work [data-hd-economy-seen]:focus-within){
   animation:none!important;transform:none!important;
  }
 }
 @media(max-width:640px){
- :global(html[data-hd-performance="economy"]) .rhythm[data-hd-economy-motion="on"] :global([data-hd-economy-seen="media"]){--hd-lite-side:0px!important;}
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global([data-hd-economy-seen="media"]){--hd-lite-side:0px!important;}
 }
 @keyframes hdLitePlate {
  0% {transform:translate(var(--hd-lite-side),38px) scale(.93);}

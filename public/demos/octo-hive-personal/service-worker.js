@@ -30,10 +30,10 @@ const STATIC = Object.freeze({
   "src/tools.css": "e45bd93da1febede73ff66a1ce52d9cdcbc44accb5068b9d52f51db4fe89b718",
   "assets/octo.webp": "c67a30b57e70910396d0d35b9a3c041d09f514f1058de20bea4db37357d88f2e",
   "assets/ShareTechMono-Regular.ttf": "9ceab1f87414829af259c0f537573ae03ef7dd3147c0b27a36a1a0beb6732677",
-  "assets/app-icon-192.png": "e808e4814c349186d3c66b57142593f07bf451c336033b9924223ad5cd1caeca",
-  "assets/app-icon-512.png": "e33ee12af1cbb621df646aeed51ce3bbd083a137bc396765a2600389d99c66b1"
+  "assets/app-icon-192.png": "b8f54a7c6d4ab9cd1a0e07d72de67e8898faae405f01bc7403446a1d90403ed8",
+  "assets/app-icon-512.png": "55ac30db6be312448aac17f83258d5bc6670d8329da4b8e05997255c5318b706"
 });
-const VERSION = 'a970bbd98b175b37aeec';
+const VERSION = 'ab7555de7614a322e383';
 const ROOT = new URL(self.registration.scope);
 const PREFIX = 'octo-hive-shell:' + ROOT.origin + ROOT.pathname + ':';
 const CACHE = PREFIX + VERSION;

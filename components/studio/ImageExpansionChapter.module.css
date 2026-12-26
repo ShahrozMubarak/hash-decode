@@ -51,7 +51,7 @@
 
 @media (max-width:400px){.frame{animation:none!important;transform:none!important;} }
 
-/* Economy and low bandwidth: ordinary image, no artificial scroll runway. */
-:global(html[data-hd-performance="economy"]) .chapter{height:auto!important;margin-bottom:0!important;view-timeline-name:none}
-:global(html[data-hd-performance="economy"]) .stage{position:relative;top:auto;height:auto;padding:clamp(28px,5vw,80px) clamp(15px,4vw,64px);overflow:visible}
-:global(html[data-hd-performance="economy"]) .frame{position:relative;inset:auto;width:min(100%,1320px);height:auto;aspect-ratio:1672/941;margin:0 auto;border-radius:clamp(15px,2.2vw,29px);animation:none!important;transform:none!important}
+/* Economy or incomplete native timelines: ordinary image, no artificial scroll runway. */
+:global(html[data-hd-performance="economy"]) .chapter, :global(.landing:is([data-hd-economy-motion="on"],[data-hd-economy-motion="blocked"])) .chapter{height:auto!important;margin-bottom:0!important;view-timeline-name:none}
+:global(html[data-hd-performance="economy"]) .stage, :global(.landing:is([data-hd-economy-motion="on"],[data-hd-economy-motion="blocked"])) .stage{position:relative;top:auto;height:auto;padding:clamp(28px,5vw,80px) clamp(15px,4vw,64px);overflow:visible}
+:global(html[data-hd-performance="economy"]) .frame, :global(.landing:is([data-hd-economy-motion="on"],[data-hd-economy-motion="blocked"])) .frame{position:relative;inset:auto;width:min(100%,1320px);height:auto;aspect-ratio:1672/941;margin:0 auto;border-radius:clamp(15px,2.2vw,29px);animation:none!important;transform:none!important}

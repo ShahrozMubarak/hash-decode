@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import styles from './ServicesFilm.module.css';
 import {readPerformanceTier,watchPerformanceTier} from '@/lib/performance-tier';
 const SOURCE='/films/hashdecode-services-04-720p.mp4';
@@ -15,7 +15,11 @@ function applyCaptions(v:HTMLVideoElement|null,enabled:boolean){const track=v?.t
  * not a synthetic scroll event; platform autoplay denial falls back to mute. */
 export default function ServicesFilm(){
  const video=useRef<HTMLVideoElement>(null),region=useRef<HTMLElement>(null);
- const [loaded,setLoaded]=useState(false),[muted,setMuted]=useState(true),[playing,setPlaying]=useState(false),[captions,setCaptions]=useState(true);
+ const [loaded,setLoaded]=useState(false),[muted,setMuted]=useState(true),[playing,setPlaying]=useState(false),[captions,setCaptions]=useState(false);
+ const captionChoice=useRef(false);
+ // Caption rendering is opt-in. Set the real track mode before paint, then
+ // reapply the current preference if the browser loads the track later.
+ useLayoutEffect(()=>{applyCaptions(video.current,captionChoice.current);},[]);
  const manual=useRef(false),autoPlaying=useRef(false),visible=useRef(false),userPaused=useRef(false),autoPausing=useRef(false);
  const activated=useRef(false),audioBlocked=useRef(false),soundPreference=useRef<'auto'|'mute'|'audible'>('auto');
  const applySound=(v:HTMLVideoElement,audible:boolean)=>{applyVolume(v);v.muted=!audible;setMuted(!audible);};
@@ -80,12 +84,13 @@ export default function ServicesFilm(){
   if(v.ended)v.currentTime=0;
   playAllowed(v,desiredSound());
  };
+ const toggleCaptions=()=>{const next=!captionChoice.current;if(applyCaptions(video.current,next)){captionChoice.current=next;setCaptions(next);}};
  const toggleSound=()=>{const v=video.current;if(!v)return;activated.current=true;audioBlocked.current=false;soundPreference.current=v.muted?'audible':'mute';applySound(v,v.muted);if(!v.paused&&soundPreference.current==='audible')playAllowed(v,true);};
  return <section ref={region} className={styles.section} aria-label="Hash Decode services film">
   <div className={styles.surface}>
-   <video ref={video} className={styles.video} poster={POSTER} preload="none" width="1280" height="720" muted={muted} playsInline aria-label="Hash Decode services film, 30 seconds" aria-describedby="services-film-description" onVolumeChange={e=>setMuted(e.currentTarget.muted)}><track kind="captions" src={CAPTIONS} srcLang="en" label="English" default /></video>
+   <video ref={video} className={styles.video} poster={POSTER} preload="none" width="1280" height="720" muted={muted} playsInline aria-label="Hash Decode services film, 30 seconds" aria-describedby="services-film-description" onVolumeChange={e=>setMuted(e.currentTarget.muted)}><track kind="captions" src={CAPTIONS} srcLang="en" label="English" onLoad={()=>{applyCaptions(video.current,captionChoice.current);}} /></video>
    <button className={styles.playSurface} type="button" onClick={togglePlayback} aria-label={playing?'Pause services film':'Play services film'}><span className={styles.focusLabel}>{playing?'Pause film':'Play film'}</span></button>
-   {loaded&&<button className={styles.captionFocus} type="button" aria-label={captions?'Hide English captions':'Show English captions'} aria-pressed={captions} onClick={()=>{if(applyCaptions(video.current,!captions))setCaptions(!captions);}}>{captions?'Hide captions':'Show captions'}</button>}
+   {loaded&&<button className={styles.captionFocus} type="button" aria-label={captions?'Hide English captions':'Show English captions'} aria-pressed={captions} onClick={toggleCaptions}>{captions?'Hide captions':'Show captions'}</button>}
    {loaded&&<button className={styles.soundFocus} type="button" onClick={toggleSound} aria-label={muted?'Unmute services film':'Mute services film'}>{muted?'Unmute':'Mute'}</button>}
    <p className={styles.srOnly} id="services-film-description">An original 30-second film about building three fictional experiences around one speaker: a website with product color selection, a mobile bass control, and a rhythm game. The English narration asks: What can you build around one speaker? A website where you can try out different colors. An app that lets you turn up the bass from the couch. Or a game where every jump lands on the beat. At Hash Decode, we design and build all three. What do you have in mind? Tap or activate the film to play or pause. Playback starts muted until user activation permits sound. English captions and keyboard-accessible sound and caption toggles are available.</p>
   </div>

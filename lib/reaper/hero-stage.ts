@@ -6,10 +6,11 @@ import {createDriftSymbolsSystem} from './particles';
 import {createHoloPanelsSystem} from './holoPanels';
 import {createReaperVfxSystem} from './vfx';
 import {createBlinkState,createGazeState,evalIdlePose,setGazeTarget,stepBlinkState,stepGazeState} from './life';
-import {createEmoteState,playEmote,stepEmoteState,evalEmote,createNeutralEmoteOverride,type EmoteName} from './emotes';
+import {createEmoteState,playEmote,stepEmoteState,createNeutralEmoteOverride,type EmoteName} from './emotes';
 import {createEmoteBlender,stepEmoteBlender} from './blending';
 import {pickHeroReaction,heroFramingScale,isWideHeroEmote,heroFlightLift} from './hero-interaction';
 import {createHeroIdleState,resetHeroIdleWait,stepHeroIdle} from './hero-idle';
+import {allowHeroArrival,sampleHeroArrival} from './hero-arrival';
 
 /** Native host for the original Reaper Bot rig and motion, adapted only to the existing hero rectangle.
  * No network, demo UI, global public API, or audio. Canvas never intercepts navigation. */
@@ -25,6 +26,9 @@ export function mountReaperHero(container:HTMLElement,signal:AbortSignal,onReady
  const coarse=window.matchMedia('(pointer: coarse), (max-width: 640px)');
  const economical=software||integratedIntel||coarse.matches||lowPower();
  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const arrivalAllowed=()=>allowHeroArrival({reduced:motion.matches,economy:lowPower(),motionOff:document.documentElement.dataset.motion==='off'});
+ const syncHandoff=()=>{container.dataset.reaperHandoff=!software&&arrivalAllowed()?'smooth':'immediate';};
+ syncHandoff();
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,economical?1:1.5));
  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x000000,0);
  const canvas=renderer.domElement;
@@ -50,7 +54,7 @@ export function mountReaperHero(container:HTMLElement,signal:AbortSignal,onReady
  let rail=header?.offsetHeight??73;
  let displayedEmote:EmoteName|null=null;
  let arrivalStart:number|null=null;
- const startArrival=()=>{resetHeroIdleWait(idle);if(!motion.matches){arrivalStart=performance.now();schedule();}};
+ const startArrival=()=>{resetHeroIdleWait(idle);arrivalStart=arrivalAllowed()?performance.now():null;schedule();};
  const stopArrival=()=>{resetHeroIdleWait(idle);arrivalStart=null;schedule();};
  container.dataset.reaperEmote='idle';container.dataset.reaperTapCount='0';container.dataset.reaperWide='false';
  container.dataset.reaperCovered='false';
@@ -130,8 +134,10 @@ export function mountReaperHero(container:HTMLElement,signal:AbortSignal,onReady
    if(!reduce)sim+=dt;
    const openness=stepBlinkState(blink,dt,reduce),look=stepGazeState(gaze,dt,reduce);
    const introPhase=container.closest("#overview")?.getAttribute("data-hero-intro");
-   const waiting=introPhase==="waiting";
-   const arriving=arrivalStart!==null&&!reduce;
+   const arrivalPermitted=arrivalAllowed();
+   if(!arrivalPermitted)arrivalStart=null;
+   const waiting=introPhase==="waiting"&&arrivalPermitted;
+   const arriving=arrivalStart!==null&&arrivalPermitted;
    // Count only presented idle frames: never restart choreography in flight, in its
    // blend-out, during the welcome sequence or while most of the hero is offscreen.
    const automatic=stepHeroIdle(idle,dt,{
@@ -142,18 +148,14 @@ export function mountReaperHero(container:HTMLElement,signal:AbortSignal,onReady
    if(automatic){playEmote(emoteState,automatic);lastEye=-1000;}
    let pose=stepEmoteBlender(blender,stepEmoteState(emoteState,dt,reduce),dt,reduce);
    if(waiting||arriving){
-     const elapsed=arrivalStart===null?0:Math.max(0,now-arrivalStart);
-     if(elapsed<1510){pose=createNeutralEmoteOverride();pose.rigVisible=false;}
-     else {
-       // Reuse the original second rift, emerge and settle; compress only this greeting segment.
-       const progress=.46+.54*Math.min(1,(elapsed-1510)/1090);
-       pose=evalEmote("portalSlash",progress,false);
-       pose.active=null; // no additional wide-frame mode or tap-count change
-       pose.vfxPortal.p1Alpha=0;pose.vfxPortal.slashAlpha=0;
-       pose.vfxPortal.p2X=0;pose.vfxPortal.p2Z=-.25;
-       pose.rootX*=.35;pose.rootScale=Math.min(1.14,pose.rootScale);
-     }
-     container.dataset.reaperArrival=elapsed<1510?"waiting":elapsed<1980?"portal":"emerging";
+     const entrance=sampleHeroArrival(arrivalStart===null?0:Math.max(0,now-arrivalStart));
+     // Welcome animation is separate from the original tap/idle Portal Slash.
+     pose=createNeutralEmoteOverride();
+     pose.rigVisible=entrance.visible;pose.rootScale=entrance.scale;
+     pose.rootY=entrance.y;pose.rootZ=entrance.z;pose.bodyPitch=entrance.pitch;
+     pose.rootRotY=entrance.yaw;pose.scytheRotZ=entrance.scytheRotZ;pose.cloakRippleBoost=entrance.cloakRippleBoost;
+     pose.vfxPortal.p2Alpha=entrance.portalAlpha;pose.vfxPortal.p2X=0;pose.vfxPortal.p2Y=.22;pose.vfxPortal.p2Z=-.25;
+     container.dataset.reaperArrival=entrance.phase;
    } else {container.dataset.reaperArrival="settled";}
 
    if(pose.active!==displayedEmote){
@@ -183,7 +185,7 @@ export function mountReaperHero(container:HTMLElement,signal:AbortSignal,onReady
  intersection.observe(container);
  window.addEventListener('scroll',updateCoverage,{passive:true});
  const sizeObserver=new ResizeObserver(resize);sizeObserver.observe(container);
- const stopPerformance=watchPerformanceTier(()=>{policyEconomy=readPerformanceTier()==='economy';resize();visibility();});
+ const stopPerformance=watchPerformanceTier(()=>{policyEconomy=readPerformanceTier()==='economy';if(!arrivalAllowed())arrivalStart=null;syncHandoff();resize();visibility();});
  motion.addEventListener('change',visibility);
  window.addEventListener('hd:hero-arrival-start',startArrival);window.addEventListener('hd:hero-arrival-stop',stopArrival);
  document.addEventListener('visibilitychange',visibility);
