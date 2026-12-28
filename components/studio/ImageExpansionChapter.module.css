@@ -60,3 +60,10 @@
 :global(html[data-hd-performance="economy"]) .chapter, :global(.landing:is([data-hd-economy-motion="on"],[data-hd-economy-motion="blocked"])) .chapter{height:auto!important;margin-bottom:0!important;view-timeline-name:none}
 :global(html[data-hd-performance="economy"]) .stage, :global(.landing:is([data-hd-economy-motion="on"],[data-hd-economy-motion="blocked"])) .stage{position:relative;top:auto;height:auto;padding:clamp(28px,5vw,80px) clamp(15px,4vw,64px);overflow:visible}
 :global(html[data-hd-performance="economy"]) .frame, :global(.landing:is([data-hd-economy-motion="on"],[data-hd-economy-motion="blocked"])) .frame{position:relative;inset:auto;width:min(100%,1320px);height:auto;aspect-ratio:1672/941;margin:0 auto;border-radius:clamp(15px,2.2vw,29px);animation:none!important;transform:none!important}
+
+/* Slow, readable editorial entrance, with static content as the baseline. */
+@media(prefers-reduced-motion:no-preference){
+ :global(html:not([data-motion="off"])) .statement[data-editorial-seen=true] h2{animation:editorialRise 1.55s cubic-bezier(.18,.7,.25,1) both;}
+ :global(html:not([data-motion="off"])) .statement[data-editorial-seen=true] p{animation:editorialRise 1.8s .18s cubic-bezier(.18,.7,.25,1) both;}
+}
+@keyframes editorialRise{from{opacity:.18;transform:translateY(35px)}to{opacity:1;transform:none}}

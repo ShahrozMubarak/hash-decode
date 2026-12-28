@@ -29,8 +29,11 @@ export function EditorialStroke(){
  const el=useRef<SVGSVGElement>(null);
  useEffect(()=>{
   const svg=el.current;if(!svg)return;
-  const observer=new IntersectionObserver(([entry])=>{svg.dataset.drawn=String(entry.isIntersecting);},{threshold:.15});
+  const observer=new IntersectionObserver(([entry])=>{svg.dataset.drawn=String(entry.isIntersecting);if(svg.parentElement)svg.parentElement.dataset.editorialSeen=String(entry.isIntersecting);},{threshold:.15});
   observer.observe(svg.parentElement??svg);return()=>observer.disconnect();
  },[]);
- return <svg ref={el} className={styles.stroke} viewBox="0 0 330 540" fill="none" aria-hidden="true"><path pathLength="1" d="M-65 26 C48 -19 241 -9 253 91 C266 188 26 148 40 253 C55 351 260 276 264 385 C269 467 144 525 -30 484" stroke="#4e88e9" strokeWidth="9" strokeLinecap="round"/></svg>;
+ return <svg ref={el} className={styles.stroke} viewBox="0 0 1600 650" preserveAspectRatio="none" fill="none" aria-hidden="true">
+   <path pathLength="1" vectorEffect="non-scaling-stroke" d="M-90 106 C57 -20 264 12 264 139 C264 251 48 243 50 372 C53 514 325 606 550 554 C785 500 894 351 1115 366 C1340 381 1487 592 1695 420" stroke="#548de9" strokeWidth="7" strokeLinecap="round"/>
+   <path pathLength="1" vectorEffect="non-scaling-stroke" className={styles.strokeSecondary} d="M1110 -35 C1201 91 1385 10 1496 126 C1618 255 1402 300 1434 412 C1465 520 1573 547 1690 563" stroke="#78a9f2" strokeWidth="5" strokeLinecap="round"/>
+  </svg>;
 }

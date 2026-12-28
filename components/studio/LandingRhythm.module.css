@@ -322,3 +322,15 @@
 @media(max-width:849px),(pointer:coarse){
  :global(html):has(.rhythm), :global(body):has(.rhythm), .rhythm:global(.landing.original-composition){overflow-x:clip!important;overflow-y:visible!important;}
 }
+
+/* Mobile gets an obvious, repeatable but inexpensive scroll entrance. No hidden pre-paint content. */
+@media(max-width:849px) and (prefers-reduced-motion:no-preference),(pointer:coarse) and (prefers-reduced-motion:no-preference){
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(:is(#services,#work,#team,#faq) [data-hd-economy-seen="media"]),:global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global([data-hd-economy-seen="media"]){animation:phoneMediaReveal 1.22s cubic-bezier(.18,.73,.24,1) both!important;transform-origin:center;}
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(:is(#services,#work,#team,#faq) [data-hd-economy-seen="caption"]),:global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global([data-hd-economy-seen="caption"]),:global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(:is(#services,#work,#team,#faq) [data-hd-economy-seen="heading"]),:global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global([data-hd-economy-seen="heading"]){animation:phoneCaptionReveal 1.36s cubic-bezier(.18,.73,.24,1) both!important;}
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global(:is(#services,#work,#team,#faq) [data-hd-economy-seen="portrait"]),:global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global([data-hd-economy-seen="portrait"]),:global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global([data-hd-economy-seen="reel"]){animation:phoneMediaReveal 1.35s cubic-bezier(.18,.73,.24,1) both!important;transform-origin:center;}
+ :global(html:not([data-motion="off"])) .rhythm[data-hd-economy-motion="on"] :global([data-hd-economy-seen="card"]){animation:phoneCardReveal 1.15s cubic-bezier(.18,.73,.24,1) both!important;}
+ .rhythm[data-hd-economy-motion="on"] :global([data-hd-economy-seen]:focus-within),.rhythm[data-hd-economy-motion="on"] :global([data-project-card]:focus-within [data-hd-economy-seen]){animation:none!important;transform:none!important;opacity:1!important;}
+}
+@keyframes phoneMediaReveal{from{transform:translateY(36px) scale(.86)}to{transform:none}}
+@keyframes phoneCaptionReveal{from{transform:translateY(28px);opacity:.35}to{transform:none;opacity:1}}
+@keyframes phoneCardReveal{from{transform:translateY(24px) scale(.96);opacity:.65}to{transform:none;opacity:1}}
