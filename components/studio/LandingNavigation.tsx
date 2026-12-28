@@ -15,6 +15,7 @@ export default function LandingNavigation({ pathname = "/" }: { pathname?: strin
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [opening, setOpening] = useState(true);
   const isLanding = pathname === "/";
 
   useEffect(() => {
@@ -23,6 +24,7 @@ export default function LandingNavigation({ pathname = "/" }: { pathname?: strin
       const hero = document.getElementById('overview');
       const cover = document.getElementById('services');
       const rail = header.current?.offsetHeight ?? 73;
+      setOpening(window.scrollY <= 24);
       setScrolled(cover ? cover.getBoundingClientRect().top <= rail : hero ? hero.getBoundingClientRect().bottom <= rail : window.scrollY > 12);
     };
     update();
@@ -64,7 +66,7 @@ export default function LandingNavigation({ pathname = "/" }: { pathname?: strin
   }
 
   return (
-    <header ref={header} className={styles.header} data-landing={isLanding} data-scrolled={!isLanding || scrolled}>
+    <header ref={header} className={styles.header} data-landing={isLanding} data-opening={isLanding && opening} data-scrolled={!isLanding || scrolled}>
       <nav className={styles.nav} aria-label="Main navigation">
         <PortfolioLink href="/" className={styles.brand} data-hd-toast-shift="desktop" aria-label="Hash Decode home">
           <img src="/logo.png" width="30" height="30" alt="" decoding="async" />

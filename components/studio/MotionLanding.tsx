@@ -18,6 +18,7 @@ import Section from './Section';
 import Container from './Container';
 import SectionHeader from './SectionHeader';
 import heroStyles from './ModelOnlyHero.module.css';
+import MagneticBlocks from './MagneticBlocks';
 
 export default function MotionLanding({
   founders,
@@ -44,6 +45,7 @@ export default function MotionLanding({
         <div className="hero-sheet">
           <div className="wrap hero-centered-column">
             <h1 className={heroStyles.headline}>We build websites, apps and digital experiences that move businesses forward.</h1>
+            <div className={heroStyles.magneticPanel}><MagneticBlocks /></div>
           </div>
         </div>
       </section>

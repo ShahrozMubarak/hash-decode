@@ -23,11 +23,12 @@ test('shared PageExperience is one Manta mount and landing has no mascot', () =>
   assert.doesNotMatch(home,/ReaperHeroStage|hero-model-anchor|Autonomous Studio Agent Stage/);
 });
 
-test('landing keeps the portal and deliberately empty opening, with archived mascot and intro', () => {
+test('landing keeps the portal and one magnetic opening, with archived mascot and intro', () => {
   const home = readFileSync(new URL('../components/studio/MotionLanding.tsx',import.meta.url),'utf8');
   const portal = readFileSync(new URL('../components/studio/PortalChapter.tsx',import.meta.url),'utf8');
   const intro = readFileSync(new URL('../components/studio/BrandIntroReveal.tsx',import.meta.url),'utf8');
   assert.match(home,/<PortalChapter\s*\/>/);
+  assert.equal(home.match(/<MagneticBlocks\s*\/>/g)?.length,1);
   assert.doesNotMatch(home,/BrandIntroReveal|HeroParallaxManager|HeroAmbientField|HeroSoftwarePlates|>BUILD</);
   assert.match(home,/<h1\s+className=\{heroStyles\.headline\}>We build websites, apps and digital experiences that move businesses forward\.<\/h1>/);
   assert.match(portal,/advancePortalClock/);

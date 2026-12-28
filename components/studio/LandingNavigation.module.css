@@ -245,7 +245,7 @@
     font-size:clamp(24px,2.4vw,46px); font-weight:550; line-height:1.14; letter-spacing:-.035em;
     text-wrap:balance;
   }
-  .header[data-landing="true"][data-scrolled="true"] .summary { visibility:hidden; }
+  .header[data-landing="true"]:is([data-scrolled="true"],[data-opening="false"]) .summary { visibility:hidden; }
 }
 @media (max-width:999px) {
   .header[data-landing="true"] .nav { padding-inline:20px; }
