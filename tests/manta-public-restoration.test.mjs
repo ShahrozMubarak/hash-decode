@@ -113,7 +113,10 @@ test('general questions need affirmative adult visitor consent; private text and
  assert.equal(mantaFreeRegion(pk,{}),false);
  assert.equal(mantaFreeRegion(req('/api/assistant/public',{question:'Hello'},origin,{'x-vercel-ip-country':'GB'}),production),false);
  assert.equal(mantaFreeRegion(req('/api/assistant/public',{question:'Hello'}),production),false);
- assert.equal(generalGeminiConfig(pk,{...production,HASHDECODE_MANTA_GENERAL_ENABLED:'true',HASHDECODE_MANTA_FREE_TIER_CONFIRMED:'true',manta_key:'SYNTHETIC'}),null);
+ const verifiedFree={...production,HASHDECODE_MANTA_GENERAL_ENABLED:'true',HASHDECODE_MANTA_FREE_TIER_CONFIRMED:'true',manta_key:'SYNTHETIC'};
+ assert.equal(generalGeminiConfig(pk,verifiedFree)?.key,'SYNTHETIC');
+ assert.equal(generalGeminiConfig(pk,{...verifiedFree,HASHDECODE_MANTA_FREE_TIER_CONFIRMED:'false'}),null);
+ assert.equal(generalGeminiConfig(req('/api/assistant/public',{question:'Hello'},origin,{'x-vercel-ip-country':'GB'}),verifiedFree),null);
  assert.equal(eligibleGeneralQuestion('my name is private'),false);
  assert.equal(eligibleGeneralQuestion('Why is the sky blue?'),true);
  let sent=0;
@@ -126,4 +129,15 @@ test('general questions need affirmative adult visitor consent; private text and
  assert.equal(sent,1);
  const result=await askGeminiGeneral(modelConfig(),'Why is the sky blue?',async(url,opts)=>{assert(url.startsWith('https://generativelanguage.googleapis.com/'));const body=JSON.parse(opts.body);assert.equal(body.contents[0].parts[0].text,'Why is the sky blue?');assert(!('tools' in body));return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:'Rayleigh scattering.'}]}}]});});
  assert.equal(result.answer,'Rayleigh scattering.');
+});
+
+test('hosted quota uses only Vercel forwarded IP, ignoring supplied alternative forwarding headers',async()=>{
+ const {limitMantaPublic}=await import('../lib/assistant/public-guide-limit.ts');
+ const keys=[];const limits={quota:async()=>{throw Error('untrusted quota path')},consumeLimit:async(key)=>{keys.push(key);return true}};
+ const hosted={VERCEL:'1'};
+ const base={'x-vercel-forwarded-for':'192.0.2.10','cf-connecting-ip':'192.0.2.21'};
+ await limitMantaPublic(req('/api/assistant/public',{question:'Hello'},origin,base),limits,hosted);
+ await limitMantaPublic(req('/api/assistant/public',{question:'Hello'},origin,{...base,'cf-connecting-ip':'192.0.2.22'}),limits,hosted);
+ assert.equal(keys[0],keys[3]);
+ await assert.rejects(limitMantaPublic(req('/api/assistant/public',{question:'Hello'},origin,{'cf-connecting-ip':'192.0.2.21'}),limits,hosted),e=>e.status===503);
 });

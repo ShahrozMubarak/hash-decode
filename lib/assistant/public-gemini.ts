@@ -94,10 +94,11 @@ export async function askGeminiPublic(config:GeminiConfig,payload:PublicPayload,
 export function mantaFreeRegion(req:Request,env:NodeJS.ProcessEnv):boolean{
  return env.VERCEL==='1'&&env.VERCEL_ENV==='production'&&req.headers.get('x-vercel-ip-country')==='PK';
 }
-/** Keep the provider locked until verified project eligibility, trusted region
- * and consent review; use only the owner's existing dedicated server secret. */
+/** General release is separate from the still-locked legacy canonical provider.
+ * The owner confirmed the dedicated project key is free, region spoof check
+ * passed on the production edge; explicit env switches are still required. */
 export function generalGeminiConfig(req:Request,env:NodeJS.ProcessEnv):GeminiConfig|null{
- if(PUBLIC_GEMINI_RELEASE_LOCKED||!mantaFreeRegion(req,env))return null;
+ if(!mantaFreeRegion(req,env))return null;
  if(env.HASHDECODE_MANTA_GENERAL_ENABLED!=='true'||env.HASHDECODE_MANTA_FREE_TIER_CONFIRMED!=='true')return null;
  const key=env.manta_key?.trim();
  const model=env.HASHDECODE_MANTA_GEMINI_MODEL?.trim()||GEMINI_DEFAULT_MODEL;
