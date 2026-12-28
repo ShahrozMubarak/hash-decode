@@ -9,7 +9,6 @@ import type { SocialLinks } from '@/lib/cms';
 import type { StudioProject } from '@/lib/studio-projects';
 import ResponsiveStage from './ResponsiveStage';
 import BrandIntroReveal from './BrandIntroReveal';
-import ReaperHeroStage from './ReaperHeroStage';
 import LayeredReveal from './LayeredReveal';
 import HeroParallaxManager from './HeroParallaxManager';
 import HeroAmbientField from './HeroAmbientField';
@@ -58,19 +57,6 @@ export default function MotionLanding({
           <div className="wrap hero-centered-column">
             <h1 className="sr-only">Hash Decode — custom software, websites and application security</h1>
 
-            {/* HERO STAGE: Transparent robot container */}
-            <div className="hero-stage-card is-visible" aria-label="Autonomous Studio Agent Stage">
-              <div className="hero-stage-card__inner">
-                <div className="hero-stage-card__content">
-                  <figure className="hero-robot-wrapper">
-                    <div className="specimen-visual" id="hero-model-anchor">
-                      <ReaperHeroStage />
-                    </div>
-                    <div className="hero-ground-shadow" aria-hidden="true" />
-                  </figure>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>

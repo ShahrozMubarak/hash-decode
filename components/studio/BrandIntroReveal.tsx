@@ -6,9 +6,7 @@ import styles from './BrandIntroReveal.module.css';
 import {readPerformanceTier,watchPerformanceTier} from '@/lib/performance-tier';
 
 type IntroWindow = Window & {
-  __hd_model_ready?: boolean;
   __hd_intro_seen?: boolean;
-  __hd_model_status?: 'live' | 'unavailable';
 };
 
 type Phase = 'hidden' | 'loading' | 'revealing';
@@ -16,13 +14,12 @@ const QUESTION = 'Need a website, app or software?';
 const TYPE_START = 180;
 const TYPE_END = 1890;
 const STORY_END = 3600;
-const MAX_WAIT = 3880;
 const REVEAL_MS = 420;
 
 /**
- * A first-load/refresh decorative mask for the real Reaper renderer's readiness.
- * It never owns document focus, scrolling, or pointer input. Loading the model
- * is optional: a bounded timeout or any user interaction dismisses the mask.
+ * A bounded first-load/refresh decorative brand reveal.
+ * It never owns document focus, scrolling, or pointer input; the short story
+ * finishes on its own clock, and any user interaction dismisses it.
  */
 export default function BrandIntroReveal() {
   const ownsIntro = useRef(false);
@@ -61,21 +58,17 @@ export default function BrandIntroReveal() {
     if (!hero) return;
     hero.dataset.heroIntro = 'waiting';
 
-    const storyStarted = performance.now();
     let closed = false;
-    let readyTimer: ReturnType<typeof setTimeout> | undefined;
     let completionTimer: ReturnType<typeof setTimeout> | undefined;
     let settleTimer: ReturnType<typeof setTimeout> | undefined;
     const settle = () => {
       clearTimeout(settleTimer);
       hero.dataset.heroIntro = 'settled';
-      w.dispatchEvent(new Event('hd:hero-arrival-stop'));
     };
 
     const hide = () => {
       closed = true;
       clearTimeout(releaseTimer);
-      clearTimeout(readyTimer);
       clearTimeout(completionTimer);
       settle();
       setPhase('hidden');
@@ -84,30 +77,18 @@ export default function BrandIntroReveal() {
       if (closed) return;
       closed = true;
       clearTimeout(releaseTimer);
-      clearTimeout(readyTimer);
       setPhase('revealing');
       completionTimer = setTimeout(() => {
         setPhase('hidden');
-        if (w.__hd_model_status !== 'live' || reduced.matches) { settle(); return; }
+        if (reduced.matches || document.documentElement.dataset.motion === 'off') { settle(); return; }
         hero.dataset.heroIntro = 'playing';
-        w.dispatchEvent(new Event('hd:hero-arrival-start'));
         settleTimer = setTimeout(settle, 2700);
       }, REVEAL_MS);
     };
-    const preferenceChange = () => { if (readPerformanceTier()==='economy') hide(); };
+    const preferenceChange = () => { if (reduced.matches || readPerformanceTier()==='economy' || document.documentElement.dataset.motion === 'off') hide(); };
     const stopPerformance=watchPerformanceTier(preferenceChange);
 
     setPhase('loading');
-    const onModelStatus = () => {
-      if (w.__hd_model_status === 'unavailable') { hide(); return; }
-      if (closed) return;
-      // A genuine early-ready signal allows the short user-requested visual
-      // story to finish. It is bounded, decorative, and interruptible at once.
-      // Slow renderers never extend the hard release deadline.
-      clearTimeout(readyTimer);
-      readyTimer = setTimeout(reveal, Math.max(0, STORY_END - (performance.now() - storyStarted)));
-    };
-    w.addEventListener('hd:model-ready', onModelStatus);
     w.addEventListener('pointerdown', hide, { passive: true, capture: true });
     w.addEventListener('wheel', hide, { passive: true, capture: true });
     w.addEventListener('scroll', hide, { passive: true });
@@ -115,15 +96,11 @@ export default function BrandIntroReveal() {
     document.addEventListener('focusin', hide, { capture: true });
     reduced.addEventListener('change', preferenceChange);
 
-    // Catch readiness that occurred between the initial check and subscription.
-    const releaseTimer = setTimeout(reveal, MAX_WAIT);
-    if (w.__hd_model_ready) onModelStatus();
+    const releaseTimer = setTimeout(reveal, STORY_END);
 
     return () => {
       clearTimeout(releaseTimer);
-      clearTimeout(readyTimer);
       clearTimeout(completionTimer);
-      w.removeEventListener('hd:model-ready', onModelStatus);
       w.removeEventListener('pointerdown', hide, true);
       w.removeEventListener('wheel', hide, true);
       w.removeEventListener('scroll', hide);

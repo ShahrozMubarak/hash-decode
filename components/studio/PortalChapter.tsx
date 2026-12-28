@@ -6,7 +6,6 @@ import styles from './PortalChapter.module.css';
 const clamp=(n:number)=>Math.min(1,Math.max(0,n));
 const smooth=(a:number,b:number,t:number)=>{const x=clamp((t-a)/(b-a));return x*x*(3-2*x);};
 const phases=['Enter','Beyond the frame','Inside the code','Return'];
-type PortalRenderer=NonNullable<ReturnType<typeof import('@/lib/reaper/portal-chapter').mountPortalReaper>>;
 /** A short original, non-musical interface sound; never launches before a real user gesture. */
 type QuietCue='tap'|'sweep'|'zoom'|'arrival';
 function sound(ctx:AudioContext,kind:QuietCue){
@@ -57,18 +56,14 @@ function useQuietEffects(){
  return {muted,toggle};
 }
 export default function PortalChapter(){
- const chapter=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),model=useRef<HTMLDivElement>(null),caption=useRef<HTMLDivElement>(null),dots=useRef<HTMLDivElement>(null);
+ const chapter=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),caption=useRef<HTMLDivElement>(null),dots=useRef<HTMLDivElement>(null);
  const {muted,toggle}=useQuietEffects();
  useEffect(()=>{
-  const section=chapter.current,surface=stage.current,host=model.current;if(!section||!surface||!host)return;
-  const narrow=matchMedia('(max-width:849px)');let active=false,alive=true,loading=false,failed=false,frame=0,rendered=-1,renderer:PortalRenderer|null=null,generation=0,oldPhase=-1;
+  const section=chapter.current,surface=stage.current;if(!section||!surface)return;
+  const narrow=matchMedia('(max-width:849px)');let active=false,alive=true,frame=0,oldPhase=-1;
   let clock=newPortalClock(),lastVisual=-Infinity;
   let tier=readPerformanceTier(),policy=portalMotionMode({tier,allowed:readLightMotionAllowed(),narrow:narrow.matches});
   const staticMode=()=>policy==='static'||document.documentElement.dataset.motion==='off';
-  // The existing single renderer is optional; compact screens retain the
-  // same visible-time choreography using the already included alpha image.
-  const canRender3D=()=>policy==='3d'&&!staticMode();
-  function release(){generation++;loading=false;renderer?.dispose();renderer=null;rendered=-1;surface!.dataset.render='fallback';}
   function pause(){if(frame)cancelAnimationFrame(frame);frame=0;pausePortalClock(clock);}
   function request(){if(alive&&active&&!document.hidden&&!frame)frame=requestAnimationFrame(update);}
   function paint(p:number,isStatic:boolean){
@@ -78,12 +73,6 @@ export default function PortalChapter(){
    surface!.style.setProperty('--portal-opacity',String((1-smooth(.34,.48,p))*(.46+.54*open)+returning*(1-smooth(.93,1,p))));
    surface!.style.setProperty('--frame-scale',String(.58+.96*smooth(.12,.32,p)));surface!.style.setProperty('--frame-opacity',String(1-smooth(.25,.43,p)));
    surface!.style.setProperty('--depth',String(smooth(.38,.73,p)));surface!.dataset.progress=p.toFixed(3);
-   // Two-dimensional fallback retraces the actual rig's entry, flight and return.
-   const entry=smooth(.02,.31,p),journey=smooth(.33,.72,p),exit=smooth(.73,.98,p);
-   const x=p<.33?-34*(1-entry):p<.73?Math.sin(journey*Math.PI*2)*15:(1-exit)*7;
-   const scale=p<.33?.92*(1-entry)+.18*entry:p<.73?.24+.66*Math.sin(journey*Math.PI):.20+.76*exit;
-   surface!.style.setProperty('--lite-x',x+'%');surface!.style.setProperty('--lite-y',(-10*Math.sin(journey*Math.PI))+'%');
-   surface!.style.setProperty('--lite-scale',String(scale));surface!.style.setProperty('--lite-rotation',(p<.33?-entry*12:Math.sin(journey*Math.PI*2)*9)+'deg');
    const phase=p<.26?0:p<.43?1:p<.75?2:3;
    if(phase!==oldPhase){const previous=oldPhase;oldPhase=phase;if(caption.current)caption.current.textContent=isStatic?'Inside the code':phases[phase];Array.from(dots.current?.children??[]).forEach((n,i)=>(n as HTMLElement).dataset.current=String(i===phase));if(!isStatic&&previous>=0)window.dispatchEvent(new Event('hd:portal-cue'));}
   }
@@ -91,11 +80,10 @@ export default function PortalChapter(){
    tier=readPerformanceTier();policy=portalMotionMode({tier,allowed:readLightMotionAllowed(),narrow:narrow.matches});
    const next=staticMode()?'static':'auto';
    if(section!.dataset.mode!==next){
-    pause();section!.dataset.mode=next;surface!.dataset.mode=next;oldPhase=-1;rendered=-1;clock=newPortalClock();lastVisual=-Infinity;
-    if(next==='static'){release();paint(.5,true);}
+    pause();section!.dataset.mode=next;surface!.dataset.mode=next;oldPhase=-1;clock=newPortalClock();lastVisual=-Infinity;
+    if(next==='static')paint(.5,true);
     else paint(0,false);
    }
-   if(!canRender3D()&&(renderer||loading))release();
    request();
   }
   function update(now:number){
@@ -106,29 +94,21 @@ export default function PortalChapter(){
    // elapsed-time progress remains independent of the render cadence.
    if(!isStatic&&p<1&&now-lastVisual<(tier==='economy'?65:32)){request();return;}
    lastVisual=now;paint(p,isStatic);
-   if(isStatic){pausePortalClock(clock);if(renderer||loading)release();return;}
-   if(renderer&&(Math.abs(rendered-p)>.001||(p===1&&rendered!==1))){if(renderer.render(p)){rendered=p;surface!.dataset.render='live';}}
-   if(!renderer&&!loading&&!failed&&canRender3D()&&p<1){
-    loading=true;const attempt=++generation;
-    void import('@/lib/reaper/portal-chapter').then(m=>{
-     if(!alive||!active||!canRender3D()||attempt!==generation){if(attempt===generation)loading=false;return;}
-     loading=false;renderer=m.mountPortalReaper(host!);failed=!renderer;rendered=-1;request();
-    }).catch(()=>{if(attempt===generation){loading=false;failed=true;surface!.dataset.render='fallback';}});
-   }
+   if(isStatic){pausePortalClock(clock);return;}
    if(p<1)request();
   }
   // One journey per visit; pause when less than a third is visible, resume
-  // the remaining time on return. Fully out-of-view renderers are disposed.
+  // the remaining time on return.
   const viewThreshold=.35;
   const observer=new IntersectionObserver(entries=>{
    const entry=entries[0];active=Boolean(entry?.isIntersecting&&entry.intersectionRatio>=viewThreshold);
    if(active)request();
-   else{pause();if(!entry?.isIntersecting){failed=false;release();}}
+   else pause();
   },{threshold:[0,viewThreshold]});observer.observe(surface);
-  const resize=new ResizeObserver(()=>{rendered=-1;request();});resize.observe(surface);
-  const visibility=()=>{if(document.hidden){pause();release();}else request();};
+  const resize=new ResizeObserver(request);resize.observe(surface);
+  const visibility=()=>{if(document.hidden)pause();else request();};
   mode();const stopTier=watchPerformanceTier(mode);narrow.addEventListener('change',mode);document.addEventListener('visibilitychange',visibility);
-  return()=>{alive=false;observer.disconnect();resize.disconnect();stopTier();pause();document.removeEventListener('visibilitychange',visibility);narrow.removeEventListener('change',mode);release();};
+  return()=>{alive=false;observer.disconnect();resize.disconnect();stopTier();pause();document.removeEventListener('visibilitychange',visibility);narrow.removeEventListener('change',mode);};
  },[]);
- return <section ref={chapter} className={styles.chapter} data-mode="static" aria-label="A journey into the coding world"><div ref={stage} className={styles.stage} data-portal-chapter="true" data-mode="static" data-render="fallback"><div aria-hidden="true" className={styles.backdrop}/><div aria-hidden="true" className={styles.editorial}/><div aria-hidden="true" className={styles.world}><div className={styles.floor}/><div className={`${styles.codePlane} ${styles.left}`}><b>interface Studio</b><span>{'{ design: true,'}</span><span>{'  build: async () => {'}</span><i>{'    await create();'}</i><span>{'  }'}</span><span>{'}'}</span></div><div className={`${styles.codePlane} ${styles.right}`}><b>{'export function'}</b><span>{'render(world) {'}</span><span>{'  return composable'}</span><i>{'    .connect()'}</i><span>{'    .create();'}</span><span>{'}'}</span></div></div><div aria-hidden="true" className={styles.portal}/><div aria-hidden="true" ref={model} className={styles.model}/><img className={styles.fallback} src="/models/reaper/portal-silver-alpha.webp" alt="" width={640} height={640} loading="lazy" decoding="async"/><div aria-hidden="true" className={styles.caption} ref={caption}>{phases[0]}</div><div aria-hidden="true" className={styles.progress} ref={dots}>{phases.map(p=><span key={p}/>)}</div><button data-studio-sound-toggle className={styles.soundToggle} type="button" aria-pressed={!muted} onClick={e=>toggle(e.nativeEvent)}>{muted?'Effects sound off':'Effects sound on'}</button></div></section>;
+ return <section ref={chapter} className={styles.chapter} data-mode="static" aria-label="A journey into the coding world"><div ref={stage} className={styles.stage} data-portal-chapter="true" data-mode="static"><div aria-hidden="true" className={styles.backdrop}/><div aria-hidden="true" className={styles.editorial}/><div aria-hidden="true" className={styles.world}><div className={styles.floor}/><div className={`${styles.codePlane} ${styles.left}`}><b>interface Studio</b><span>{'{ design: true,'}</span><span>{'  build: async () => {'}</span><i>{'    await create();'}</i><span>{'  }'}</span><span>{'}'}</span></div><div className={`${styles.codePlane} ${styles.right}`}><b>{'export function'}</b><span>{'render(world) {'}</span><span>{'  return composable'}</span><i>{'    .connect()'}</i><span>{'    .create();'}</span><span>{'}'}</span></div></div><div aria-hidden="true" className={styles.portal}/><div aria-hidden="true" className={styles.caption} ref={caption}>{phases[0]}</div><div aria-hidden="true" className={styles.progress} ref={dots}>{phases.map(p=><span key={p}/>)}</div><button data-studio-sound-toggle className={styles.soundToggle} type="button" aria-pressed={!muted} onClick={e=>toggle(e.nativeEvent)}>{muted?'Effects sound off':'Effects sound on'}</button></div></section>;
 }
