@@ -230,14 +230,14 @@
 }
 @media (min-width:1000px) {
   .header[data-landing="true"] .nav {
-    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,420px) minmax(0,1fr);
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,38vw) minmax(0,1fr);
     gap:24px;
   }
-  .header[data-landing="true"] .actions { justify-self:end; }
+  .header[data-landing="true"] .actions { grid-column:3; justify-self:end; }
   .header[data-landing="true"] .summary {
-    display:block; margin:0; text-align:center; justify-self:center; max-width:420px;
+    display:block; position:absolute; top:calc(20px + env(safe-area-inset-top,0px)); left:50%; transform:translateX(-50%); width:min(38vw,720px); margin:0; text-align:left;
     color:#101820; font-family:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
-    font-size:clamp(16px,1.45vw,20px); font-weight:550; line-height:1.2; letter-spacing:-.025em;
+    font-size:clamp(24px,2.4vw,46px); font-weight:550; line-height:1.14; letter-spacing:-.035em;
     text-wrap:balance;
   }
   .header[data-landing="true"][data-scrolled="true"] .summary { visibility:hidden; }
