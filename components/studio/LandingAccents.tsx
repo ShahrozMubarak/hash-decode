@@ -33,7 +33,8 @@ export function EditorialStroke(){
   observer.observe(svg.parentElement??svg);return()=>observer.disconnect();
  },[]);
  return <svg ref={el} className={styles.stroke} viewBox="0 0 1600 650" preserveAspectRatio="none" fill="none" aria-hidden="true">
-   <path pathLength="1" vectorEffect="non-scaling-stroke" d="M-90 106 C57 -20 264 12 264 139 C264 251 48 243 50 372 C53 514 325 606 550 554 C785 500 894 351 1115 366 C1340 381 1487 592 1695 420" stroke="#548de9" strokeWidth="7" strokeLinecap="round"/>
-   <path pathLength="1" vectorEffect="non-scaling-stroke" className={styles.strokeSecondary} d="M1110 -35 C1201 91 1385 10 1496 126 C1618 255 1402 300 1434 412 C1465 520 1573 547 1690 563" stroke="#78a9f2" strokeWidth="5" strokeLinecap="round"/>
+   <defs><linearGradient id="hd-editorial-color" x1="0%" y1="20%" x2="100%" y2="80%"><stop className={styles.flowStop} offset="0%" stopColor="#4d83ef"/><stop className={styles.flowStop} offset="50%" stopColor="#ff7668"/><stop className={styles.flowStop} offset="100%" stopColor="#71bcdd"/></linearGradient></defs>
+   <path pathLength="1"  vectorEffect="non-scaling-stroke" d="M-90 106 C57 -20 264 12 264 139 C264 251 48 243 50 372 C53 514 325 606 550 554 C785 500 894 351 1115 366 C1340 381 1487 592 1695 420" stroke="url(#hd-editorial-color)" strokeWidth="12" strokeLinecap="round"/>
+   <path pathLength="1" vectorEffect="non-scaling-stroke" className={styles.strokeSecondary} d="M1110 -35 C1201 91 1385 10 1496 126 C1618 255 1402 300 1434 412 C1465 520 1573 547 1690 563" stroke="url(#hd-editorial-color)" strokeWidth="8" strokeLinecap="round"/>
   </svg>;
 }

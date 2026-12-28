@@ -1,0 +1,50 @@
+'use client';
+import {useEffect,useRef,useState} from 'react';
+import styles from './LandingWelcomeMedia.module.css';
+
+/** First-visit, lazy welcome film and deliberately opt-in ambient audio. */
+export default function LandingWelcomeMedia(){
+ const audio=useRef<HTMLAudioElement>(null),enabled=useRef(false),interacted=useRef(false),soundButton=useRef<HTMLButtonElement>(null);
+ const [welcome,setWelcome]=useState(false),[sound,setSound]=useState(false);
+ useEffect(()=>{
+  const motion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saveData=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData;
+  let shown=false;try{shown=sessionStorage.getItem('hd-welcome-shown')==='1';sessionStorage.setItem('hd-welcome-shown','1');}catch{shown=true;}
+  if(motion||saveData||shown||document.documentElement.dataset.motion==='off')return;
+  const frame=requestAnimationFrame(()=>setWelcome(true));
+  const limit=window.setTimeout(()=>setWelcome(false),5800);
+  return()=>{cancelAnimationFrame(frame);clearTimeout(limit);};
+ },[]);
+ useEffect(()=>{
+  const player=audio.current;if(!player)return;
+  player.volume=.20;
+  const sync=(event?:Event)=>{
+   if(event&&event.type!=='visibilitychange'&&!(event.target instanceof HTMLVideoElement))return;
+   const film=[...document.querySelectorAll('video')].some(v=>!v.muted&&!v.paused&&!v.ended&&v.volume>0);
+   if(!enabled.current||film||document.hidden){player.pause();return;}
+   void player.play().catch(()=>{enabled.current=false;setSound(false);});
+  };
+  const first=(event:MouseEvent)=>{
+   if(interacted.current||!event.isTrusted||event.target instanceof Node&&soundButton.current?.contains(event.target))return;
+   interacted.current=true;enabled.current=true;setSound(true);sync();document.removeEventListener('click',first);
+  };
+  document.addEventListener('click',first);
+  for(const name of ['play','pause','ended','volumechange','visibilitychange'])document.addEventListener(name,sync,true);
+  return()=>{document.removeEventListener('click',first);for(const name of ['play','pause','ended','volumechange','visibilitychange'])document.removeEventListener(name,sync,true);player.pause();};
+ },[]);
+ function toggleSound(){
+  const player=audio.current;if(!player)return;
+  interacted.current=true;enabled.current=!enabled.current;setSound(enabled.current);
+  if(!enabled.current){player.pause();return;}
+  if([...document.querySelectorAll('video')].some(v=>!v.muted&&!v.paused&&!v.ended&&v.volume>0))return;
+  void player.play().catch(()=>{enabled.current=false;setSound(false);});
+ }
+ return <>
+  {welcome&&<div className={styles.welcome} role="region" aria-label="Welcome to Hash Decode">
+   <video className={styles.film} src="/films/welcome/welcome.mp4" autoPlay muted playsInline preload="none" aria-label="Welcome to Hash Decode animation" onEnded={()=>setWelcome(false)} onError={()=>setWelcome(false)}/>
+   <button className={styles.skip} type="button" onClick={()=>setWelcome(false)}>Skip intro</button>
+  </div>}
+  <audio ref={audio} src="/films/welcome/ambient.m4a" loop preload="none" aria-hidden="true"/>
+  <button ref={soundButton} className={styles.sound} type="button" onClick={toggleSound} aria-pressed={sound} aria-label={sound?'Pause background music':'Play background music'}><span aria-hidden="true">♪</span>{sound?'Sound on':'Sound off'}</button>
+ </>;
+}

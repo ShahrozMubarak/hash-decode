@@ -1,3 +1,13 @@
 .ripples{position:fixed;inset:0;z-index:19;pointer-events:none;overflow:hidden}.ripples i{position:absolute;width:64px;height:64px;border:1.5px solid #89b5e9;border-radius:50%;opacity:0;box-shadow:inset 0 0 0 9px #d6e8ff50,0 0 0 10px #76a8ed25;pointer-events:none}
 .stroke{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible;opacity:.66}.stroke path{stroke-dasharray:1;stroke-dashoffset:0}.strokeSecondary{opacity:.62}.stroke[data-drawn=true] path{animation:strokeDraw 2.3s cubic-bezier(.2,.65,.25,1) both}.stroke[data-drawn=true] .strokeSecondary{animation-delay:.28s}@keyframes strokeDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @media(max-width:700px){.stroke{opacity:.40}.stroke path{stroke-width:3}.strokeSecondary{stroke-width:2}}@media(pointer:coarse),(prefers-reduced-motion:reduce){.ripples{display:none}}@media(prefers-reduced-motion:reduce){.stroke path{stroke-dashoffset:0;animation:none!important}}:global(html[data-hd-performance="economy"]) .ripples{display:none}:global(html[data-motion="off"]) .stroke path{animation:none!important;stroke-dashoffset:0}
+
+/* Thick, bright flowing color across the section; animation runs only in view. */
+.stroke{opacity:.85}.strokeSecondary{opacity:.72}
+.stroke[data-drawn=true] .flowStop{animation:colorFlow 1.9s linear infinite}
+.stroke[data-drawn=true] .flowStop:nth-child(2){animation-delay:-.63s}
+.stroke[data-drawn=true] .flowStop:nth-child(3){animation-delay:-1.26s}
+@keyframes colorFlow{0%,100%{stop-color:#4d83ef}33%{stop-color:#ff7668}66%{stop-color:#71bcdd}}
+@media(max-width:700px){.stroke{opacity:.7}.stroke path{stroke-width:7}.stroke .strokeSecondary{stroke-width:5}}
+@media(prefers-reduced-motion:reduce){.stroke .flowStop{animation:none!important}}
+:global(html[data-motion="off"]) .stroke .flowStop{animation:none!important}

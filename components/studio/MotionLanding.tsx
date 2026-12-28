@@ -19,6 +19,7 @@ import SectionHeader from './SectionHeader';
 import heroStyles from './ModelOnlyHero.module.css';
 import MagneticBlocks from './MagneticBlocks';
 import {LandingWaterRipples} from './LandingAccents';
+import LandingWelcomeMedia from './LandingWelcomeMedia';
 
 export default function MotionLanding({
   founders,
@@ -37,6 +38,7 @@ export default function MotionLanding({
     <div className={`landing original-composition ${rhythm.rhythm}`}>
       <div className="story-backdrop" aria-hidden="true" />
       <LandingWaterRipples />
+      <LandingWelcomeMedia />
       <JourneyControl />
       <ResponsiveStage />
 
