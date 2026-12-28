@@ -8,7 +8,7 @@ const tooPrivate:AssistantAnswer={kind:'refusal',mode:'local',answer:'Let’s ke
 import {answerPublicQuestion,answerEvergreenQuestion,asksForPrivateData,publicRefusal} from './knowledge';
 import type {ConceptControls} from '../concept-controls';
 const publicInput=z.object({question:z.string().trim().min(1).max(ASSISTANT_QUESTION_LIMIT),generalConsent:z.literal(true).optional(),reviewConsent:z.literal(true).optional()}).strict();
-type PublicDeps={limit:(req:Request)=>Promise<void|boolean>;controls:()=>Promise<ConceptControls|null>;generalAnswer?:(question:string,req:Request)=>Promise<AssistantAnswer|null>;review?:(question:string,outcome:ReviewOutcome)=>Promise<void>;};
+type PublicDeps={limit:(req:Request)=>Promise<void|boolean>;controls:()=>Promise<ConceptControls|null>;generalAnswer?:(question:string,req:Request)=>Promise<AssistantAnswer|null>;generalAvailable?:(req:Request)=>boolean;review?:(question:string,outcome:ReviewOutcome)=>Promise<void>;};
 export function publicGuideHandler(deps:PublicDeps){
  return async(req:Request)=>{
   try{
@@ -23,6 +23,9 @@ export function publicGuideHandler(deps:PublicDeps){
    if(asksForPrivateData(question))return finish({...publicRefusal,mode:'local'});
    const controls=rateReady===false?null:await deps.controls();
    const answer=controls?answerPublicQuestion(question,controls):answerEvergreenQuestion(question);
+   if(answer.kind==='unavailable'&&eligibleGeneralQuestion(question)&&!parsed.data.generalConsent&&deps.generalAvailable?.(req)){
+    throw new HttpError(428,'CONSENT_REQUIRED','Please check the 18+ consent box first for general AI questions.');
+   }
    // General replies are opt-in, never receive database content, and remain behind the provider release gate.
    if(rateReady!==false&&parsed.data.generalConsent&&deps.generalAnswer&&answer.kind==='unavailable'&&eligibleGeneralQuestion(question)){
     try{const general=await deps.generalAnswer(question,req);if(general)return finish(general);}catch{/* Friendly local fallback; never log the question. */}

@@ -48,3 +48,6 @@
 @keyframes mantaCardEnter{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
 @media(max-width:640px){.sideWrap .panel{max-height:min(440px,calc(100dvh - 110px))!important}.sideWrap .panel .inputRow input{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.sideWrap .panel{animation:none!important}}
+
+.consentStatus{justify-self:start;min-height:30px;padding:3px 8px;border:1px solid #c8dbd3;background:#edf6ef;color:#1e694c;border-radius:999px;font:600 11px/1.3 system-ui,sans-serif;cursor:pointer;text-align:left;}
+.consentStatus:disabled{opacity:.6;cursor:not-allowed;}

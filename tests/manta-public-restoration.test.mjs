@@ -165,3 +165,11 @@ test('HashDecode identity, founder and Manta identity always use local public st
  }
  assert.equal(sent,0);
 });
+
+test('unconsented general questions get the 18+ checkbox prompt while public studio facts stay available',async()=>{
+ let sent=0;const h=publicGuideHandler({limit:async()=>true,controls:async()=>all(),generalAvailable:()=>true,generalAnswer:async()=>{sent++;return null;}});
+ const blocked=await h(req('/api/assistant/public',{question:'Why do leaves change color?'}));
+ assert.equal(blocked.status,428);assert.equal((await blocked.json()).error.code,'CONSENT_REQUIRED');
+ const studio=await answer(await h(req('/api/assistant/public',{question:'What is HashDecode?'})));
+ assert.equal(studio.kind,'grounded');assert.equal(sent,0);
+});

@@ -1,11 +1,13 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
 import styles from './LandingWelcomeMedia.module.css';
 
 /** First-visit, lazy welcome film and deliberately opt-in ambient audio. */
 export default function LandingWelcomeMedia(){
  const audio=useRef<HTMLAudioElement>(null),enabled=useRef(false),interacted=useRef(false),soundButton=useRef<HTMLButtonElement>(null);
- const [welcome,setWelcome]=useState(false),[sound,setSound]=useState(false);
+ const [welcome,setWelcome]=useState(false),[sound,setSound]=useState(false),[mounted,setMounted]=useState(false);
+ useEffect(()=>{queueMicrotask(()=>setMounted(true));},[]);
  useEffect(()=>{
   const motion=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const saveData=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData;
@@ -31,7 +33,7 @@ export default function LandingWelcomeMedia(){
   document.addEventListener('click',first,true);
   for(const name of ['play','pause','ended','volumechange','visibilitychange'])document.addEventListener(name,sync,true);
   return()=>{document.removeEventListener('click',first,true);for(const name of ['play','pause','ended','volumechange','visibilitychange'])document.removeEventListener(name,sync,true);player.pause();};
- },[]);
+ },[mounted]);
  function toggleSound(){
   const player=audio.current;if(!player)return;
   interacted.current=true;enabled.current=!enabled.current;setSound(enabled.current);
@@ -39,12 +41,12 @@ export default function LandingWelcomeMedia(){
   if([...document.querySelectorAll('video')].some(v=>!v.muted&&!v.paused&&!v.ended&&v.volume>0))return;
   void player.play().catch(()=>{enabled.current=false;setSound(false);});
  }
- return <>
+ return mounted?createPortal(<>
   {welcome&&<div className={styles.welcome} role="region" aria-label="Welcome to Hash Decode">
    <video className={styles.film} src="/films/welcome/welcome.mp4" autoPlay muted playsInline preload="none" aria-label="Welcome to Hash Decode animation" onEnded={()=>setWelcome(false)} onError={()=>setWelcome(false)}/>
    <button className={styles.skip} type="button" onClick={()=>setWelcome(false)}>Skip intro</button>
   </div>}
   <audio ref={audio} src="/films/welcome/studio-groove.m4a" loop preload="none" aria-hidden="true"/>
   <button ref={soundButton} className={styles.sound} type="button" onClick={toggleSound} aria-pressed={sound} aria-label={sound?'Pause background music':'Play background music'}><span aria-hidden="true">♪</span>{sound?'Sound on':'Sound off'}</button>
- </>;
+ </>,document.body):null;
 }

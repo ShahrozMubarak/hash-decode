@@ -14,6 +14,7 @@ export function GET(req:Request){return ok({eligibleRegion:mantaFreeRegion(req,p
 export const POST=publicGuideHandler({
  limit:limitMantaPublic,
  review:recordMantaReview,
+ generalAvailable:req=>Boolean(generalGeminiConfig(req,process.env)),
  controls:async()=>{try{return await readConceptControls(await getDb());}catch{return null;}},
  generalAnswer:async (question,req)=>{if(!eligibleGeneralQuestion(question))return null;const config=generalGeminiConfig(req,process.env);if(!config)return null;if(!await consumeLimit('manta-gemini-global-minute',5,60000)||!await consumeLimit('manta-gemini-global-day',100,86400000))return null;return askGeminiGeneral(config,question);},
 });
