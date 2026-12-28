@@ -11,5 +11,5 @@ export const POST=publicAiGuideHandler({
  controls:async()=>{try{return await readConceptControls(await getDb());}catch{return null;}},
  modelConfig:()=>geminiConfig(process.env),
  // Atomic findOneAndUpdate counters from existing Mongo rate-limits; globally shared across instances.
- reserveBudget:async()=>await consumeLimit('manta-gemini-global-minute',5,60000)&&await consumeLimit('manta-gemini-global-day',30,86400000),
+ reserveBudget:async()=>await consumeLimit('manta-gemini-global-minute',5,60000)&&await consumeLimit('manta-gemini-global-day',100,86400000),
 });

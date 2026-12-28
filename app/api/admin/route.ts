@@ -29,6 +29,10 @@ export async function GET(req: Request) {
       const logs = await db.collection('auditLogs').find({}, { projection: { _id: 0 } }).sort({ createdAt: -1 }).limit(100).toArray();
       return ok({ sessions: sessions.map(s => ({ ...s, current: s.tokenHash === session.tokenHash })), logs, twoFactor: true });
     }
+    if (action === 'manta') {
+      const rows=await db.collection('mantaSafetyReviews').find({expiresAt:{$gt:new Date()}},{projection:{_id:0,question:1,outcome:1,createdAt:1}}).sort({createdAt:-1}).limit(100).toArray();
+      return ok({rows});
+    }
     if (action === 'concepts') return ok({ controls: await readConceptControls(db) });
     if (action === 'settings') return ok({ site: await db.collection('settings').findOne({ id: 'site' }, { projection: { _id: 0 } }), emailConfigured: emailConfigured() });
     if (['inquiries', 'projects', 'founders', 'posts', 'subscribers'].includes(action)) {

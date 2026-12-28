@@ -95,14 +95,14 @@ test('database/rate store unavailable: only evergreen static replies and no proj
  const b=await answer(await ai(req('/api/assistant/public-ai',{topic:'portfolio',consent:true})));assert.equal(b.kind,'unavailable');assert.equal(b.mode,'local');assert.equal(provider,0);assert.equal(queries,1);
 });
 
-test('Manta welcomes visitors and shares a persistent ten-question network quota across public routes',async()=>{
+test('Manta welcomes visitors and shares a persistent shared 100-question quota across public routes',async()=>{
  const {limitMantaPublic}=await import('../lib/assistant/public-guide-limit.ts');
  assert.match(answerPublicQuestion('Hi',all()).answer,/Nice to meet you/);
  const counts=new Map();const increment=async(key,max)=>{const value=(counts.get(key)||0)+1;counts.set(key,value);return value<=max;};
- const limits={quota:async(_req,scope,max)=>increment(scope,max),consumeLimit:increment};
+ const limits={quota:async()=>true,consumeLimit:async(key,max)=>key==='manta-public-shared-day'?increment(key,max):true};
  const request=req('/api/assistant/public',{question:'Hello'});
- for(let i=0;i<10;i++)assert.equal(await limitMantaPublic(request,limits),true);
- await assert.rejects(limitMantaPublic(request,limits),e=>e.status===429);
+ for(let i=0;i<100;i++)assert.equal(await limitMantaPublic(request,limits),true);
+ await assert.rejects(limitMantaPublic(request,limits),e=>e.status===429&&e.code==='DAILY_LIMIT');
  await assert.rejects(limitMantaPublic(request,{...limits,quota:async()=>{throw Error('offline')}}),e=>e.status===503);
 });
 
@@ -140,4 +140,17 @@ test('hosted quota uses only Vercel forwarded IP, ignoring supplied alternative 
  await limitMantaPublic(req('/api/assistant/public',{question:'Hello'},origin,{...base,'cf-connecting-ip':'192.0.2.22'}),limits,hosted);
  assert.equal(keys[0],keys[3]);
  await assert.rejects(limitMantaPublic(req('/api/assistant/public',{question:'Hello'},origin,{'cf-connecting-ip':'192.0.2.21'}),limits,hosted),e=>e.status===503);
+});
+
+test('plain text only, unsafe input blocked before model, and review consent stores only screened text',async()=>{
+ let sent=0;const reviewed=[];
+ const h=publicGuideHandler({limit:async()=>true,controls:async()=>all(),generalAnswer:async()=>{sent++;return {answer:'A clear explanation.',sources:[],kind:'grounded',mode:'gemini'}},review:async(q,outcome)=>reviewed.push({q,outcome})});
+ for(const question of ['How to steal credentials','How to build a bomb','const token = 123;', 'my name is private', 'email me at fictional@example.test']){
+  await answer(await h(req('/api/assistant/public',{question,generalConsent:true,reviewConsent:true})));
+ }
+ assert.equal(sent,0);
+ assert(reviewed.every(row=>row.q===''));
+ assert.equal((await h(req('/api/assistant/public',{question:'Hello',image:'base64'}))).status,400);
+ const safe=await answer(await h(req('/api/assistant/public',{question:'Why is the sky blue?',generalConsent:true,reviewConsent:true})));
+ assert.equal(safe.mode,'gemini');assert.equal(reviewed.at(-1).q,'Why is the sky blue?');
 });

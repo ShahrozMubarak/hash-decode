@@ -113,6 +113,7 @@ export default function PrivacyDocument() {
               storage and our database so the conversation can continue seamlessly while the panel is open.
               The visitor access token stays in session storage in your browser tab.
             </p>
+            <p>Manta accepts plain-text questions only. If you opt in as an adult, eligible non-private questions can be sent to Google Gemini; free-tier prompts and responses may be reviewed or used to improve Google’s services. With that consent, screened question text and an anonymous safety outcome may be retained for up to seven days for the authenticated studio owner’s safety review. Private or blocked question text is discarded; review records do not contain your network identifier or chat history. Do not submit personal, sensitive or confidential material.</p>
             <div className={styles.tip}>
                   <CheckCircle2 size={18} className={styles.tipIcon} aria-hidden="true" />
               <p>

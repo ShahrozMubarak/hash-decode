@@ -44,8 +44,8 @@ export default function StudioAssistant(props:Props){
    const endpoint=owner?'/api/assistant/owner':'/api/assistant/public';
    const response=await fetch(endpoint,{method:'POST',credentials:owner?'same-origin':'omit',cache:'no-store',redirect:'error',signal:abort.signal,
     headers:{'Content-Type':'application/json',...(props.mode==='owner'?{'x-csrf-token':props.csrf}:{})},
-    body:JSON.stringify(!owner&&generalReady&&generalConsent?{question:text,generalConsent:true}:{question:text})});
-   if(!owner&&response.status===429){setError('You may have reached today’s 10-question limit. Please try again tomorrow.');return;}
+    body:JSON.stringify(!owner&&generalReady&&generalConsent?{question:text,generalConsent:true,reviewConsent:true}:{question:text})});
+   if(!owner&&response.status===429){const limit=await response.json().catch(()=>null);setError(limit?.error?.code==='DAILY_LIMIT'?'Manta has answered 100 questions today. Come back tomorrow!':'Manta is busy right now. Please try again shortly.');return;}
    if(!owner&&response.status===503){setError('Manta is taking a little break. Please try again later.');return;}
    const decoded=decodeAnswer(await response.json(),owner);
    if(!response.ok||!decoded)throw Error('Guide unavailable');
@@ -61,9 +61,9 @@ export default function StudioAssistant(props:Props){
 
     <form onSubmit={submit} className={styles.form}>
      <label className={owner?undefined:styles.visuallyHidden} htmlFor={owner?'manta-owner-question':'manta-public-question'}>Ask a short question</label>
-     <div className={styles.inputRow}><input ref={input} id={owner?'manta-owner-question':'manta-public-question'} value={question} onChange={e=>setQuestion(e.target.value)} maxLength={ASSISTANT_QUESTION_LIMIT} placeholder={owner?'e.g. Which posts need attention?':'Ask Manta…'} autoComplete="off" required disabled={busy}/><button disabled={busy||!question.trim()} type="submit">Ask</button></div>
-     {!owner&&generalReady&&<label className={styles.optIn}><input type="checkbox" checked={generalConsent} onChange={e=>setGeneralConsent(e.target.checked)} disabled={busy}/><span>I’m 18+ and agree to send my non-private question to Google Gemini. Free-tier prompts may be reviewed and used to improve Google’s services.</span></label>}
-     <p className={styles.notice}>{owner?'Don’t enter private information. No chat history saved.':'10 questions per day. Don’t share private information.'}</p>
+     <div className={styles.inputRow}><input ref={input} id={owner?'manta-owner-question':'manta-public-question'} value={question} onChange={e=>setQuestion(e.target.value)} maxLength={ASSISTANT_QUESTION_LIMIT} placeholder={owner?'e.g. Which posts need attention?':'Ask Manta…'} autoComplete="off" required disabled={busy} onPaste={e=>{if(!owner&&(e.clipboardData.files.length>0||Array.from(e.clipboardData.types).some(t=>t==='Files'||t.startsWith('image/')))){e.preventDefault();setError('Only plain-text questions are accepted.');}}} onDrop={e=>{if(!owner&&e.dataTransfer.files.length>0){e.preventDefault();setError('Files and screenshots are not accepted.');}}}/><button disabled={busy||!question.trim()} type="submit">Ask</button></div>
+     {!owner&&generalReady&&<label className={styles.optIn}><input type="checkbox" checked={generalConsent} onChange={e=>setGeneralConsent(e.target.checked)} disabled={busy}/><span>I’m 18+ and agree to send my non-private question to Google Gemini. Google may review free-tier prompts, and Hash Decode’s verified owner may review this non-private question for safety for up to 7 days.</span></label>}
+     <p className={styles.notice}>{owner?'Don’t enter private information. No chat history saved.':'100 questions shared each day. Don’t share private information.'}</p>
     </form>
     <div className={styles.response} aria-live="polite" aria-atomic="true">
      {busy&&<p role="status">Thinking…</p>}

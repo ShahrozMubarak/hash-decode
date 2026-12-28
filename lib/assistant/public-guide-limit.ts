@@ -13,8 +13,8 @@ export async function limitMantaPublic(req:Request,limits={quota,consumeLimit},e
    if(!isIP(ip))throw new HttpError(503,'UNAVAILABLE','Manta is taking a little break. Please try again later.');
    return limits.consumeLimit(scope+':'+sha256(ip),max,period);
   };
-  if(!await networkQuota('manta-public-daily',10,86400000))throw new HttpError(429,'RATE_LIMIT','You’ve used your 10 questions for today. Come back tomorrow!');
   if(!await networkQuota('manta-public-minute',15,60000)||!await limits.consumeLimit('manta-public-guide-global',300,60000))throw new HttpError(429,'RATE_LIMIT','Manta is busy right now. Please try again shortly.');
+  if(!await limits.consumeLimit('manta-public-shared-day',100,86400000))throw new HttpError(429,'DAILY_LIMIT','Manta has answered 100 questions today. Please come back tomorrow.');
   return true;
  }catch(error){if(error instanceof HttpError)throw error;throw new HttpError(503,'UNAVAILABLE','Manta is taking a little break. Please try again later.');}
 }

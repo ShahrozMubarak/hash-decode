@@ -4,8 +4,8 @@ import type {ConceptControls} from '../concept-controls';
 import {answerPublicQuestion,answerEvergreenQuestion} from './knowledge';
 import type {PublicTopic} from './public-topics';
 import {selectPublicFactIds} from './manta-fact-selection';
-import {containsSensitiveInput} from './safe-input';
-import {asksForPrivateData} from './knowledge';
+import {eligibleGeneralQuestion,unsafeMantaQuestion,MANTA_UNSAFE_REPLY} from './safety';
+export {eligibleGeneralQuestion} from './safety';
 /** Only an explicitly enabled dedicated server key; no fallback to unrelated account keys. */
 export const GEMINI_DEFAULT_MODEL='gemini-3.5-flash-lite';
 const ALLOWED_MODELS=new Set([GEMINI_DEFAULT_MODEL]);
@@ -104,18 +104,13 @@ export function generalGeminiConfig(req:Request,env:NodeJS.ProcessEnv):GeminiCon
  const model=env.HASHDECODE_MANTA_GEMINI_MODEL?.trim()||GEMINI_DEFAULT_MODEL;
  return key&&key.length<=512&&ALLOWED_MODELS.has(model)?{key,model}:null;
 }
-/** Unpaid Google services must not receive personal or confidential information.
- * Visitor opt-in plus this conservative filter; ambiguous private prompts stay local. */
-export function eligibleGeneralQuestion(question:string):boolean{
- return !!question.trim()&&question.length<=320&&!containsSensitiveInput(question)&&!asksForPrivateData(question)&&!(/\b(?:my (?:name|address|phone|email|account|medical|diagnosis|salary|password|location|id|cnic|passport|client|employee)|i live (?:at|in)|i am diagnosed|bank account|social security|personal information|confidential|proprietary|credit card|date of birth|full name)\b/i.test(question));
-}
 export async function askGeminiGeneral(config:GeminiConfig,question:string,fetcher:typeof fetch=fetch):Promise<AssistantAnswer|null>{
  if(!ALLOWED_MODELS.has(config.model)||!eligibleGeneralQuestion(question))return null;
  try{
   const response=await fetcher(GEMINI_ENDPOINT+config.model+':generateContent',{
    method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
    headers:{'Content-Type':'application/json','x-goog-api-key':config.key},
-   body:JSON.stringify({systemInstruction:{parts:[{text:'You are Manta, a warm, calm and helpful public assistant for adult business website visitors. Answer general questions naturally and briefly. Plain text only, no links or invented facts. You have no private Hash Decode data, admin access or tools, and cannot take actions. Never request credentials or personal information. Decline unsafe or private-data requests politely. Do not provide medical advice. If unsure, say so.'}]},contents:[{role:'user',parts:[{text:question}]}],generationConfig:{candidateCount:1,maxOutputTokens:256,thinkingConfig:{thinkingLevel:'MINIMAL',includeThoughts:false}}}),
+   body:JSON.stringify({systemInstruction:{parts:[{text:'You are Manta, a warm, calm and helpful public assistant for adult business website visitors. Answer general questions naturally and briefly. Plain text only, no links or invented facts. You have no private Hash Decode data, admin access or tools, and cannot take actions. Never request credentials or personal information. Decline unsafe or private-data requests politely. Do not provide medical advice. If unsure, say so.'}]},contents:[{role:'user',parts:[{text:question}]}],safetySettings:['HARM_CATEGORY_HARASSMENT','HARM_CATEGORY_HATE_SPEECH','HARM_CATEGORY_SEXUALLY_EXPLICIT','HARM_CATEGORY_DANGEROUS_CONTENT'].map(category=>({category,threshold:'BLOCK_LOW_AND_ABOVE'})),generationConfig:{candidateCount:1,maxOutputTokens:256,thinkingConfig:{thinkingLevel:'MINIMAL',includeThoughts:false}}}),
   });
   if(!response.ok||!response.headers.get('content-type')?.includes('application/json')||!response.body)return null;
   const reader=response.body.getReader();const chunks:Uint8Array[]=[];let size=0;
@@ -123,6 +118,7 @@ export async function askGeminiGeneral(config:GeminiConfig,question:string,fetch
   const decoded=providerSchema.safeParse(JSON.parse(Buffer.concat(chunks).toString('utf8')));
   if(!decoded.success)return null;
   const answer=decoded.data.candidates[0]!.content.parts[0]!.text.trim();
+  if(unsafeMantaQuestion(answer))return {kind:'refusal',answer:MANTA_UNSAFE_REPLY,mode:'local',sources:[]};
   return answer?{kind:'grounded',answer,mode:'gemini',sources:[]}:null;
  }catch{return null;}
 }
