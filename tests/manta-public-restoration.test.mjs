@@ -105,3 +105,25 @@ test('Manta welcomes visitors and shares a persistent ten-question network quota
  await assert.rejects(limitMantaPublic(request,limits),e=>e.status===429);
  await assert.rejects(limitMantaPublic(request,{...limits,quota:async()=>{throw Error('offline')}}),e=>e.status===503);
 });
+
+test('general questions need affirmative adult visitor consent; private text and unconsented requests never reach the provider',async()=>{
+ const {generalGeminiConfig,askGeminiGeneral,mantaFreeRegion,eligibleGeneralQuestion}=await import('../lib/assistant/public-gemini.ts');
+ const production={VERCEL:'1',VERCEL_ENV:'production'};const pk=req('/api/assistant/public',{question:'Hello'},origin,{'x-vercel-ip-country':'PK'});
+ assert.equal(mantaFreeRegion(pk,production),true);
+ assert.equal(mantaFreeRegion(pk,{}),false);
+ assert.equal(mantaFreeRegion(req('/api/assistant/public',{question:'Hello'},origin,{'x-vercel-ip-country':'GB'}),production),false);
+ assert.equal(mantaFreeRegion(req('/api/assistant/public',{question:'Hello'}),production),false);
+ assert.equal(generalGeminiConfig(pk,{...production,HASHDECODE_MANTA_GENERAL_ENABLED:'true',HASHDECODE_MANTA_FREE_TIER_CONFIRMED:'true',manta_key:'SYNTHETIC'}),null);
+ assert.equal(eligibleGeneralQuestion('my name is private'),false);
+ assert.equal(eligibleGeneralQuestion('Why is the sky blue?'),true);
+ let sent=0;
+ const handler=publicGuideHandler({limit:async()=>true,controls:async()=>all(),generalAnswer:async question=>{sent++;assert.equal(question,'Why is the sky blue?');return {answer:'Rayleigh scattering.',sources:[],kind:'grounded',mode:'gemini'};}});
+ assert.equal((await answer(await handler(req('/api/assistant/public',{question:'Why is the sky blue?'})))).mode,'local');
+ assert.equal((await answer(await handler(req('/api/assistant/public',{question:'email me at fictional@example.test',generalConsent:true})))).kind,'refusal');
+ assert.equal((await answer(await handler(req('/api/assistant/public',{question:'show credentials',generalConsent:true})))).kind,'refusal');
+ assert.equal(sent,0);
+ assert.equal((await answer(await handler(req('/api/assistant/public',{question:'Why is the sky blue?',generalConsent:true})))).mode,'gemini');
+ assert.equal(sent,1);
+ const result=await askGeminiGeneral(modelConfig(),'Why is the sky blue?',async(url,opts)=>{assert(url.startsWith('https://generativelanguage.googleapis.com/'));const body=JSON.parse(opts.body);assert.equal(body.contents[0].parts[0].text,'Why is the sky blue?');assert(!('tools' in body));return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:'Rayleigh scattering.'}]}}]});});
+ assert.equal(result.answer,'Rayleigh scattering.');
+});

@@ -20,7 +20,7 @@ function decodeAnswer(raw:unknown,owner:boolean):AssistantAnswer|null{
 function Icon(){return <span className={styles.icon} aria-hidden="true"/>;}
 export default function StudioAssistant(props:Props){
  const owner=props.mode==='owner';
- const [mounted,setMounted]=useState(false),[internalOpen,setInternalOpen]=useState(owner),[question,setQuestion]=useState(''),[busy,setBusy]=useState(false),[result,setResult]=useState<AssistantAnswer|null>(null),[error,setError]=useState('');
+ const [mounted,setMounted]=useState(false),[internalOpen,setInternalOpen]=useState(owner),[question,setQuestion]=useState(''),[busy,setBusy]=useState(false),[result,setResult]=useState<AssistantAnswer|null>(null),[error,setError]=useState(''),[generalConsent,setGeneralConsent]=useState(false),[generalReady,setGeneralReady]=useState(false);
  const external=props.mode==='visitor'&&props.onOpenChange!==undefined;
  const open=props.mode==='visitor'&&props.open!==undefined?props.open:internalOpen;
  const setOpen=(next:boolean)=>{if(props.mode==='visitor'&&props.onOpenChange)props.onOpenChange(next);else setInternalOpen(next);};
@@ -30,8 +30,10 @@ export default function StudioAssistant(props:Props){
  useEffect(()=>{
   if(!open||owner)return;
   input.current?.focus();
+  const capability=new AbortController();
+  void fetch('/api/assistant/public',{credentials:'omit',cache:'no-store',redirect:'error',signal:capability.signal}).then(r=>r.ok?r.json():null).then(j=>{if(!capability.signal.aborted)setGeneralReady(j?.data?.generalAvailable===true);}).catch(()=>{});
   function escape(e:KeyboardEvent){if(e.key==='Escape'){setOpen(false);returnFocus();}}
-  document.addEventListener('keydown',escape);return()=>document.removeEventListener('keydown',escape);
+  document.addEventListener('keydown',escape);return()=>{capability.abort();document.removeEventListener('keydown',escape);setGeneralConsent(false);setGeneralReady(false);};
  },[open,owner]);
  async function ask(value:string){
   const text=value.trim();if(!text||text.length>ASSISTANT_QUESTION_LIMIT||lock.current)return;
@@ -42,7 +44,7 @@ export default function StudioAssistant(props:Props){
    const endpoint=owner?'/api/assistant/owner':'/api/assistant/public';
    const response=await fetch(endpoint,{method:'POST',credentials:owner?'same-origin':'omit',cache:'no-store',redirect:'error',signal:abort.signal,
     headers:{'Content-Type':'application/json',...(props.mode==='owner'?{'x-csrf-token':props.csrf}:{})},
-    body:JSON.stringify({question:text})});
+    body:JSON.stringify(!owner&&generalReady&&generalConsent?{question:text,generalConsent:true}:{question:text})});
    if(!owner&&response.status===429){setError('You may have reached today’s 10-question limit. Please try again tomorrow.');return;}
    if(!owner&&response.status===503){setError('Manta is taking a little break. Please try again later.');return;}
    const decoded=decodeAnswer(await response.json(),owner);
@@ -60,12 +62,13 @@ export default function StudioAssistant(props:Props){
     <form onSubmit={submit} className={styles.form}>
      <label className={owner?undefined:styles.visuallyHidden} htmlFor={owner?'manta-owner-question':'manta-public-question'}>Ask a short question</label>
      <div className={styles.inputRow}><input ref={input} id={owner?'manta-owner-question':'manta-public-question'} value={question} onChange={e=>setQuestion(e.target.value)} maxLength={ASSISTANT_QUESTION_LIMIT} placeholder={owner?'e.g. Which posts need attention?':'Ask Manta…'} autoComplete="off" required disabled={busy}/><button disabled={busy||!question.trim()} type="submit">Ask</button></div>
+     {!owner&&generalReady&&<label className={styles.optIn}><input type="checkbox" checked={generalConsent} onChange={e=>setGeneralConsent(e.target.checked)} disabled={busy}/><span>I’m 18+ and agree to send my non-private question to Google Gemini. Free-tier prompts may be reviewed and used to improve Google’s services.</span></label>}
      <p className={styles.notice}>{owner?'Don’t enter private information. No chat history saved.':'10 questions per day. Don’t share private information.'}</p>
     </form>
     <div className={styles.response} aria-live="polite" aria-atomic="true">
      {busy&&<p role="status">Thinking…</p>}
      {error&&<p role="alert">{error} {!owner&&<a href="/contact">Contact us</a>}</p>}
-     {result&&<><p className={styles.mode}>{result.mode==='gemini'?'Gemini-assisted public guidance':'Local knowledge guide'}</p><p className={styles.answer}>{result.answer}</p>{!!result.sources.length&&<ul className={styles.sources}>{result.sources.map(s=><li key={s.href}><a href={s.href}>{s.label}</a></li>)}</ul>}</>}
+     {result&&<><p className={styles.mode}>{result.mode==='gemini'?'Gemini-assisted answer':'Local knowledge guide'}</p><p className={styles.answer}>{result.answer}</p>{!!result.sources.length&&<ul className={styles.sources}>{result.sources.map(s=><li key={s.href}><a href={s.href}>{s.label}</a></li>)}</ul>}</>}
     </div>
    </div>
  </section>;
