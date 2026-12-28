@@ -13,12 +13,26 @@ export default function ResponsiveStage(){
   let observer:IntersectionObserver|null=null;
   let mode:'off'|'blocked'|'on'|'hybrid'='off';
   const marked=new Set<HTMLElement>();
+  // CSS animation declarations can be disabled by legacy mobile timeline overrides.
+  // Animate the actual media element with WAAPI, not the competing wrapper rules.
+  const artworkAnimations=new Map<HTMLElement,Animation>();
+  const cancelArt=(el:HTMLElement)=>{artworkAnimations.get(el)?.cancel();artworkAnimations.delete(el);};
+  const revealArt=(el:HTMLElement,kind:string)=>{
+   if(!compact()||!['media','portrait'].includes(kind)||matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='off')return;
+   const art=el.matches('img')?el:el.querySelector<HTMLElement>('img');
+   if(!art||typeof art.animate!=='function')return;
+   cancelArt(el);
+   const animation=art.animate([{transform:'translate3d(0,26px,0) scale(.86)'},{transform:'translate3d(0,0,0) scale(1)'}],{duration:1350,easing:'cubic-bezier(.18,.73,.24,1)',fill:'none'});
+   artworkAnimations.set(el,animation);
+   animation.onfinish=()=>{if(artworkAnimations.get(el)===animation){artworkAnimations.delete(el);}};
+  };
   const reset=()=>{
    observer?.disconnect();observer=null;
    delete root.dataset.hdEconomyMotion;
    mode='off';
    for(const el of marked){delete el.dataset.hdEconomySeen;}
    marked.clear();
+   for(const el of artworkAnimations.keys())cancelArt(el);
   };
   const update=()=>{
    const next=readLandingMotionMode();
@@ -44,11 +58,11 @@ export default function ResponsiveStage(){
    observer=new IntersectionObserver(entries=>{
     for(const entry of entries){
      const el=entry.target as HTMLElement;
-     if(!entry.isIntersecting){if(compact()){delete el.dataset.hdEconomySeen;marked.delete(el);}continue;}
+     if(!entry.isIntersecting){if(compact()){delete el.dataset.hdEconomySeen;marked.delete(el);cancelArt(el);}continue;}
      if(entry.intersectionRatio<.18||marked.has(el))continue;
      // A keyboard-focused element must never enter a travelling state.
      if(!el.matches(':focus-within')&&!el.closest('[data-project-card]:focus-within')){
-      el.dataset.hdEconomySeen=kinds.get(el)??'heading';marked.add(el);
+      const kind=kinds.get(el)??'heading';el.dataset.hdEconomySeen=kind;marked.add(el);revealArt(el,kind);
      }
      seen.add(el);if(!compact())observer?.unobserve(el);
     }
