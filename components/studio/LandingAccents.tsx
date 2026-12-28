@@ -29,8 +29,8 @@ export function EditorialStroke(){
  const el=useRef<SVGSVGElement>(null);
  useEffect(()=>{
   const svg=el.current;if(!svg)return;
-  const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){svg.dataset.drawn='true';observer.disconnect();}},{threshold:.2});
-  observer.observe(svg);return()=>observer.disconnect();
+  const observer=new IntersectionObserver(([entry])=>{svg.dataset.drawn=String(entry.isIntersecting);},{threshold:.15});
+  observer.observe(svg.parentElement??svg);return()=>observer.disconnect();
  },[]);
- return <svg ref={el} className={styles.stroke} viewBox="0 0 200 420" fill="none" aria-hidden="true"><path pathLength="1" d="M-32 5C127 48 184 144 109 246C64 306 31 338 5 419" stroke="#76a8ed" strokeWidth="7" strokeLinecap="round"/></svg>;
+ return <svg ref={el} className={styles.stroke} viewBox="0 0 200 420" fill="none" aria-hidden="true"><path pathLength="1" d="M-32 5C127 48 184 144 109 246C64 306 31 338 5 419" stroke="#598ee6" strokeWidth="8" strokeLinecap="round"/></svg>;
 }
