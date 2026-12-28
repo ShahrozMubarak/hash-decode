@@ -1,0 +1,1 @@
+Illustrative workspace photograph by Martin Katler, [Unsplash](https://unsplash.com/photos/modern-desk-with-computer-and-minimalist-decor-wqaQ_aKT9Uo), under the [Unsplash License](https://unsplash.com/license). Cropped and optimized for this section. It is not a photograph of the HashDecode office.

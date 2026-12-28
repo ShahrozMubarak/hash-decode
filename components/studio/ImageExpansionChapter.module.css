@@ -1,3 +1,9 @@
+/* Separate editorial statement so the image’s existing native scroll timeline is unchanged. */
+.statement{position:relative;isolation:isolate;overflow:hidden;z-index:1!important;background:#f5f8fa;width:100%;max-width:none!important;margin:0!important;padding:clamp(56px,8vw,152px) clamp(24px,12.7vw,244px) clamp(48px,6.5vw,124px)!important;color:#111;}
+.statement h2{position:relative;max-width:1400px;color:#111;font:700 clamp(42px,7.1vw,140px)/.98 var(--font-sans,Arial,sans-serif);letter-spacing:-.065em;margin:0;}
+.statement p{position:relative;margin:clamp(30px,5vw,76px) 0 0 auto;max-width:43ch;color:#111;font:450 clamp(16px,1.45vw,23px)/1.5 var(--font-sans,Arial,sans-serif);}
+.statement:before{content:'';position:absolute;pointer-events:none;width:clamp(160px,26vw,430px);aspect-ratio:1;left:-18vw;top:1%;border:clamp(4px,.55vw,10px) solid #8bb5ed;border-radius:50%;transform:rotate(-26deg) scaleX(.65);opacity:.7;z-index:-1;}
+@media(max-width:700px){.statement h2{font-size:clamp(38px,8.9vw,70px);letter-spacing:-.05em;line-height:1.03}.statement p{margin-left:0}.statement:before{left:-160px;opacity:.4}}
 /* Native static fallback, including reduced motion/unavailable CSS timelines. */
 .chapter {position:relative;isolation:isolate;z-index:0!important;background:#fff;padding:0!important;margin-top:0!important;max-width:none!important;width:100%;}
 .stage {position:relative;width:100%;padding:clamp(28px,5vw,80px) clamp(15px,4vw,64px);}
