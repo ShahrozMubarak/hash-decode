@@ -17,7 +17,7 @@ export default function LandingWelcomeMedia(){
  },[]);
  useEffect(()=>{
   const player=audio.current;if(!player)return;
-  player.volume=.20;
+  player.volume=.25;
   const sync=(event?:Event)=>{
    if(event&&event.type!=='visibilitychange'&&!(event.target instanceof HTMLVideoElement))return;
    const film=[...document.querySelectorAll('video')].some(v=>!v.muted&&!v.paused&&!v.ended&&v.volume>0);
@@ -26,11 +26,11 @@ export default function LandingWelcomeMedia(){
   };
   const first=(event:MouseEvent)=>{
    if(interacted.current||!event.isTrusted||event.target instanceof Node&&soundButton.current?.contains(event.target))return;
-   interacted.current=true;enabled.current=true;setSound(true);sync();document.removeEventListener('click',first);
+   interacted.current=true;enabled.current=true;setSound(true);sync();document.removeEventListener('click',first,true);
   };
-  document.addEventListener('click',first);
+  document.addEventListener('click',first,true);
   for(const name of ['play','pause','ended','volumechange','visibilitychange'])document.addEventListener(name,sync,true);
-  return()=>{document.removeEventListener('click',first);for(const name of ['play','pause','ended','volumechange','visibilitychange'])document.removeEventListener(name,sync,true);player.pause();};
+  return()=>{document.removeEventListener('click',first,true);for(const name of ['play','pause','ended','volumechange','visibilitychange'])document.removeEventListener(name,sync,true);player.pause();};
  },[]);
  function toggleSound(){
   const player=audio.current;if(!player)return;
@@ -44,7 +44,7 @@ export default function LandingWelcomeMedia(){
    <video className={styles.film} src="/films/welcome/welcome.mp4" autoPlay muted playsInline preload="none" aria-label="Welcome to Hash Decode animation" onEnded={()=>setWelcome(false)} onError={()=>setWelcome(false)}/>
    <button className={styles.skip} type="button" onClick={()=>setWelcome(false)}>Skip intro</button>
   </div>}
-  <audio ref={audio} src="/films/welcome/ambient.m4a" loop preload="none" aria-hidden="true"/>
+  <audio ref={audio} src="/films/welcome/studio-groove.m4a" loop preload="none" aria-hidden="true"/>
   <button ref={soundButton} className={styles.sound} type="button" onClick={toggleSound} aria-pressed={sound} aria-label={sound?'Pause background music':'Play background music'}><span aria-hidden="true">♪</span>{sound?'Sound on':'Sound off'}</button>
  </>;
 }
