@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeBodies,stepBlocks} from '../components/studio/magnetic-blocks-physics.ts';
+import {makeBodies,stepBlocks,PIECES,GLYPHS,floatingTarget} from '../components/studio/magnetic-blocks-physics.ts';
 const idle=()=>({on:false,x:0,y:0,vx:0,vy:0});
-test('14 finite magnetic pieces converge and sleep without leaving the tray',()=>{
- const bodies=makeBodies(),ptr=idle();assert.equal(bodies.length,14);
+test('20 finite magnetic pieces converge without idle drift without leaving the tray',()=>{
+ const bodies=makeBodies(),ptr=idle();assert.equal(bodies.length,20);
  let energy=0;for(let i=0;i<900;i++)energy=stepBlocks(bodies,ptr,5,2.5,1/60);
  assert.ok(energy<.001,energy);
  for(const b of bodies){assert.ok(Math.abs(b.x)<=5&&Math.abs(b.y)<=2.5&&Math.abs(b.z)<=.55);assert.ok(Object.values(b).every(Number.isFinite));}
@@ -18,4 +18,13 @@ test('coincident bodies separate, large deltas remain finite and bounded',()=>{
  stepBlocks(bodies,idle(),4,2.5,8);
  assert.ok(Math.hypot(bodies[0].x-bodies[1].x,bodies[0].y-bodies[1].y,bodies[0].z-bodies[1].z)>.8);
  for(const b of bodies)assert.ok(Object.values(b).every(Number.isFinite));
+});
+
+test('glyph mix, medium scale variation and bounded floating targets',()=>{
+ assert.equal(GLYPHS.length,14);
+ assert.ok(PIECES.filter(p=>p[2]<2).length>PIECES.filter(p=>p[2]>=8).length);
+ assert.equal(new Set(PIECES.map(p=>p[3])).size,3);
+ assert.ok(PIECES.every(p=>p[5]>=.65&&p[5]<=1.35));
+ assert.notDeepEqual(floatingTarget(1,0,0),floatingTarget(1,2,0));
+ assert.notDeepEqual(floatingTarget(1,0,0),floatingTarget(1,0,1));
 });
