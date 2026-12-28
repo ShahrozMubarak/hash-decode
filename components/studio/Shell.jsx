@@ -52,7 +52,13 @@ export function Header(){
  function closeMenu(){menu.current?.close();setOpen(false);toggle.current?.focus();}
 
  useEffect(()=>{
-   document.documentElement.dataset.motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on';
+   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+   const sync=()=>{
+     document.documentElement.dataset.motion=motion.matches?'off':'on';
+     window.dispatchEvent(new Event('hd:motion-preference'));
+   };
+   sync();motion.addEventListener('change',sync);
+   return()=>motion.removeEventListener('change',sync);
  },[]);
  if(path&&((path.startsWith('/octo') || path.startsWith('/shahroz')) || path.startsWith('/admin') || path.startsWith('/portal')))return null;
  if(path==='/'||/^\/(?:about|blog|contact|expertise|lab|portfolio|privacy|services|studio|work)(?:\/|$)/.test(path||''))return <><AdaptivePerformance/><LandingNavigation pathname={path} /></>;

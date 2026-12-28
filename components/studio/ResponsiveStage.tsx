@@ -10,7 +10,7 @@ export default function ResponsiveStage(){
   if(!root||!('IntersectionObserver' in window))return;
   const seen=new WeakSet<Element>();
   let observer:IntersectionObserver|null=null;
-  let mode:'off'|'blocked'|'on'|'frame'='off';
+  let mode:'off'|'blocked'|'on'|'hybrid'='off';
   const marked=new Set<HTMLElement>();
   const reset=()=>{
    observer?.disconnect();observer=null;
@@ -29,16 +29,17 @@ export default function ResponsiveStage(){
    if(next==='blocked')return;
    const kinds=new Map<Element,string>();
    const add=(selector:string,kind:string)=>root.querySelectorAll<HTMLElement>(selector).forEach(el=>{if(!seen.has(el))kinds.set(el,kind);});
-   if(next==='on'){
+   if(next==='on'||next==='hybrid'){
     add('#services [data-project-card] > div:first-child, #work [data-project-card] > a > div:first-child','media');
    add('#services [data-project-card] > div:nth-child(2), #work [data-project-card] > a > div:nth-child(2)','caption');
    add('#work .hd-section-header, #team .hd-section-header, #faq .hd-container > div > div:first-child','heading');
    add('#team .home-team-portrait, [data-portal-chapter][data-mode="static"] > img','portrait');
    }
-   add('[data-image-expansion] figure picture','portrait');
+   // The full desktop keeps the actual scroll-driven expansion frame.
+   if(next==='on')add('[data-image-expansion] figure picture','portrait');
    observer=new IntersectionObserver(entries=>{
     for(const entry of entries){
-     if(!entry.isIntersecting)continue;
+     if(!entry.isIntersecting||entry.intersectionRatio<.18)continue;
      const el=entry.target as HTMLElement;
      // A keyboard-focused element must never enter a travelling state.
      if(!el.matches(':focus-within')&&!el.closest('[data-project-card]:focus-within')){
@@ -46,7 +47,7 @@ export default function ResponsiveStage(){
      }
      seen.add(el);observer?.unobserve(el);
     }
-   },{threshold:.12});
+   },{threshold:.18});
    for(const el of kinds.keys())observer.observe(el);
   };
   const stop=watchPerformanceTier(update);

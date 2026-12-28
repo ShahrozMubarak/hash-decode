@@ -1,3 +1,17 @@
+/** Shared public display mapping for the four approved v3 portraits.
+ * Only upgrade exact legacy asset paths; retain any distinct CMS-provided photo.
+ */
+const approvedPortraits: Readonly<Record<string, string>> = Object.freeze({
+  '/team/shahroz.jpeg': '/team/homepage-portraits-v3/shahroz.jpg',
+  '/team/fawad.jpeg': '/team/homepage-portraits-v3/fawad.jpg',
+  '/team/junaid.jpeg': '/team/homepage-portraits-v3/junaid.jpg',
+  '/team/shahmeer.jpeg': '/team/homepage-portraits-v3/shahmeer.jpg',
+});
+
+export function resolvePublicFounderPortrait(image: string): string {
+  return Object.hasOwn(approvedPortraits, image) ? approvedPortraits[image] : image;
+}
+
 /** Public display order only; never change stored team rows, photos or their relative order. */
 const legacyPrimaryPhotos = new Set([
   '/team/shahroz.jpeg',

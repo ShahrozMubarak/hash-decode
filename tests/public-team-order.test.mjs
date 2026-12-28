@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getPublicPrimaryFounder, prioritizePublicFounderOrder } from '../lib/public-team.ts';
+import { getPublicPrimaryFounder, prioritizePublicFounderOrder, resolvePublicFounderPortrait } from '../lib/public-team.ts';
 
 test('places the verified Shahroz founder ID first without mutating CMS rows', () => {
   const team = Object.freeze([
@@ -75,4 +75,17 @@ test('badge identity selects only the exact single eligible primary record', () 
   assert.strictEqual(getPublicPrimaryFounder([legacy, {...legacy,id:'duplicate'}]), null);
   const canonical = { id: 'shahroz-dogar', name: 'Shahroz Mubarak', image: '/team/custom.jpg' };
   assert.strictEqual(getPublicPrimaryFounder([legacy, canonical]), canonical);
+});
+
+
+test('upgrades the exact four legacy portrait paths seen in production', () => {
+  for (const name of ['shahroz', 'fawad', 'junaid', 'shahmeer']) {
+    assert.equal(resolvePublicFounderPortrait(`/team/${name}.jpeg`), `/team/homepage-portraits-v3/${name}.jpg`);
+  }
+});
+
+test('keeps already updated, custom CMS, external and unrelated image paths unchanged', () => {
+  for (const photo of ['/team/homepage-portraits-v3/shahroz.jpg', '/team/custom.jpg', '/elsewhere/shahroz.jpeg', 'https://example.com/team/shahroz.jpeg', 'constructor', '__proto__']) {
+    assert.equal(resolvePublicFounderPortrait(photo), photo);
+  }
 });

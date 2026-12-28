@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {readPerformanceTier,readEconomyMotionAllowed,portalMotionMode,watchPerformanceTier} from '@/lib/performance-tier';
+import {readPerformanceTier,readLightMotionAllowed,portalMotionMode,watchPerformanceTier} from '@/lib/performance-tier';
 import {newPortalClock,pausePortalClock,advancePortalClock} from '@/lib/portal-playback';
 import styles from './PortalChapter.module.css';
 const clamp=(n:number)=>Math.min(1,Math.max(0,n));
@@ -63,7 +63,7 @@ export default function PortalChapter(){
   const section=chapter.current,surface=stage.current,host=model.current;if(!section||!surface||!host)return;
   const narrow=matchMedia('(max-width:849px)');let active=false,alive=true,loading=false,failed=false,frame=0,rendered=-1,renderer:PortalRenderer|null=null,generation=0,oldPhase=-1;
   let clock=newPortalClock(),lastVisual=-Infinity;
-  let tier=readPerformanceTier(),policy=portalMotionMode({tier,allowed:readEconomyMotionAllowed(),narrow:narrow.matches});
+  let tier=readPerformanceTier(),policy=portalMotionMode({tier,allowed:readLightMotionAllowed(),narrow:narrow.matches});
   const staticMode=()=>policy==='static'||document.documentElement.dataset.motion==='off';
   // The existing single renderer is optional; compact screens retain the
   // same visible-time choreography using the already included alpha image.
@@ -88,7 +88,7 @@ export default function PortalChapter(){
    if(phase!==oldPhase){const previous=oldPhase;oldPhase=phase;if(caption.current)caption.current.textContent=isStatic?'Inside the code':phases[phase];Array.from(dots.current?.children??[]).forEach((n,i)=>(n as HTMLElement).dataset.current=String(i===phase));if(!isStatic&&previous>=0)window.dispatchEvent(new Event('hd:portal-cue'));}
   }
   function mode(){
-   tier=readPerformanceTier();policy=portalMotionMode({tier,allowed:readEconomyMotionAllowed(),narrow:narrow.matches});
+   tier=readPerformanceTier();policy=portalMotionMode({tier,allowed:readLightMotionAllowed(),narrow:narrow.matches});
    const next=staticMode()?'static':'auto';
    if(section!.dataset.mode!==next){
     pause();section!.dataset.mode=next;surface!.dataset.mode=next;oldPhase=-1;rendered=-1;clock=newPortalClock();lastVisual=-Infinity;

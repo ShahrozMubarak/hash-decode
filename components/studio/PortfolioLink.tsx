@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {readPerformanceTier,readEconomyMotionAllowed} from '@/lib/performance-tier';
+import {readPerformanceTier,readLightMotionAllowed} from '@/lib/performance-tier';
 import { useEffect, useRef, useState, type MouseEvent, type ComponentProps, type ReactNode } from 'react';
 
 export const CARD_ROUTE_TRANSITION = 'hd:card-route-transition';
@@ -46,7 +46,7 @@ export default function PortfolioLink({ href, children, motionCard, onClick, ...
   function activate(event: MouseEvent<HTMLAnchorElement>) {
     onClick?.(event);
     const lightweight=readPerformanceTier()==='economy';
-    if ((lightweight && (window.location.pathname!=='/' || !readEconomyMotionAllowed())) || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || document.documentElement.dataset.motion === 'off' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!readLightMotionAllowed() || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || document.documentElement.dataset.motion === 'off' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const destination = new URL(href, window.location.href);
     if (destination.origin !== window.location.origin || destination.hash || destination.pathname === window.location.pathname || event.currentTarget.target === '_blank' || event.currentTarget.hasAttribute('download')) return;
     event.preventDefault();

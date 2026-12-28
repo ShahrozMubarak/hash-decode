@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import JourneyControl from './JourneyControl';
 import { defaultFounders, type Project, type Founder } from '@/lib/studio-defaults';
-import { getPublicPrimaryFounder, prioritizePublicFounderOrder } from '@/lib/public-team';
+import { getPublicPrimaryFounder, prioritizePublicFounderOrder, resolvePublicFounderPortrait } from '@/lib/public-team';
 import founderBadge from './FounderBadge.module.css';
 import ProjectGallery from './ProjectGallery';
 import type { SocialLinks } from '@/lib/cms';
@@ -24,13 +24,6 @@ import Section from './Section';
 import Container from './Container';
 import SectionHeader from './SectionHeader';
 import heroStyles from './ModelOnlyHero.module.css';
-
-const homeFounderPortraits: Readonly<Record<string, string>> = {
-  "shahroz-dogar": "/team/homepage-portraits-v3/shahroz.jpg",
-  "junaid-tariq": "/team/homepage-portraits-v3/junaid.jpg",
-  "shahmeer-khan": "/team/homepage-portraits-v3/shahmeer.jpg",
-  "fawad-feroz": "/team/homepage-portraits-v3/fawad.jpg",
-};
 
 export default function MotionLanding({
   founders,
@@ -120,7 +113,7 @@ export default function MotionLanding({
           <div className="home-team-portraits" aria-label="Meet our team" tabIndex={0}>
             {founderList.map((founder) => (
               <figure className={primaryFounder === founder ? `home-team-portrait ${founderBadge.primaryPortrait}` : 'home-team-portrait'} key={founder.id || founder.name}>
-                <img src={homeFounderPortraits[founder.id] || founder.image} alt={founder.name} width={560} height={700} loading="lazy" decoding="async" />
+                <img src={resolvePublicFounderPortrait(founder.image)} alt={founder.name} width={560} height={700} loading="lazy" decoding="async" />
                 {primaryFounder === founder && <figcaption className={founderBadge.badge}>Developer</figcaption>}
               </figure>
             ))}

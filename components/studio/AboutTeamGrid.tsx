@@ -1,17 +1,8 @@
 import { defaultFounders, type Founder } from '@/lib/studio-defaults';
-import { prioritizePublicFounderOrder } from '@/lib/public-team';
+import { prioritizePublicFounderOrder, resolvePublicFounderPortrait } from '@/lib/public-team';
 import { founderName, founderLinkedIn, founderInstagram } from '@/lib/public-founder';
 import { ArrowUpRight, Plus } from 'lucide-react';
 import styles from './AboutTeamGrid.module.css';
-
-// Use the approved website portraits for the four original team photos. A
-// distinct CMS-provided image remains authoritative for any later profile edit.
-const portraits: Readonly<Record<string, string>> = {
-  '/team/shahroz.jpeg': '/team/homepage-portraits-v3/shahroz.jpg',
-  '/team/junaid.jpeg': '/team/homepage-portraits-v3/junaid.jpg',
-  '/team/shahmeer.jpeg': '/team/homepage-portraits-v3/shahmeer.jpg',
-  '/team/fawad.jpeg': '/team/homepage-portraits-v3/fawad.jpg',
-};
 
 export default function AboutTeamGrid({ founders }: { founders?: Founder[] }) {
   const list = prioritizePublicFounderOrder(founders?.length ? founders : defaultFounders).map(founder => founder.id === 'shahroz-dogar' ? { ...founder, name: founderName, url: founderLinkedIn } : founder);
@@ -20,7 +11,7 @@ export default function AboutTeamGrid({ founders }: { founders?: Founder[] }) {
       {list.map(founder => (
         <article className={styles.member} key={founder.id || founder.name} id={founder.id === 'shahroz-dogar' ? 'shahroz-mubarak' : undefined}>
           <div className={styles.portrait}>
-            <img src={portraits[founder.image] || founder.image} alt={founder.name} width={560} height={700} loading="lazy" decoding="async" />
+            <img src={resolvePublicFounderPortrait(founder.image)} alt={founder.name} width={560} height={700} loading="lazy" decoding="async" />
           </div>
           <div className={styles.info}>
             <h3>{founder.name}</h3>
