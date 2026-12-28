@@ -14,6 +14,7 @@
 .prelude article{min-width:0;border-radius:25px;padding:clamp(24px,3vw,48px);border:1px solid #d4e1ea}
 .designCard{background:#dce7f0}.engineeringCard{background:#f8e7df;border-color:#eed7cc!important}
 .prelude p{margin-top:15px}
+@media(max-width:849px),(pointer:coarse){.frame{aspect-ratio:32/27}.frame video{object-fit:cover}}
 @supports (animation-timeline:view()){
  @media(min-width:850px) and (pointer:fine) and (prefers-reduced-motion:no-preference){
   .runway{height:max(300svh,calc(56.25vw + 190svh));view-timeline-name:--hd-velocity;view-timeline-axis:block;view-timeline-inset:73px 0px}
@@ -21,8 +22,8 @@
   .frame{width:100%;transform-origin:center;animation:velocityExpand 1s linear both;animation-timeline:--hd-velocity;animation-range:contain 0% contain 44%}
  }
  @media(max-width:849px) and (prefers-reduced-motion:no-preference),(pointer:coarse) and (prefers-reduced-motion:no-preference){
-  .runway{height:calc(56.25vw + 45svh);view-timeline-name:--hd-velocity-mobile;view-timeline-axis:block;view-timeline-inset:65px 0px}
-  .stage{position:sticky;top:calc(65px + 12svh);height:56.25vw;padding:0}
+  .runway{height:calc(84.375vw + 45svh);view-timeline-name:--hd-velocity-mobile;view-timeline-axis:block;view-timeline-inset:65px 0px}
+  .stage{position:sticky;top:calc(65px + 12svh);height:84.375vw;padding:0}
   .frame{animation:velocityMobile 1s linear both;animation-timeline:--hd-velocity-mobile;animation-range:entry 15% cover 42%}
  }
 }
