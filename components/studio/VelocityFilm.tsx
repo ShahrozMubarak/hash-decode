@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {readPerformanceTier,watchPerformanceTier} from '@/lib/performance-tier';
+import {readPerformanceTier,watchPerformanceTier,readEconomyMotionAllowed} from '@/lib/performance-tier';
 import styles from './VelocityFilm.module.css';
 
 const desktop='/films/velocity/hashdecode-velocity-1080p-hq.mp4';
@@ -26,6 +26,28 @@ export default function VelocityFilm(){
   observer.observe(el);document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);
   const unwatch=watchPerformanceTier(sync);
   return()=>{observer.disconnect();document.removeEventListener('visibilitychange',sync);reduced.removeEventListener('change',sync);unwatch();v.pause();};
+ },[]);
+ // Mobile uses true scroll-position progress, including browsers without CSS
+ // named timeline support. No scroll capture; an offscreen reel does no work.
+ useEffect(()=>{
+  const el=frame.current;if(!el)return;
+  const compact=matchMedia('(max-width:849px), (pointer:coarse)');
+  let raf=0,active=false;
+  const measure=()=>{
+   raf=0;
+   if(!compact.matches||!readEconomyMotionAllowed()){
+    delete el.dataset.mobileReelMotion;el.style.removeProperty('--reel-progress');return;
+   }
+   const rect=el.parentElement!.getBoundingClientRect(),vh=window.innerHeight;
+   const progress=Math.max(0,Math.min(1,(vh*.87-rect.top)/Math.max(1,vh*.57)));
+   el.dataset.mobileReelMotion='true';el.style.setProperty('--reel-progress',String(.70+.30*progress));
+  };
+  const schedule=()=>{if(!raf)raf=requestAnimationFrame(measure);};
+  const onScroll=()=>{if(active)schedule();};
+  const watch=new IntersectionObserver(entries=>{active=entries[0]?.isIntersecting??false;schedule();},{rootMargin:'120px'});
+  watch.observe(el.parentElement!);window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',schedule,{passive:true});const unwatch=watchPerformanceTier(schedule);schedule();
+  return()=>{watch.disconnect();window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',schedule);unwatch();cancelAnimationFrame(raf);};
  },[]);
  const toggle=()=>{
   const v=video.current;if(!v)return;

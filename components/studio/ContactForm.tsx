@@ -11,8 +11,6 @@ import { showToast } from './ToastManager';
 export const scopeOptions = [
   'Web Platform',
   'Custom Software',
-  'Security Review',
-  'Architecture & Cloud',
 ];
 
 export const budgetOptions = [

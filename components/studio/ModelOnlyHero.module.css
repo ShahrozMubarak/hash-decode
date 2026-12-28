@@ -123,3 +123,20 @@
 @media(max-width:999px){
  .magneticPanel { position:relative; inset:auto; flex:1 1 0; min-height:0; width:100%; margin:clamp(20px,4vw,36px) auto 22px; }
 }
+
+
+/* The opening is intentionally ice-white even when browser dark mode is on. */
+@media(max-width:999px){
+ :global(body):has(:global(#overview)) .hero:global(#overview) .headline {
+  color:#101820!important;-webkit-text-fill-color:#101820!important;text-shadow:none!important;
+ }
+}
+/* Keep the mobile first view compact so the actual work appears earlier. */
+@media(max-width:849px){
+ :global(body):has(:global(#overview)) .hero:global(#overview),
+ :global(body):has(:global(#overview)) .hero:global(#overview) :global(.hero-sheet){
+  height:auto!important;min-height:0!important;
+ }
+ .hero:global(#overview) :global(.hero-centered-column){height:auto!important;padding-bottom:16px!important}
+ .hero .magneticPanel{flex:none;width:100%;height:clamp(270px,51vh,430px);margin:22px auto 4px}
+}

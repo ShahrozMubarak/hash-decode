@@ -39,7 +39,7 @@ export function answerPublicQuestion(question:string,controls:ConceptControls,in
  if(/^(hi|hey|hello|hy|good morning|good evening|how are you|what s up|thanks|thank you)$/.test(q))return source('Hey! I’m Manta. Nice to meet you! What can I help you with today?',[]);
  const fallback=includePortfolio?unknown:evergreenUnknown;if(!q)return fallback;
  const studioNamed=/\bhash\s*decode\b/.test(q);
- const studioIdentity='Hash Decode is an independent software and digital engineering studio founded by Shahroz Mubarak. We build websites, mobile apps, games and custom software, with practical cloud integrations and authorized application security reviews. Our goal is to make useful, well-designed software for real business needs.';
+ const studioIdentity='Hash Decode is an independent software and digital engineering studio founded by Shahroz Mubarak. We build websites, mobile apps, games and custom software. Our goal is to make useful, well-designed software for real business needs.';
  if(/^(who are you|what are you|what is manta|who is manta|tell me about yourself)$/.test(q))return source('I’m Manta, Hash Decode’s friendly public assistant. I can explain our services and published projects, help you start a project, and answer non-private general questions when Gemini is available.',[about,services]);
  if(/\b(?:who (?:is|are) (?:the )?(?:founder|founders|co founder|co founders|shahroz(?: mubarak)?)|who (?:founded|started|created) hash\s*decode|hash\s*decode (?:founder|founders|team))\b/.test(q))return source('Hash Decode was founded by Shahroz Mubarak. Learn about our team and their publicly listed roles on the About page.',[about]);
 

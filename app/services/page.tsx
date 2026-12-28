@@ -4,7 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 import ServiceArtworkGrid from '@/components/studio/ServiceArtworkGrid';
 import styles from '@/components/studio/EditorialInterior.module.css';
 
-export const metadata = meta('Services & Engineering Solutions | Hash Decode','Websites, applications, games, custom software, cloud integrations and authorised security reviews.','/services');
+export const metadata = meta('Services & Engineering Solutions | Hash Decode','Websites, applications, games, and custom software.','/services');
 
 const delivery=[
  {name:'Discuss',description:'We understand your goals and agree what the first release needs.'},

@@ -179,7 +179,6 @@ export function Footer(){
             <ul className="site-footer__list">
               <li><Link href="/services" className="site-footer__link">All Services</Link></li>
 
-              <li><Link href="/services#security" className="site-footer__link">Security Services</Link></li>
 
             </ul>
           </div>

@@ -2,14 +2,12 @@ import PortfolioLink from './PortfolioLink';
 import ProjectGalleryMotion from './ProjectGalleryMotion';
 import styles from './ServiceArtworkGrid.module.css';
 
-type ServiceArt='web'|'app'|'game'|'software'|'cloud'|'security';
+type ServiceArt='web'|'app'|'game'|'software';
 const offerings:readonly {name:string;art:ServiceArt;href:string;description:string}[]=[
  {name:'Website Development',art:'web',href:'/contact?type=Web%20Platform',description:'Responsive websites, storefronts and web platforms that are easy to use and maintain.'},
  {name:'App Development',art:'app',href:'/contact?type=Custom%20Software&brief=App%20development',description:'Mobile-first and cross-platform applications built around clear, everyday workflows.'},
  {name:'Game Development',art:'game',href:'/contact?type=Custom%20Software&brief=Game%20development',description:'Interactive prototypes, browser games and real-time 3D experiences.'},
  {name:'Custom Software',art:'software',href:'/contact?type=Custom%20Software',description:'Business systems, dashboards and internal tools tailored to the people who use them.'},
- {name:'Cloud & API',art:'cloud',href:'/contact?type=Architecture%20%26%20Cloud',description:'Backend services, practical integrations and cloud architecture for your product.'},
- {name:'Security Audits',art:'security',href:'/contact?type=Security%20Review',description:'Authorised application reviews, prioritised findings and practical remediation.'},
 ];
 
 /** Illustrative imagery, not actual client work. Lightweight local WebP. */
@@ -19,6 +17,7 @@ function Art({kind}:{kind:ServiceArt}){
 
 export default function ServiceArtworkGrid({ detailed = false }: { detailed?: boolean } = {}){
  return <>
+ {!detailed&&<header className={styles.editorial}><h2>Good software starts with a clear idea.</h2><p>From a first website to a complex business workflow, we focus on making digital products straightforward to use. Tell us what you need, and we’ll help shape a practical first release.</p></header>}
  <ProjectGalleryMotion className={`${styles.grid}${detailed ? ` ${styles.detailed}` : ''}`} label="Services">
   {offerings.map(service=>{
    const link=<PortfolioLink href={service.href} key={service.art} prefetch={false} className={styles.card} motionCard>

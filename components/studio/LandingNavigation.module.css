@@ -260,3 +260,10 @@
 @media (max-width:360px) {
   .header[data-landing="true"] .brand > span { display:none; }
 }
+
+
+.header[data-landing="true"] .brand,.header[data-landing="true"] .decode,.header[data-landing="true"] .summary {
+ color:#101820!important;-webkit-text-fill-color:#101820!important;
+}
+.header[data-landing="true"] .toggle,.header[data-landing="true"] .toggle span {color:#101820!important;-webkit-text-fill-color:#101820!important}
+.header[data-landing="true"] .contact,.header[data-landing="true"] .contact span {color:white!important;-webkit-text-fill-color:white!important}

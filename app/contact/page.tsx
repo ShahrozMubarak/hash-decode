@@ -7,7 +7,7 @@ import styles from './ContactPage.module.css';
 
 export const metadata = meta(
   'Start a Software Project | Hash Decode',
-  'Send a brief for a web platform, internal tool, custom application or security audit. Tell Hash Decode about your goals, budget and timing.',
+  'Send a brief for a web platform, internal tool or custom application. Tell Hash Decode about your goals, budget and timing.',
   '/contact'
 );
 

@@ -8,7 +8,7 @@ import styles from './AboutPage.module.css';
 export const revalidate = 300;
 export const metadata = meta(
   'About Hash Decode | Software Design & Security Studio',
-  'Learn about Hash Decode, founded by Shahroz Mubarak. Independent software engineering, clean code, and authorized security audits.',
+  'Learn about Hash Decode, founded by Shahroz Mubarak. Independent software engineering and clean code.',
   '/about'
 );
 

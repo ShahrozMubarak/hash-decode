@@ -30,7 +30,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: origin ? new URL(origin) : undefined,
   title: 'Hash Decode | Software Design & Engineering',
-  description: 'Independent software studio founded by Shahroz Mubarak, building websites, apps, games and custom software with authorized security reviews.',
+  description: 'Independent software studio founded by Shahroz Mubarak, building websites, apps, games and custom software.',
   authors: [{ name: founderName, url: founderLinkedIn }],
   icons: {
     icon: [
@@ -58,7 +58,7 @@ const organizationJsonLd = {
   member: [{ '@type': 'Person', name: 'Shahmeer Khan', jobTitle: 'Lead Product & Interaction Designer' }],
   url: origin || 'https://hashdecode.com',
   logo: (origin || 'https://hashdecode.com') + '/logo.png',
-  description: 'Independent software studio founded by Shahroz Mubarak, building websites, apps, games and custom software with authorized security reviews.',
+  description: 'Independent software studio founded by Shahroz Mubarak, building websites, apps, games and custom software.',
   email: 'hashdecodeofficial@gmail.com',
   telephone: PUBLIC_CONTACT_PHONES.map(phone => phone.e164),
   address: {

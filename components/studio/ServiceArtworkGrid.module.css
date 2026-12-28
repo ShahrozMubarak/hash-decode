@@ -47,3 +47,20 @@
 .engagementLink{margin-top:auto;font-weight:700;padding-top:8px}
 .engagement:hover,.engagement:focus-visible{border-color:#24476b;outline-offset:4px}
 @media(max-width:750px){.engagements{grid-template-columns:1fr}.card{border-radius:18px}.description{margin:5px 5px 10px}.engagement{border-radius:20px}}
+
+
+/* Open editorial service list, without colored cards. */
+.card{background:transparent;border:0;box-shadow:none;padding:0;border-radius:0}
+.editorial{display:grid;gap:14px;max-width:880px;margin:0 0 clamp(32px,5vw,64px)}
+.editorial h2{font:700 clamp(32px,5vw,70px)/1.04 var(--font-sans,Arial,sans-serif);letter-spacing:-.05em;margin:0;color:#101820!important;-webkit-text-fill-color:#101820!important}
+.editorial p{font:450 clamp(16px,1.55vw,21px)/1.5 var(--font-sans,Arial,sans-serif);margin:0;max-width:62ch;color:#111!important}
+.engagement,.engagement:nth-child(2){background:transparent;border:0;border-top:1px solid #dce3e8;border-radius:0;box-shadow:none;padding:24px 0}
+@media(max-width:849px){
+ .grid:not(.detailed){gap:0;padding:0}
+ .grid:not(.detailed) .card{border-top:1px solid #dce3e8;padding-block:18px}
+ .grid:not(.detailed) .plate{display:none}
+ .grid:not(.detailed) .label{padding:0;min-height:0}
+ .grid:not(.detailed) .description{margin:7px 0 0}
+ .engagements{gap:8px;margin-top:20px}
+ .engagement{gap:8px}
+}
