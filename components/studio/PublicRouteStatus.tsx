@@ -8,7 +8,7 @@ export default function PublicRouteStatus({path}:{path:string|null}){
  const [message,setMessage]=useState("");
  const previous=useRef(path),timer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const clear=useCallback(()=>{if(timer.current)clearTimeout(timer.current);timer.current=null;setMessage("");},[]);
- const announce=useCallback((text:string)=>{if(timer.current)clearTimeout(timer.current);setMessage(text);timer.current=setTimeout(()=>{timer.current=null;setMessage("");},1800);},[]);
+ const announce=useCallback((text:string)=>{if(timer.current)clearTimeout(timer.current);setMessage(text);timer.current=setTimeout(()=>{timer.current=null;setMessage("");},2600);},[]);
  useEffect(()=>{
   const label=publicRouteLabel(path);const changed=previous.current!==path;previous.current=path;
   if(!label){clear();return;}

@@ -35,7 +35,7 @@ export default function StudioAssistant(props:Props){
  },[open,owner]);
  async function ask(value:string){
   const text=value.trim();if(!text||text.length>ASSISTANT_QUESTION_LIMIT||lock.current)return;
-  lock.current=true;setBusy(true);setError('');setResult(null);setQuestion('');
+  lock.current=true;setBusy(true);setError('');setResult(null);
   const abort=new AbortController();controller.current=abort;
   const timer=setTimeout(()=>abort.abort(),10000);
   try{
@@ -45,7 +45,7 @@ export default function StudioAssistant(props:Props){
     body:JSON.stringify({question:text})});
    const decoded=decodeAnswer(await response.json(),owner);
    if(!response.ok||!decoded)throw Error('Guide unavailable');
-   setResult(decoded);
+   setResult(decoded);setQuestion('');
   }catch{setError(owner?'Owner guide unavailable. Check your owner session and try again.':'The guide is temporarily unavailable. Use our services or contact page.');}
   finally{clearTimeout(timer);controller.current=null;lock.current=false;setBusy(false);}
  }

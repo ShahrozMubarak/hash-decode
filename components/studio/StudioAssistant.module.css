@@ -38,3 +38,13 @@
 .visuallyHidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}.panel .body{gap:10px}.panel .inputRow input{font-size:15px}.panel .inputRow button{min-height:44px}.panel .notice{font-size:11px;margin:4px 0 0}.panel .header span:not(.icon){font-size:11px}
 
 .sideWrap{left:auto!important;right:max(14px,env(safe-area-inset-right))!important;align-items:flex-end}.sideWrap:empty{display:none}@media(max-width:640px){.sideWrap{bottom:100px!important;right:8px!important}.sideWrap .panel{max-height:calc(100svh - 170px)!important}}
+
+/* Compact public question/answer card: bright ice glass, readable on touch. */
+.sideWrap .panel{width:min(360px,calc(100vw - 24px));border-color:#f7fbff;background:#f8fbfdf5;box-shadow:0 9px 36px #18273424,inset 0 1px 0 #fff;animation:mantaCardEnter .32s cubic-bezier(.18,.8,.3,1) both}
+.sideWrap .panel .header{background:#eef4f8;color:#162a3c;border-bottom:1px solid #dce5ec}
+.sideWrap .panel .header span:not(.icon){color:#526678}
+.sideWrap .panel .close{color:#24476b;border-color:#c5d6e1}
+.sideWrap .panel .response:not(:empty){background:#fff;border-color:#dce5ec}
+@keyframes mantaCardEnter{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@media(max-width:640px){.sideWrap .panel{max-height:min(440px,calc(100dvh - 110px))!important}.sideWrap .panel .inputRow input{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.sideWrap .panel{animation:none!important}}
