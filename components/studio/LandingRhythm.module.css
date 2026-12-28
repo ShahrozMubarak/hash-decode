@@ -83,6 +83,7 @@
    transform-origin:center;
   }
   .rhythm :global(#services [data-project-card] > div:nth-child(2)),
+  .rhythm :global(#services [data-project-card] > p),
   .rhythm :global(#work [data-project-card] > a > div:nth-child(2)) {
    animation:hdCaptionSettle 1s linear both;
    animation-timeline:--hd-card-reveal;
@@ -110,6 +111,7 @@
   /* Focus is never held behind a reveal; normal full art and caption are
      restored immediately on keyboard access, including sticky section links. */
   .rhythm :global(#services [data-project-card]:focus-within > div),
+  .rhythm :global(#services [data-project-card]:focus-within > p),
   .rhythm :global(#services [data-project-card]:focus-within img),
   .rhythm :global(#work [data-project-card]:focus-within > a > div),
   .rhythm :global(#work [data-project-card]:focus-within img),
@@ -158,6 +160,7 @@
   .rhythm :global(#services [data-project-card] img),
   .rhythm :global(#work [data-project-card] img) {animation-name:hdMobileImage;}
   .rhythm :global(#services [data-project-card] > div:nth-child(2)),
+  .rhythm :global(#services [data-project-card] > p),
   .rhythm :global(#work [data-project-card] > a > div:nth-child(2)),
   .rhythm :global(#work .hd-section-header),
   .rhythm :global(#team .hd-section-header),
@@ -186,7 +189,7 @@
  78% {scale:1.065;translate:var(--hd-image-past) 0;}
  100% {scale:1;translate:0 0;}
 }
-@keyframes hdCaptionSettle {0% {translate:0 40px;opacity:.94;} 77% {translate:0 -4px;opacity:1;} 100% {translate:0 0;opacity:1;}}
+@keyframes hdCaptionSettle {0% {translate:0 30px;opacity:.28;} 80% {translate:0 0;opacity:1;} 100% {translate:0 0;opacity:1;}}
 @keyframes hdHeroRecede {0% {scale:1;translate:0 0;opacity:1;} 60% {scale:.91;translate:0 -34px;opacity:.96;} 100% {scale:.84;translate:0 -64px;opacity:.9;}}
 @keyframes hdChapterShape {0% {border-top-left-radius:clamp(70px,14vw,220px);border-top-right-radius:clamp(70px,14vw,220px);} 70% {border-top-left-radius:18px;border-top-right-radius:18px;} 100% {border-top-left-radius:24px;border-top-right-radius:24px;}}
 @keyframes hdHeadingRise {0% {translate:0 70px;opacity:.88;} 75% {translate:0 -8px;opacity:1;} 100% {translate:0 0;opacity:1;}}
@@ -306,3 +309,7 @@
 @keyframes hdLiteCaption {0%{transform:translateY(28px);}100%{transform:none;}}
 @keyframes hdLiteHeading {0%{transform:translateY(36px);}75%{transform:translateY(-3px);}100%{transform:none;}}
 @keyframes hdLitePortrait {0%{transform:translateY(34px) scale(.92);}100%{transform:none;}}
+
+/* Plain, readable typography below landing media; headings elsewhere untouched. */
+.rhythm :global(#services [data-project-card] > div:nth-child(2) > span:first-child), .rhythm :global(#work [data-project-card] h3){font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:600;letter-spacing:-.025em;font-size:clamp(21px,2vw,32px);line-height:1.2;}
+.rhythm :global(#services [data-project-card] > p), .rhythm :global(#work [data-project-card] p){font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:400;font-size:clamp(15px,1.13vw,19px);letter-spacing:0;line-height:1.52;}

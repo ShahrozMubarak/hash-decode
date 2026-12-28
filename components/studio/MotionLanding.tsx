@@ -11,7 +11,6 @@ import LayeredReveal from './LayeredReveal';
 import ServiceArtworkGrid from './ServiceArtworkGrid';
 import LandingFAQ from './LandingFAQ';
 import ImageExpansionChapter from './ImageExpansionChapter';
-import ServicesFilm from './ServicesFilm';
 import VelocityFilm, {ServiceFilmCards} from './VelocityFilm';
 import rhythm from './LandingRhythm.module.css';
 import Section from './Section';
@@ -19,6 +18,7 @@ import Container from './Container';
 import SectionHeader from './SectionHeader';
 import heroStyles from './ModelOnlyHero.module.css';
 import MagneticBlocks from './MagneticBlocks';
+import {LandingWaterRipples} from './LandingAccents';
 
 export default function MotionLanding({
   founders,
@@ -36,6 +36,7 @@ export default function MotionLanding({
   return (
     <div className={`landing original-composition ${rhythm.rhythm}`}>
       <div className="story-backdrop" aria-hidden="true" />
+      <LandingWaterRipples />
       <JourneyControl />
       <ResponsiveStage />
 
@@ -63,7 +64,6 @@ export default function MotionLanding({
 
       <ImageExpansionChapter />
       <ServiceFilmCards />
-      <ServicesFilm />
 
       <LayeredReveal>
       {/* 3. WORK / PROJECTS (black section, 3 dark widecards) */}

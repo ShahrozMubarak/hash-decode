@@ -31,7 +31,7 @@ export default function ResponsiveStage(){
    const add=(selector:string,kind:string)=>root.querySelectorAll<HTMLElement>(selector).forEach(el=>{if(!seen.has(el))kinds.set(el,kind);});
    if(next==='on'||next==='hybrid'){
     add('#services [data-project-card] > div:first-child, #work [data-project-card] > a > div:first-child','media');
-   add('#services [data-project-card] > div:nth-child(2), #work [data-project-card] > a > div:nth-child(2)','caption');
+   add('#services [data-project-card] > div:nth-child(2), #services [data-project-card] > p, #work [data-project-card] > a > div:nth-child(2)','caption');
    add('#work .hd-section-header, #team .hd-section-header, #faq .hd-container > div > div:first-child','heading');
    add('#team .home-team-portrait, [data-portal-chapter][data-mode="static"] > img','portrait');
    }

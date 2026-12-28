@@ -1,4 +1,5 @@
 import styles from './ImageExpansionChapter.module.css';
+import {EditorialStroke} from './LandingAccents';
 
 /** One licensed illustrative workspace photograph becomes its own immersive backdrop through
  * native document scrolling. The figure remains a normal DOM image if CSS
@@ -6,8 +7,9 @@ import styles from './ImageExpansionChapter.module.css';
 export default function ImageExpansionChapter(){
  return <>
   <section className={styles.statement} aria-labelledby="hd-build-necessary">
+   <EditorialStroke />
    <h2 id="hd-build-necessary">Build what’s necessary,<br/>not extra.</h2>
-   <p>Thoughtful design. Purposeful engineering. Everything your product needs, nothing it doesn’t.</p>
+   <p>Thoughtful design. Purposeful engineering. We build websites, apps and software around real needs, making complex things feel simple. Everything your product needs, nothing it doesn’t.</p>
   </section>
   <section className={styles.chapter} aria-label="Creative workspace photograph" data-image-expansion>
   <div className={styles.stage}>

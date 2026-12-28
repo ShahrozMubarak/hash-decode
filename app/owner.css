@@ -497,3 +497,16 @@
 @media(max-width:1240px) and (min-width:1024px){.oa-publication{flex-direction:column;align-items:flex-start}.oa-ring-key{width:100%}}
 @media(max-width:900px){.oa-grid{grid-template-columns:1fr}.oa-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.oa-kpi{padding:12px;gap:10px}.oa-kpi-bottom button{width:44px;height:44px;min-width:44px}.oa-panel{padding:14px}.oa-section-line{align-items:flex-start;flex-direction:column;gap:5px}.oa-section-line>span{text-align:left}.oa-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.oa-publication{gap:10px}.oa-ring-wrap{width:112px;height:112px;flex-basis:112px}.oa-ring-number strong{font-size:25px}.oa-activity-chart{gap:4px}.oa-activity-chart>div{font-size:9px}.oa-kpi-top,.oa-kpi-bottom{font-size:12px}}
+
+/* Compact sign-in only: existing session API, required fields and security remain intact. */
+.owner-login.owner-login-form{box-sizing:border-box;max-width:410px;width:100%;padding:clamp(28px,6vh,64px) 22px;min-height:100svh;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+.owner-login.owner-login-form .owner-brand{font-size:1.05rem;letter-spacing:-.025em;margin-bottom:30px;color:#24476b;}
+.owner-login.owner-login-form .eyebrow{font-size:12px;letter-spacing:.075em;color:#24476b;margin:0;}
+.owner-login.owner-login-form h1{font-size:clamp(2rem,5vw,2.65rem);line-height:1.04;margin:8px 0 9px;}
+.owner-login.owner-login-form>p:not(.eyebrow){font-size:14px;line-height:1.5;margin:0;}
+.owner-login.owner-login-form form{position:relative;padding:17px 19px 19px;margin-top:20px;overflow:hidden;border-radius:16px;background:#fff;}
+.owner-login.owner-login-form form:before{content:'';position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,#8bb5ed 0 62%,#f47c6d 62% 100%);}
+.owner-login.owner-login-form label{margin:10px 0;gap:6px;font-size:13px}.owner-login.owner-login-form input{min-height:44px;padding:9px 12px;border-radius:9px;background:#f8fbfd;}.owner-login.owner-login-form form>button{min-height:44px;margin:9px 0 0;}
+@media(max-width:420px){.owner-login.owner-login-form{padding-inline:16px}.owner-login.owner-login-form form{padding-inline:15px}}
+
+.owner-login.owner-login-form :is(h1,p,label,input,button,a){font-family:inherit;}
