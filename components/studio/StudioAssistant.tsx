@@ -43,6 +43,8 @@ export default function StudioAssistant(props:Props){
    const response=await fetch(endpoint,{method:'POST',credentials:owner?'same-origin':'omit',cache:'no-store',redirect:'error',signal:abort.signal,
     headers:{'Content-Type':'application/json',...(props.mode==='owner'?{'x-csrf-token':props.csrf}:{})},
     body:JSON.stringify({question:text})});
+   if(!owner&&response.status===429){setError('You may have reached today’s 10-question limit. Please try again tomorrow.');return;}
+   if(!owner&&response.status===503){setError('Manta is taking a little break. Please try again later.');return;}
    const decoded=decodeAnswer(await response.json(),owner);
    if(!response.ok||!decoded)throw Error('Guide unavailable');
    setResult(decoded);setQuestion('');
@@ -51,17 +53,17 @@ export default function StudioAssistant(props:Props){
  }
  function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();void ask(question);}
  const panel=<section className={owner?styles.ownerPanel:styles.panel} aria-label={owner?'Private Manta owner guide':'Manta Hash Decode guide'} id={owner?'manta-owner-guide':'manta-visitor-guide'}>
-   <header className={styles.header}><Icon/><div><strong>Manta</strong><span>{owner?'Private owner guide · local only':'Hash Decode public guide'}</span></div>{!owner&&<button type="button" className={styles.close} aria-label="Close Manta guide" onClick={()=>{setOpen(false);returnFocus();}}>×</button>}</header>
+   <header className={styles.header}><Icon/><div><strong>Manta</strong><span>{owner?'Private owner guide · local only':'Your friendly assistant'}</span></div>{!owner&&<button type="button" className={styles.close} aria-label="Close Manta guide" onClick={()=>{setOpen(false);returnFocus();}}>×</button>}</header>
    <div className={styles.body}>
     {owner&&<><p className={styles.intro}>Read-only site management guidance and authorized aggregate counts. No visitor records, credentials or actions.</p><div className={styles.suggestions}>{OWNER_GUIDE_QUESTIONS.map(text=><button type="button" key={text} disabled={busy} onClick={()=>void ask(text)}>{text}</button>)}</div></>}
 
     <form onSubmit={submit} className={styles.form}>
      <label className={owner?undefined:styles.visuallyHidden} htmlFor={owner?'manta-owner-question':'manta-public-question'}>Ask a short question</label>
      <div className={styles.inputRow}><input ref={input} id={owner?'manta-owner-question':'manta-public-question'} value={question} onChange={e=>setQuestion(e.target.value)} maxLength={ASSISTANT_QUESTION_LIMIT} placeholder={owner?'e.g. Which posts need attention?':'Ask Manta…'} autoComplete="off" required disabled={busy}/><button disabled={busy||!question.trim()} type="submit">Ask</button></div>
-     <p className={styles.notice}>Don’t enter private information. No chat history saved.</p>
+     <p className={styles.notice}>{owner?'Don’t enter private information. No chat history saved.':'10 questions per day. Don’t share private information.'}</p>
     </form>
     <div className={styles.response} aria-live="polite" aria-atomic="true">
-     {busy&&<p role="status">Checking approved information…</p>}
+     {busy&&<p role="status">Thinking…</p>}
      {error&&<p role="alert">{error} {!owner&&<a href="/contact">Contact us</a>}</p>}
      {result&&<><p className={styles.mode}>{result.mode==='gemini'?'Gemini-assisted public guidance':'Local knowledge guide'}</p><p className={styles.answer}>{result.answer}</p>{!!result.sources.length&&<ul className={styles.sources}>{result.sources.map(s=><li key={s.href}><a href={s.href}>{s.label}</a></li>)}</ul>}</>}
     </div>

@@ -2,7 +2,7 @@ import {z} from 'zod';
 import {assertOrigin,readJson,ok,failure,HttpError} from '../http';
 import {ASSISTANT_QUESTION_LIMIT,type AssistantAnswer} from './types';
 import {containsSensitiveInput} from './safe-input';
-const tooPrivate:AssistantAnswer={kind:'refusal',mode:'local',answer:'Please don’t enter personal information, credentials or private URLs. I can help with public studio information or general owner guidance without sensitive details.',sources:[]};
+const tooPrivate:AssistantAnswer={kind:'refusal',mode:'local',answer:'Let’s keep your personal details safe. Please leave out emails, passwords or private links and ask again.',sources:[]};
 import {answerPublicQuestion,answerEvergreenQuestion,asksForPrivateData,publicRefusal} from './knowledge';
 import type {ConceptControls} from '../concept-controls';
 const publicInput=z.object({question:z.string().trim().min(1).max(ASSISTANT_QUESTION_LIMIT)}).strict();

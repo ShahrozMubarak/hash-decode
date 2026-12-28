@@ -11,8 +11,8 @@ const services=citation('Hash Decode services','/services');
 const portfolio=citation('Project portfolio','/portfolio');
 const notes=citation('Published engineering articles','/blog');
 const source=(answer:string,sources:readonly AssistantCitation[]):AssistantAnswer=>({answer,sources,kind:'grounded'});
-export const publicRefusal:AssistantAnswer={kind:'refusal',answer:'I can answer questions about Hash Decode’s public services, published project work and contact process. I cannot provide private records, credentials, internal configuration, unpublished work or perform actions.',sources:[contact]};
-const unknown:AssistantAnswer={kind:'unavailable',answer:'I don’t have a verified public answer to that. Explore our portfolio and services or send a project brief to the studio.',sources:[services,portfolio,contact]};
+export const publicRefusal:AssistantAnswer={kind:'refusal',answer:'I’m happy to help! I can explain public information, but I can’t access private records or credentials. What else can I help you with?',sources:[contact]};
+const unknown:AssistantAnswer={kind:'unavailable',answer:'I’d love to help with that. My general AI connection isn’t available right now, but I can still help with Hash Decode.',sources:[services,portfolio,contact]};
 /** No prompt/model interpretation. Inputs only select prewritten grounded responses. Never echo the submitted question. */
 export function normalizeQuestion(value:string):string{return value.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
 export function asksForPrivateData(value:string):boolean {
@@ -30,11 +30,13 @@ const aliases:Record<string,readonly string[]>={
  'hash-roofing':['hash roofing','roofing','auren','arvon'],
  'pioneer-salt':['pioneer salt','pioneersalt','salt storefront'],
 };
-const evergreenUnknown:AssistantAnswer={kind:'unavailable',answer:'Current project information is unavailable. I can still help with Hash Decode services, FAQs and contact options.',sources:[services,contact]};
+const evergreenUnknown:AssistantAnswer={kind:'unavailable',answer:'I’d love to help. My general AI connection or current project information is unavailable right now. Feel free to ask about Hash Decode.',sources:[services,contact]};
 export function answerEvergreenQuestion(question:string):AssistantAnswer{return answerPublicQuestion(question,hiddenConceptControls(),false);}
 export function answerPublicQuestion(question:string,controls:ConceptControls,includePortfolio=true):AssistantAnswer {
  if(asksForPrivateData(question))return publicRefusal;
- const q=normalizeQuestion(question);const fallback=includePortfolio?unknown:evergreenUnknown;if(!q)return fallback;
+ const q=normalizeQuestion(question);
+ if(/^(hi|hey|hello|hy|good morning|good evening|how are you|what s up|thanks|thank you)$/.test(q))return source('Hey! I’m Manta. Nice to meet you! What can I help you with today?',[]);
+ const fallback=includePortfolio?unknown:evergreenUnknown;if(!q)return fallback;
  if(!includePortfolio&&(studioProjects.some(p=>(aliases[p.slug]??[]).some(a=>match(q,a)))||/\b(portfolio|projects|case studies|past work|showcase|examples)\b/.test(q)))return evergreenUnknown;
  // Identify any specifically requested concept but NEVER provide hidden concept content or existence.
  const matchingHidden=studioProjects.some(p=>!conceptIsVisible(controls,p.slug)&&(aliases[p.slug]??[]).some(a=>match(q,a)));

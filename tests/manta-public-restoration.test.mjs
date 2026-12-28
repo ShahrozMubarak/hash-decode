@@ -94,3 +94,14 @@ test('database/rate store unavailable: only evergreen static replies and no proj
  const ai=publicAiGuideHandler({limit:async()=>true,controls:async()=>{queries++;return null},modelConfig:()=>{provider++;return modelConfig()},reserveBudget:async()=>{provider++;return true},fetcher:async()=>{provider++;return response(selectPrimary)}});
  const b=await answer(await ai(req('/api/assistant/public-ai',{topic:'portfolio',consent:true})));assert.equal(b.kind,'unavailable');assert.equal(b.mode,'local');assert.equal(provider,0);assert.equal(queries,1);
 });
+
+test('Manta welcomes visitors and shares a persistent ten-question network quota across public routes',async()=>{
+ const {limitMantaPublic}=await import('../lib/assistant/public-guide-limit.ts');
+ assert.match(answerPublicQuestion('Hi',all()).answer,/Nice to meet you/);
+ const counts=new Map();const increment=async(key,max)=>{const value=(counts.get(key)||0)+1;counts.set(key,value);return value<=max;};
+ const limits={quota:async(_req,scope,max)=>increment(scope,max),consumeLimit:increment};
+ const request=req('/api/assistant/public',{question:'Hello'});
+ for(let i=0;i<10;i++)assert.equal(await limitMantaPublic(request,limits),true);
+ await assert.rejects(limitMantaPublic(request,limits),e=>e.status===429);
+ await assert.rejects(limitMantaPublic(request,{...limits,quota:async()=>{throw Error('offline')}}),e=>e.status===503);
+});
