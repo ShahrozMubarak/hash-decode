@@ -11,11 +11,19 @@ export default function LandingWelcomeMedia(){
  useEffect(()=>{
   const motion=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const saveData=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData;
-  let shown=false;try{shown=sessionStorage.getItem('hd-welcome-shown')==='1';sessionStorage.setItem('hd-welcome-shown','1');}catch{shown=true;}
-  if(motion||saveData||shown||document.documentElement.dataset.motion==='off')return;
-  const frame=requestAnimationFrame(()=>setWelcome(true));
-  const limit=window.setTimeout(()=>setWelcome(false),5800);
-  return()=>{cancelAnimationFrame(frame);clearTimeout(limit);};
+  let shown=false;try{shown=sessionStorage.getItem('hd-welcome-shown')==='1';}catch{shown=true;}
+  if(motion||saveData||shown||document.documentElement.dataset.motion==='off'||document.readyState==='complete')return;
+  // Only show once the actual page is still loading 1.4 seconds after navigation.
+  let limit:number|undefined;
+  const dismiss=()=>{setWelcome(false);clearTimeout(delay);if(limit!==undefined)clearTimeout(limit);};
+  const delay=window.setTimeout(()=>{
+   if(document.readyState==='complete')return;
+   try{sessionStorage.setItem('hd-welcome-shown','1');}catch{}
+   setWelcome(true);
+   limit=window.setTimeout(()=>setWelcome(false),5800);
+  },Math.max(0,1400-performance.now()));
+  window.addEventListener('load',dismiss,{once:true});
+  return()=>{window.removeEventListener('load',dismiss);clearTimeout(delay);if(limit!==undefined)clearTimeout(limit);};
  },[]);
  useEffect(()=>{
   const player=audio.current;if(!player)return;
