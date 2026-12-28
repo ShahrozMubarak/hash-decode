@@ -31,3 +31,19 @@
 
 .picture{display:block;width:100%;height:100%}
 :global(html[data-hd-performance="economy"]) .card[data-project-seen='true']{animation:none!important}
+
+/* Editorial service artwork and compact engagement cards. */
+.grid{row-gap:clamp(26px,3.3vw,52px)}
+.card{background:#f3f5f6;padding:clamp(9px,1vw,15px);border:1px solid #e3e8eb;box-shadow:0 12px 35px -28px #18374c66}
+.plate{border-radius:clamp(12px,1.2vw,18px)}
+.label{padding:clamp(12px,1.3vw,20px) 5px 0}
+.description{font-family:var(--font-sans,Arial,sans-serif);font-size:clamp(.96rem,1.25vw,1.17rem);line-height:1.45;color:#111;margin:6px 5px 12px;max-width:48ch}
+.engagements{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin:clamp(25px,5vw,70px) 0 8px}
+.engagement{min-width:0;display:flex;flex-direction:column;gap:14px;padding:clamp(22px,3.2vw,48px);border-radius:24px;background:#dce7f0;color:#111!important;text-decoration:none!important;border:1px solid #cadbe7}
+.engagement:nth-child(2){background:#f8e7df;border-color:#eed7cc}
+.engagement strong{font-family:var(--font-sans,Arial,sans-serif);font-size:clamp(30px,3.5vw,52px);letter-spacing:-.055em;line-height:1.03}
+.engagement .eyebrow{font-size:12px;letter-spacing:.1em;font-weight:700}
+.engagement span{font-family:var(--font-sans,Arial,sans-serif);font-size:clamp(15px,1.3vw,19px);line-height:1.45}
+.engagementLink{margin-top:auto;font-weight:700;padding-top:8px}
+.engagement:hover,.engagement:focus-visible{border-color:#24476b;outline-offset:4px}
+@media(max-width:750px){.engagements{grid-template-columns:1fr}.card{border-radius:18px}.description{margin:5px 5px 10px}.engagement{border-radius:20px}}
