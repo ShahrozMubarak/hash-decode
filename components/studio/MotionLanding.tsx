@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
 import JourneyControl from './JourneyControl';
 import { defaultFounders, type Project, type Founder } from '@/lib/studio-defaults';
 import { getPublicPrimaryFounder, prioritizePublicFounderOrder, resolvePublicFounderPortrait } from '@/lib/public-team';
@@ -8,11 +7,7 @@ import ProjectGallery from './ProjectGallery';
 import type { SocialLinks } from '@/lib/cms';
 import type { StudioProject } from '@/lib/studio-projects';
 import ResponsiveStage from './ResponsiveStage';
-import BrandIntroReveal from './BrandIntroReveal';
 import LayeredReveal from './LayeredReveal';
-import HeroParallaxManager from './HeroParallaxManager';
-import HeroAmbientField from './HeroAmbientField';
-import HeroSoftwarePlates from './HeroSoftwarePlates';
 import ServiceArtworkGrid from './ServiceArtworkGrid';
 import LandingFAQ from './LandingFAQ';
 import ImageExpansionChapter from './ImageExpansionChapter';
@@ -42,21 +37,13 @@ export default function MotionLanding({
       <div className="story-backdrop" aria-hidden="true" />
       <JourneyControl />
       <ResponsiveStage />
-      <BrandIntroReveal />
 
       <div className={rhythm.heroCover}>
       {/* HERO RUNWAY */}
       <section className={`hero-runway ${heroStyles.hero}`} id="overview" data-station="Overview">
         <div className="hero-sheet">
-          <HeroParallaxManager />
-          <HeroAmbientField />
-          <HeroSoftwarePlates />
-          <div className={heroStyles.displayWord} aria-hidden="true"><span className={heroStyles.buildBase}>BUILD</span>{Array.from({length:8},(_,i)=><span className={heroStyles.buildSlice} style={{'--slice':i} as CSSProperties} key={i}>BUILD</span>)}</div>
-
-          {/* Hero Centered Content (Apple-Style) */}
           <div className="wrap hero-centered-column">
-            <h1 className="sr-only">Hash Decode — custom software, websites and application security</h1>
-
+            <h1 className={heroStyles.headline}>We build websites, apps and digital experiences that move businesses forward.</h1>
           </div>
         </div>
       </section>

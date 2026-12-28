@@ -64,14 +64,15 @@ export default function LandingNavigation({ pathname = "/" }: { pathname?: strin
   }
 
   return (
-    <header ref={header} className={styles.header} data-scrolled={!isLanding || scrolled}>
+    <header ref={header} className={styles.header} data-landing={isLanding} data-scrolled={!isLanding || scrolled}>
       <nav className={styles.nav} aria-label="Main navigation">
         <PortfolioLink href="/" className={styles.brand} data-hd-toast-shift="desktop" aria-label="Hash Decode home">
           <img src="/logo.png" width="30" height="30" alt="" decoding="async" />
           <span>HASH<span className={styles.decode}>DECODE</span></span>
         </PortfolioLink>
+        {isLanding && <p className={styles.summary} aria-hidden="true">We build websites, apps and digital experiences that move businesses forward.</p>}
         <div className={styles.actions} data-hd-toast-shift="desktop">
-          <PortfolioLink href="/contact" className={styles.contact}>Start a project <ArrowUpRight size={16} aria-hidden="true" /></PortfolioLink>
+          <PortfolioLink href="/contact" className={styles.contact}>{isLanding ? "Let’s talk" : "Start a project"} <ArrowUpRight size={16} aria-hidden="true" /></PortfolioLink>
           <button ref={trigger} type="button" className={styles.toggle} aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={open} aria-controls="landing-navigation-menu" onClick={showMenu}>
             <span>Menu</span><span className={styles.bars} aria-hidden="true"><i /><i /></span>
           </button>

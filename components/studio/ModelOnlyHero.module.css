@@ -19,7 +19,7 @@
  padding:16px !important;
  display:flex !important;
  justify-content:center !important;
- align-items:center !important;
+ align-items:flex-start !important;
 }
 .hero:global(#overview) :global(.hero-stage-card) {
  flex:0 0 auto !important;
@@ -65,10 +65,10 @@
  .displayWord { top:50%; font-size:clamp(70px,25vw,190px); letter-spacing:-.065em; }
 }
 
-/* Approved matte slate palette is local to the first hero and matches the top header. */
+/* Pale ice palette is local to the blank opening and matches the homepage header. */
 :global(body):has(:global(#overview)) .hero:global(#overview),
 :global(body):has(:global(#overview)) .hero:global(#overview) :global(.hero-sheet) {
- background:#294761 !important;
+ background:#F5F8F9 !important;
  background-image:none !important;
 }
 @media(max-width:849px) { .hero:global(#overview) :global(.hero-ground-shadow) { bottom:22% !important; } }
@@ -94,3 +94,26 @@
 .hero[data-hero-intro=playing] :global(.hero-ground-shadow){animation:shadowArrival 700ms 1550ms both ease-out}
 @keyframes shadowArrival{from{opacity:0}to{opacity:.72}}
 @media(prefers-reduced-motion:reduce){.hero[data-hero-intro] .displayWord{visibility:visible}.hero[data-hero-intro] .buildBase{visibility:visible}.hero[data-hero-intro] .buildSlice{display:none}.hero[data-hero-intro] :global(.hero-ground-shadow){animation:none;visibility:visible}}
+
+
+/* The desktop copy sits in the top rail, while the actual main heading
+   remains semantic. On smaller screens it moves just below that rail. */
+.headline {
+  position:absolute !important;
+  width:1px !important; height:1px !important;
+  padding:0 !important; margin:-1px !important;
+  overflow:hidden !important; clip:rect(0,0,0,0) !important;
+  clip-path:inset(50%) !important; white-space:nowrap !important;
+}
+@media (max-width:999px) {
+  .hero:global(#overview) :global(.hero-centered-column) { padding:clamp(24px,5vw,44px) 20px 0 !important; justify-content:flex-start !important; }
+  .hero .headline {
+    position:static !important; width:min(100%,580px) !important; height:auto !important;
+    padding:0 !important; margin:0 auto !important; overflow:visible !important;
+    clip:auto !important; clip-path:none !important; white-space:normal !important;
+    color:#101820 !important; font-family:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif !important;
+    font-size:clamp(21px,3.4vw,32px) !important; font-weight:550 !important;
+    line-height:1.22 !important; letter-spacing:-.025em !important; text-align:center;
+    text-wrap:balance;
+  }
+}

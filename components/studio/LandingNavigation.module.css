@@ -196,3 +196,62 @@
 
 /* Keep 360px controls inside the actual viewport after scrollbar allocation. */
 @media(max-width:375px){.toggle .bars{display:none}}
+
+/* Home only: a compact three-part top rail over an intentionally empty
+   ice-white opening. Keep the existing native menu and non-home rail intact. */
+.summary { display:none; }
+.header[data-landing="true"] { color:#101820; }
+.header[data-landing="true"][data-scrolled="false"] { background:#F5F8F9; }
+.header[data-landing="true"] .nav { max-width:none; padding-inline:clamp(20px,2.6vw,50px); }
+.header[data-landing="true"] .brand {
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px; font-weight:760; gap:8px;
+}
+.header[data-landing="true"] .brand img { width:28px; height:28px; display:block; }
+.header[data-landing="true"] .decode { color:#101820; }
+.header[data-landing="true"] .contact,
+.header[data-landing="true"] .toggle {
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  border-radius:999px; font-size:13px; font-weight:650; min-height:44px;
+  letter-spacing:0; padding-inline:15px; box-shadow:none;
+}
+.header[data-landing="true"] .contact {
+  background:#101820; color:#fff !important; text-transform:uppercase;
+}
+.header[data-landing="true"] .contact:hover { background:#34404a; }
+.header[data-landing="true"] .toggle {
+  background:transparent; border-color:#10182022; color:#101820 !important;
+  backdrop-filter:none;
+}
+.header[data-landing="true"] .toggle:hover { background:#e6ebee; }
+.header[data-landing="true"] :is(a,button):focus-visible { outline-color:#101820; }
+:global(body):has(.header[data-landing="true"][data-scrolled="false"]) :global(.scroll-dots-nav) {
+  visibility:hidden; opacity:0; pointer-events:none;
+}
+@media (min-width:1000px) {
+  .header[data-landing="true"] .nav {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,420px) minmax(0,1fr);
+    gap:24px;
+  }
+  .header[data-landing="true"] .actions { justify-self:end; }
+  .header[data-landing="true"] .summary {
+    display:block; margin:0; text-align:center; justify-self:center; max-width:420px;
+    color:#101820; font-family:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+    font-size:clamp(16px,1.45vw,20px); font-weight:550; line-height:1.2; letter-spacing:-.025em;
+    text-wrap:balance;
+  }
+  .header[data-landing="true"][data-scrolled="true"] .summary { visibility:hidden; }
+}
+@media (max-width:999px) {
+  .header[data-landing="true"] .nav { padding-inline:20px; }
+}
+@media (max-width:480px) {
+  .header[data-landing="true"] .nav { padding-inline:12px; gap:8px; }
+  .header[data-landing="true"] .brand { font-size:14px; gap:5px; }
+  .header[data-landing="true"] .brand img { width:25px; height:25px; }
+  .header[data-landing="true"] .actions { gap:6px; }
+  .header[data-landing="true"] .contact, .header[data-landing="true"] .toggle { padding-inline:11px; font-size:12px; gap:6px; }
+}
+@media (max-width:360px) {
+  .header[data-landing="true"] .brand > span { display:none; }
+}

@@ -23,15 +23,26 @@ test('shared PageExperience is one Manta mount and landing has no mascot', () =>
   assert.doesNotMatch(home,/ReaperHeroStage|hero-model-anchor|Autonomous Studio Agent Stage/);
 });
 
-test('landing retains the portal and brand intro without Reaper assets or readiness waits', () => {
+test('landing keeps the portal and deliberately empty opening, with archived mascot and intro', () => {
   const home = readFileSync(new URL('../components/studio/MotionLanding.tsx',import.meta.url),'utf8');
   const portal = readFileSync(new URL('../components/studio/PortalChapter.tsx',import.meta.url),'utf8');
   const intro = readFileSync(new URL('../components/studio/BrandIntroReveal.tsx',import.meta.url),'utf8');
   assert.match(home,/<PortalChapter\s*\/>/);
-  assert.match(home,/<BrandIntroReveal\s*\/>/);
+  assert.doesNotMatch(home,/BrandIntroReveal|HeroParallaxManager|HeroAmbientField|HeroSoftwarePlates|>BUILD</);
+  assert.match(home,/<h1\s+className=\{heroStyles\.headline\}>We build websites, apps and digital experiences that move businesses forward\.<\/h1>/);
   assert.match(portal,/advancePortalClock/);
   assert.match(portal,/styles\.portal/);
   assert.doesNotMatch(portal,/mountPortalReaper|lib\/reaper|models\/reaper/);
   assert.doesNotMatch(intro,/__hd_model_ready|__hd_model_status|hd:model-ready|hd:hero-arrival/);
   assert.match(intro,/setTimeout\(reveal, STORY_END\)/);
+});
+
+test('home header retains the real contact link and accessible native menu', () => {
+  const nav = readFileSync(new URL('../components/studio/LandingNavigation.tsx',import.meta.url),'utf8');
+  assert.match(nav,/isLanding && <p className=\{styles\.summary\}/);
+  assert.match(nav,/href="\/contact"/);
+  assert.match(nav,/aria-expanded=\{open\}/);
+  assert.match(nav,/aria-controls="landing-navigation-menu"/);
+  assert.match(nav,/dialog\.current\?\.showModal\(\)/);
+  assert.match(nav,/trigger\.current\?\.focus/);
 });
