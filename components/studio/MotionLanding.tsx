@@ -11,7 +11,6 @@ import LayeredReveal from './LayeredReveal';
 import ServiceArtworkGrid from './ServiceArtworkGrid';
 import LandingFAQ from './LandingFAQ';
 import ImageExpansionChapter from './ImageExpansionChapter';
-import PortalChapter from './PortalChapter';
 import ServicesFilm from './ServicesFilm';
 import VelocityFilm, {ServiceFilmCards} from './VelocityFilm';
 import rhythm from './LandingRhythm.module.css';
@@ -62,7 +61,6 @@ export default function MotionLanding({
 
       </div>
 
-      <PortalChapter />
       <ImageExpansionChapter />
       <ServiceFilmCards />
       <ServicesFilm />
