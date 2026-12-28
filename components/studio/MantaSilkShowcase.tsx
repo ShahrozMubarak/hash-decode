@@ -6,7 +6,7 @@ import styles from './MantaSilkShowcase.module.css';
 
 type MantaStatus = 'loading' | 'live' | 'unavailable';
 
-export default function MantaSilkShowcase() {
+export default function MantaSilkShowcase({launcher,expanded=false}:{launcher?:()=>void;expanded?:boolean}={}) {
   const mount = useRef<HTMLButtonElement>(null);
   const [mounted, setMounted] = useState(false);
   const [status, setStatus] = useState<MantaStatus>('loading');
@@ -36,14 +36,18 @@ export default function MantaSilkShowcase() {
   if (!mounted) return null;
   return createPortal(
     <button ref={mount} type="button"
-      className={styles.stage}
+      className={`${styles.stage}${launcher?` ${styles.launcher}`:''}`}
       data-manta-status={status}
-      aria-label={status === 'unavailable'
+      data-manta-launcher={launcher?'true':undefined}
+      onClick={launcher}
+      aria-expanded={launcher?expanded:undefined}
+      aria-controls={launcher&&expanded?'manta-visitor-guide':undefined}
+      aria-label={launcher?(expanded?'Close Manta chat':'Open Manta chat'):status === 'unavailable'
         ? 'Manta Silk mascot. 3D animation unavailable.'
         : `Manta Silk: ${mode}. Activate to cycle original animations. Escape to stop.`}
-      title={status === 'unavailable' ? 'Manta Silk — static preview' : 'Manta Silk · Tap for next animation'}
-      disabled={status !== 'live'}>
-      {status !== 'live' && <span className={styles.fallback} aria-hidden="true" />}
+      title={launcher?'Ask Manta':status === 'unavailable' ? 'Manta Silk — static preview' : 'Manta Silk · Tap for next animation'}
+      disabled={!launcher&&status !== 'live'}>
+      {status !== 'live' && <span className={styles.fallback} aria-hidden="true" />}{launcher&&<span className={styles.askLabel}>Ask Manta</span>}
     </button>,
     document.body,
   );

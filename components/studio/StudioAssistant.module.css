@@ -34,3 +34,7 @@
 
 /* The portal is a compact chat card, not a page-level section. */
 .panel{padding:0!important;margin:0!important;min-height:0!important;max-height:min(570px,calc(100svh - 86px))!important;display:block!important}.panel .header{min-height:56px;padding:9px 14px}.panel .body{padding:12px 14px}.panel .intro{font-size:13px}.panel .response:empty{display:none}.panel .form{margin:0!important;padding:0!important;min-height:0!important}.trigger{margin:0!important}
+
+.visuallyHidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}.panel .body{gap:10px}.panel .inputRow input{font-size:15px}.panel .inputRow button{min-height:44px}.panel .notice{font-size:11px;margin:4px 0 0}.panel .header span:not(.icon){font-size:11px}
+
+.sideWrap{left:auto!important;right:max(14px,env(safe-area-inset-right))!important;align-items:flex-end}.sideWrap:empty{display:none}@media(max-width:640px){.sideWrap{bottom:100px!important;right:8px!important}.sideWrap .panel{max-height:calc(100svh - 170px)!important}}

@@ -1,10 +1,10 @@
 'use client';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {createPortal} from 'react-dom';
-import {ASSISTANT_QUESTION_LIMIT,PUBLIC_GUIDE_QUESTIONS,OWNER_GUIDE_QUESTIONS,type AssistantAnswer,type AssistantCitation} from '@/lib/assistant/types';
+import {ASSISTANT_QUESTION_LIMIT,OWNER_GUIDE_QUESTIONS,type AssistantAnswer,type AssistantCitation} from '@/lib/assistant/types';
 import styles from './StudioAssistant.module.css';
 
-type Props={mode:'visitor'}|{mode:'owner';csrf:string};
+type Props={mode:'visitor';open?:boolean;onOpenChange?:(open:boolean)=>void}|{mode:'owner';csrf:string};
 const permittedHref=(href:string,owner:boolean)=>owner?href==='/octo':/^\/(?:services|contact|portfolio(?:\/[a-z0-9-]+)?|blog(?:\/[a-z0-9-]+)?)$/.test(href);
 function decodeAnswer(raw:unknown,owner:boolean):AssistantAnswer|null{
  if(!raw||typeof raw!=='object')return null;
@@ -20,12 +20,17 @@ function decodeAnswer(raw:unknown,owner:boolean):AssistantAnswer|null{
 function Icon(){return <span className={styles.icon} aria-hidden="true"/>;}
 export default function StudioAssistant(props:Props){
  const owner=props.mode==='owner';
- const [mounted,setMounted]=useState(false),[open,setOpen]=useState(owner),[question,setQuestion]=useState(''),[busy,setBusy]=useState(false),[result,setResult]=useState<AssistantAnswer|null>(null),[error,setError]=useState('');
+ const [mounted,setMounted]=useState(false),[internalOpen,setInternalOpen]=useState(owner),[question,setQuestion]=useState(''),[busy,setBusy]=useState(false),[result,setResult]=useState<AssistantAnswer|null>(null),[error,setError]=useState('');
+ const external=props.mode==='visitor'&&props.onOpenChange!==undefined;
+ const open=props.mode==='visitor'&&props.open!==undefined?props.open:internalOpen;
+ const setOpen=(next:boolean)=>{if(props.mode==='visitor'&&props.onOpenChange)props.onOpenChange(next);else setInternalOpen(next);};
+ const returnFocus=()=>{if(external)document.querySelector<HTMLButtonElement>('[data-manta-launcher]')?.focus();else trigger.current?.focus();};
  const trigger=useRef<HTMLButtonElement>(null),input=useRef<HTMLInputElement>(null),controller=useRef<AbortController|null>(null),lock=useRef(false);
  useEffect(()=>{queueMicrotask(()=>setMounted(true));return()=>controller.current?.abort();},[]);
  useEffect(()=>{
   if(!open||owner)return;
-  function escape(e:KeyboardEvent){if(e.key==='Escape'){setOpen(false);trigger.current?.focus();}}
+  input.current?.focus();
+  function escape(e:KeyboardEvent){if(e.key==='Escape'){setOpen(false);returnFocus();}}
   document.addEventListener('keydown',escape);return()=>document.removeEventListener('keydown',escape);
  },[open,owner]);
  async function ask(value:string){
@@ -45,17 +50,15 @@ export default function StudioAssistant(props:Props){
   finally{clearTimeout(timer);controller.current=null;lock.current=false;setBusy(false);}
  }
  function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();void ask(question);}
- const suggestions=owner?OWNER_GUIDE_QUESTIONS:PUBLIC_GUIDE_QUESTIONS;
  const panel=<section className={owner?styles.ownerPanel:styles.panel} aria-label={owner?'Private Manta owner guide':'Manta Hash Decode guide'} id={owner?'manta-owner-guide':'manta-visitor-guide'}>
-   <header className={styles.header}><Icon/><div><strong>Manta</strong><span>{owner?'Private owner guide · local only':'Hash Decode public guide'}</span></div>{!owner&&<button type="button" className={styles.close} aria-label="Close Manta guide" onClick={()=>{setOpen(false);trigger.current?.focus();}}>×</button>}</header>
+   <header className={styles.header}><Icon/><div><strong>Manta</strong><span>{owner?'Private owner guide · local only':'Hash Decode public guide'}</span></div>{!owner&&<button type="button" className={styles.close} aria-label="Close Manta guide" onClick={()=>{setOpen(false);returnFocus();}}>×</button>}</header>
    <div className={styles.body}>
-    <p className={styles.intro}>{owner?'Read-only site management guidance and authorized aggregate counts. No visitor records, credentials or actions.':'Ask about Hash Decode’s services, projects and process. Answers use approved public information.'}</p>
-    <div className={styles.suggestions}>{suggestions.map(text=><button type="button" key={text} disabled={busy} onClick={()=>void ask(text)}>{text}</button>)}</div>
+    {owner&&<><p className={styles.intro}>Read-only site management guidance and authorized aggregate counts. No visitor records, credentials or actions.</p><div className={styles.suggestions}>{OWNER_GUIDE_QUESTIONS.map(text=><button type="button" key={text} disabled={busy} onClick={()=>void ask(text)}>{text}</button>)}</div></>}
 
     <form onSubmit={submit} className={styles.form}>
-     <label htmlFor={owner?'manta-owner-question':'manta-public-question'}>Ask a short question</label>
-     <div className={styles.inputRow}><input ref={input} id={owner?'manta-owner-question':'manta-public-question'} value={question} onChange={e=>setQuestion(e.target.value)} maxLength={ASSISTANT_QUESTION_LIMIT} placeholder={owner?'e.g. Which posts need attention?':'e.g. Can you build an app?'} autoComplete="off" required disabled={busy}/><button disabled={busy||!question.trim()} type="submit">Ask</button></div>
-     <p className={styles.notice}>Never enter passwords, codes or personal data. No conversation history is saved.</p>
+     <label className={owner?undefined:styles.visuallyHidden} htmlFor={owner?'manta-owner-question':'manta-public-question'}>Ask a short question</label>
+     <div className={styles.inputRow}><input ref={input} id={owner?'manta-owner-question':'manta-public-question'} value={question} onChange={e=>setQuestion(e.target.value)} maxLength={ASSISTANT_QUESTION_LIMIT} placeholder={owner?'e.g. Which posts need attention?':'Ask Manta…'} autoComplete="off" required disabled={busy}/><button disabled={busy||!question.trim()} type="submit">Ask</button></div>
+     <p className={styles.notice}>Don’t enter private information. No chat history saved.</p>
     </form>
     <div className={styles.response} aria-live="polite" aria-atomic="true">
      {busy&&<p role="status">Checking approved information…</p>}
@@ -66,5 +69,5 @@ export default function StudioAssistant(props:Props){
  </section>;
  if(owner)return panel;
  if(!mounted)return null;
- return createPortal(<div className={styles.wrap}>{open&&panel}<button type="button" className={styles.trigger} ref={trigger} aria-label={open?'Close Manta guide':'Open Manta guide'} aria-expanded={open} aria-controls={open?'manta-visitor-guide':undefined} onClick={()=>{setOpen(!open);if(!open)queueMicrotask(()=>input.current?.focus());}}><Icon/><span>Manta</span></button></div>,document.body);
+ return createPortal(<div className={`${styles.wrap}${external?` ${styles.sideWrap}`:''}`}>{open&&panel}{!external&&<button type="button" className={styles.trigger} ref={trigger} aria-label={open?'Close Manta guide':'Open Manta guide'} aria-expanded={open} aria-controls={open?'manta-visitor-guide':undefined} onClick={()=>{setOpen(!open);if(!open)queueMicrotask(()=>input.current?.focus());}}><Icon/><span>Manta</span></button>}</div>,document.body);
 }

@@ -48,3 +48,6 @@
 @media (prefers-reduced-motion: reduce) {
   .stage { transform: none !important; }
 }
+
+.askLabel{position:absolute;z-index:2;bottom:5px;left:50%;transform:translateX(-50%);white-space:nowrap;border-radius:999px;padding:6px 10px;background:#24476be8;border:1px solid #dbe6f1;color:#fff;font:600 12px/1 system-ui,sans-serif;pointer-events:none}.launcher{cursor:pointer!important}
+@media(max-width:640px){.launcher{top:auto!important;bottom:max(8px,env(safe-area-inset-bottom))!important;width:98px!important;height:84px!important;right:8px!important}.askLabel{font-size:10px;padding:5px 7px}}

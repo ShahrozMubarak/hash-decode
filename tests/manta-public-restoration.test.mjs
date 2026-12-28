@@ -87,6 +87,7 @@ test('model dormant by default and shared budget reservation before provider; fa
 test('database/rate store unavailable: only evergreen static replies and no project/owner data or Gemini config/budget/fetch',async()=>{
  let queries=0,provider=0;const h=publicGuideHandler({limit:async()=>false,controls:async()=>{queries++;throw Error('unreachable')}});
  const a=await answer(await h(req('/api/assistant/public',{question:'what services do you offer'})));assert.match(a.answer,/Website Development/);assert.equal(a.mode,'local');
+ const app=await answer(await h(req('/api/assistant/public',{question:'Can you build an app?'})));assert.match(app.answer,/App Development/);assert.equal(app.mode,'local');
  for(const question of ['portfolio projects','Octo Hive','HashGym']){
   const r=await answer(await h(req('/api/assistant/public',{question})));assert.equal(r.kind,'unavailable');assert(!JSON.stringify(r).match(/HashGym|Octo Hive|cadillac-showroom|\/portfolio/i));
  }

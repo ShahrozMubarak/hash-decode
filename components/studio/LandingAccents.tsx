@@ -32,5 +32,5 @@ export function EditorialStroke(){
   const observer=new IntersectionObserver(([entry])=>{svg.dataset.drawn=String(entry.isIntersecting);},{threshold:.15});
   observer.observe(svg.parentElement??svg);return()=>observer.disconnect();
  },[]);
- return <svg ref={el} className={styles.stroke} viewBox="0 0 200 420" fill="none" aria-hidden="true"><path pathLength="1" d="M-32 5C127 48 184 144 109 246C64 306 31 338 5 419" stroke="#598ee6" strokeWidth="8" strokeLinecap="round"/></svg>;
+ return <svg ref={el} className={styles.stroke} viewBox="0 0 330 540" fill="none" aria-hidden="true"><path pathLength="1" d="M-65 26 C48 -19 241 -9 253 91 C266 188 26 148 40 253 C55 351 260 276 264 385 C269 467 144 525 -30 484" stroke="#4e88e9" strokeWidth="9" strokeLinecap="round"/></svg>;
 }
