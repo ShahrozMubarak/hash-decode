@@ -154,3 +154,14 @@ test('plain text only, unsafe input blocked before model, and review consent sto
  const safe=await answer(await h(req('/api/assistant/public',{question:'Why is the sky blue?',generalConsent:true,reviewConsent:true})));
  assert.equal(safe.mode,'gemini');assert.equal(reviewed.at(-1).q,'Why is the sky blue?');
 });
+
+test('HashDecode identity, founder and Manta identity always use local public studio knowledge, not Gemini guesses',async()=>{
+ let sent=0;const h=publicGuideHandler({limit:async()=>true,controls:async()=>all(),generalAnswer:async()=>{sent++;return {kind:'grounded',answer:'Unverified model answer',sources:[],mode:'gemini'}}});
+ for(const query of ['What is hashdecode?','Tell me about Hash Decode','Do you know hash-decode?','Who founded HashDecode?','Who are you?']){
+  const result=await answer(await h(req('/api/assistant/public',{question:query,generalConsent:true})));
+  assert.equal(result.mode,'local');
+  assert.equal(result.kind,'grounded');
+  assert.match(result.answer,/Hash Decode|Shahroz Mubarak/);
+ }
+ assert.equal(sent,0);
+});

@@ -8,6 +8,7 @@ import type {AssistantAnswer,AssistantCitation} from './types';
 const citation=(label:string,href:string):AssistantCitation=>Object.freeze({label,href});
 const contact=citation('Contact and project FAQ','/contact');
 const services=citation('Hash Decode services','/services');
+const about=citation('About Hash Decode','/about');
 const portfolio=citation('Project portfolio','/portfolio');
 const notes=citation('Published engineering articles','/blog');
 const source=(answer:string,sources:readonly AssistantCitation[]):AssistantAnswer=>({answer,sources,kind:'grounded'});
@@ -37,6 +38,11 @@ export function answerPublicQuestion(question:string,controls:ConceptControls,in
  const q=normalizeQuestion(question);
  if(/^(hi|hey|hello|hy|good morning|good evening|how are you|what s up|thanks|thank you)$/.test(q))return source('Hey! I’m Manta. Nice to meet you! What can I help you with today?',[]);
  const fallback=includePortfolio?unknown:evergreenUnknown;if(!q)return fallback;
+ const studioNamed=/\bhash\s*decode\b/.test(q);
+ const studioIdentity='Hash Decode is an independent software and digital engineering studio founded by Shahroz Mubarak. We build websites, mobile apps, games and custom software, with practical cloud integrations and authorized application security reviews. Our goal is to make useful, well-designed software for real business needs.';
+ if(/^(who are you|what are you|what is manta|who is manta|tell me about yourself)$/.test(q))return source('I’m Manta, Hash Decode’s friendly public assistant. I can explain our services and published projects, help you start a project, and answer non-private general questions when Gemini is available.',[about,services]);
+ if(/\b(?:who (?:is|are) (?:the )?(?:founder|founders|co founder|co founders|shahroz(?: mubarak)?)|who (?:founded|started|created) hash\s*decode|hash\s*decode (?:founder|founders|team))\b/.test(q))return source('Hash Decode was founded by Shahroz Mubarak. Learn about our team and their publicly listed roles on the About page.',[about]);
+
  if(!includePortfolio&&(studioProjects.some(p=>(aliases[p.slug]??[]).some(a=>match(q,a)))||/\b(portfolio|projects|case studies|past work|showcase|examples)\b/.test(q)))return evergreenUnknown;
  // Identify any specifically requested concept but NEVER provide hidden concept content or existence.
  const matchingHidden=studioProjects.some(p=>!conceptIsVisible(controls,p.slug)&&(aliases[p.slug]??[]).some(a=>match(q,a)));
@@ -63,5 +69,7 @@ export function answerPublicQuestion(question:string,controls:ConceptControls,in
  if(/\b(services|what do you do|offer|capabilities|work on|build for)\b/.test(q))return source('We offer '+publicAssistantServices.map(x=>x.name).join(', ')+'. Tell us what you want to build and we’ll help define the right scope.',[services,contact]);
  const matched=publicAssistantServices.filter(s=>s.terms.some(t=>match(q,t)));
  if(matched.length)return source(matched.slice(0,2).map(s=>s.name+': '+s.description).join(' '),[services,contact]);
+ // Every explicitly named studio question stays grounded in approved public facts, never a generic model guess.
+ if(studioNamed||/^(?:about (?:you|the company|the studio)|what company is this)$/.test(q))return source(studioIdentity,[about,services,contact]);
  return fallback;
 }

@@ -5,7 +5,7 @@ import {ASSISTANT_QUESTION_LIMIT,OWNER_GUIDE_QUESTIONS,type AssistantAnswer,type
 import styles from './StudioAssistant.module.css';
 
 type Props={mode:'visitor';open?:boolean;onOpenChange?:(open:boolean)=>void}|{mode:'owner';csrf:string};
-const permittedHref=(href:string,owner:boolean)=>owner?href==='/octo':/^\/(?:services|contact|portfolio(?:\/[a-z0-9-]+)?|blog(?:\/[a-z0-9-]+)?)$/.test(href);
+const permittedHref=(href:string,owner:boolean)=>owner?href==='/octo':/^\/(?:about|services|contact|portfolio(?:\/[a-z0-9-]+)?|blog(?:\/[a-z0-9-]+)?)$/.test(href);
 function decodeAnswer(raw:unknown,owner:boolean):AssistantAnswer|null{
  if(!raw||typeof raw!=='object')return null;
  const envelope=raw as {ok?:unknown;data?:unknown};
