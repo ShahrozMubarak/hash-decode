@@ -21,11 +21,13 @@
   .frame{width:100%;transform-origin:center;animation:velocityExpand 1s linear both;animation-timeline:--hd-velocity;animation-range:contain 0% contain 44%}
  }
  @media(max-width:849px) and (prefers-reduced-motion:no-preference),(pointer:coarse) and (prefers-reduced-motion:no-preference){
-  .frame{animation:velocityMobile 1s linear both;animation-timeline:view();animation-range:entry 0% entry 95%}
+  .runway{height:calc(56.25vw + 45svh);view-timeline-name:--hd-velocity-mobile;view-timeline-axis:block;view-timeline-inset:65px 0px}
+  .stage{position:sticky;top:calc(65px + 12svh);height:56.25vw;padding:0}
+  .frame{animation:velocityMobile 1s linear both;animation-timeline:--hd-velocity-mobile;animation-range:entry 15% cover 42%}
  }
 }
 @keyframes velocityExpand{0%{transform:scale(.50);border-radius:46px}50%{transform:scale(.78);border-radius:28px}100%{transform:scale(1);border-radius:0}}
-@keyframes velocityMobile{from{transform:scale(.74)}to{transform:scale(1);border-radius:0}}
+@keyframes velocityMobile{from{transform:scale(.65)}to{transform:scale(1);border-radius:0}}
 @media(max-width:750px){.introCard{align-items:start;flex-direction:column;gap:12px;border-radius:18px}.prelude{grid-template-columns:1fr}.prelude article{border-radius:18px}.controls{right:8px;bottom:8px;gap:5px}.controls button{font-size:12px;padding-inline:10px}}
 :global(html[data-hd-performance="economy"]) .runway,:global(html[data-motion="off"]) .runway{height:auto;view-timeline-name:none}
 :global(html[data-hd-performance="economy"]) .stage,:global(html[data-motion="off"]) .stage{position:relative;top:auto;height:auto;padding-bottom:30px}

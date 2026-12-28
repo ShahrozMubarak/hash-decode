@@ -3,8 +3,9 @@ import {useEffect,useRef,useState} from 'react';
 import {readPerformanceTier,watchPerformanceTier} from '@/lib/performance-tier';
 import styles from './VelocityFilm.module.css';
 
-const desktop='/films/velocity/hashdecode-velocity-1080p.mp4';
-const mobile='/films/velocity/hashdecode-velocity-mobile.mp4';
+const desktop='/films/velocity/hashdecode-velocity-1080p-hq.mp4';
+const mobile='/films/velocity/hashdecode-velocity-720p-hq.mp4';
+const economy='/films/velocity/hashdecode-velocity-economy.mp4';
 
 export default function VelocityFilm(){
  const video=useRef<HTMLVideoElement>(null),frame=useRef<HTMLDivElement>(null);
@@ -12,7 +13,7 @@ export default function VelocityFilm(){
  const [playing,setPlaying]=useState(false),[muted,setMuted]=useState(true);
  const [visible,setVisible]=useState(false),[cueDismissed,setCueDismissed]=useState(false);
  const load=(v:HTMLVideoElement)=>{
-  if(!v.getAttribute('src'))v.src=matchMedia('(max-width:750px), (pointer:coarse)').matches||readPerformanceTier()==='economy'?mobile:desktop;
+  if(!v.getAttribute('src'))v.src=readPerformanceTier()==='economy'?economy:matchMedia('(max-width:750px), (pointer:coarse)').matches?mobile:desktop;
  };
  useEffect(()=>{
   const v=video.current,el=frame.current;if(!v||!el)return;

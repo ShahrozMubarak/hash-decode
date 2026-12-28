@@ -11,12 +11,17 @@ export const PIECES = [
 ] as const;
 /** Deterministic drifting targets: a small scroll pulse spreads and twists the cluster. */
 export function floatingTarget(i:number,t:number,scroll:number,spreadX=1){
-  const [x,y,,,rz]=PIECES[i],phase=i*2.399963,twist=scroll*.12;
+  const [x,y,,,rz]=PIECES[i],phase=i*2.399963,twist=scroll*.17;
   const cx=x*Math.cos(twist)-y*Math.sin(twist),cy=x*Math.sin(twist)+y*Math.cos(twist);
-  return {x:cx*spreadX*(1+Math.abs(scroll)*.08)+Math.sin(t*.63+phase)*.22,
-    y:cy+Math.cos(t*.78+phase)*.23,z:Math.sin(t*.57+phase)*.32,
+  return {x:cx*spreadX*(1+Math.abs(scroll)*.12)+Math.sin(t*.78+phase)*.33,
+    y:cy+Math.cos(t*.91+phase)*.35,z:Math.sin(t*.57+phase)*.32,
     rx:Math.sin(t*.83+phase)*.42,ry:Math.cos(t*.69+phase)*.63,
-    rz:rz+Math.sin(t*.74+phase)*.28+scroll*.24};
+    rz:rz+Math.sin(t*.93+phase)*.44+scroll*.32};
+}
+/** Hover expands beyond the camera edges while leaving the physical solver bounded. */
+export function hoverTarget(x:number,y:number,visW:number,visH:number,amount:number){
+ const a=Math.max(0,Math.min(1,amount));
+ return {x:x*(1+a*Math.max(.82,visW/3.0-.80)),y:y*(1+a*Math.max(.95,visH/1.36-.65))};
 }
 export type Body={x:number;y:number;z:number;vx:number;vy:number;vz:number;rx:number;ry:number;rz:number;avx:number;avy:number;avz:number;tx:number;ty:number;tz:number;trz:number;trx:number;try:number;radius:number};
 export type Pointer={on:boolean;x:number;y:number;vx:number;vy:number};
@@ -29,14 +34,14 @@ export function stepBlocks(bodies:Body[],ptr:Pointer,bx:number,by:number,delta:n
     b.avx+=(b.trx-b.rx)*7*dt;b.avy+=(b.try-b.ry)*7*dt;b.avz+=(b.trz-b.rz)*7*dt;
     if(ptr.on){
       const dx=b.x-ptr.x,dy=b.y-ptr.y,d=Math.hypot(dx,dy);
-      if(d<2.1){const f=(1-d/2.1)**2;
-        b.vx+=(d>.001?dx/d:1)*f*17*dt+ptr.vx*f*.25;
-        b.vy+=(d>.001?dy/d:0)*f*17*dt+ptr.vy*f*.25;
-        b.avx+=ptr.vy*f*.22;b.avy-=ptr.vx*f*.22;
-        b.avz+=(dx*ptr.vy-dy*ptr.vx)*f*.16;
+      if(d<3.0){const f=(1-d/3.0)**2;
+        b.vx+=(d>.001?dx/d:1)*f*42*dt+ptr.vx*f*.42;
+        b.vy+=(d>.001?dy/d:0)*f*42*dt+ptr.vy*f*.42;
+        b.avx+=ptr.vy*f*.32;b.avy-=ptr.vx*f*.32;
+        b.avz+=(dx*ptr.vy-dy*ptr.vx)*f*.24;
       }
     }
-    b.vx=clamp(b.vx*ld,8);b.vy=clamp(b.vy*ld,8);b.vz=clamp(b.vz*ld,8);
+    b.vx=clamp(b.vx*ld,11);b.vy=clamp(b.vy*ld,11);b.vz=clamp(b.vz*ld,8);
     b.avx=clamp(b.avx*ad,12);b.avy=clamp(b.avy*ad,12);b.avz=clamp(b.avz*ad,12);
     b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.rx+=b.avx*dt;b.ry+=b.avy*dt;b.rz+=b.avz*dt;
   }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeBodies,stepBlocks,PIECES,GLYPHS,floatingTarget} from '../components/studio/magnetic-blocks-physics.ts';
+import {makeBodies,stepBlocks,PIECES,GLYPHS,floatingTarget,hoverTarget} from '../components/studio/magnetic-blocks-physics.ts';
 const idle=()=>({on:false,x:0,y:0,vx:0,vy:0});
 test('20 finite magnetic pieces converge without idle drift without leaving the tray',()=>{
  const bodies=makeBodies(),ptr=idle();assert.equal(bodies.length,20);
@@ -27,4 +27,8 @@ test('glyph mix, medium scale variation and bounded floating targets',()=>{
  assert.ok(PIECES.every(p=>p[5]>=.65&&p[5]<=1.35));
  assert.notDeepEqual(floatingTarget(1,0,0),floatingTarget(1,2,0));
  assert.notDeepEqual(floatingTarget(1,0,0),floatingTarget(1,0,1));
+});
+
+test('hover targets can leave the visible card and restore exactly on leave',()=>{
+ const w=5,h=2.5;const hovered=hoverTarget(3.6,1.5,w,h,1);assert.ok(hovered.x>w);assert.ok(hovered.y>h);assert.deepEqual(hoverTarget(3.6,1.5,w,h,0),{x:3.6,y:1.5});
 });

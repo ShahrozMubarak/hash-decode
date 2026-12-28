@@ -1,7 +1,7 @@
 'use client';
 import { useEffect,useRef,useState } from 'react';
 import { readEconomyMotionAllowed,readPerformanceTier,watchPerformanceTier } from '@/lib/performance-tier';
-import { PIECES,GLYPHS,makeBodies,stepBlocks,clamp,floatingTarget } from './magnetic-blocks-physics';
+import { PIECES,GLYPHS,makeBodies,stepBlocks,clamp,floatingTarget,hoverTarget } from './magnetic-blocks-physics';
 import {makeGlyphGeometry} from './magnetic-glyphs';
 import styles from './MagneticBlocks.module.css';
 type ThreeMod=typeof import('three');
@@ -30,16 +30,16 @@ export default function MagneticBlocks(){
    const warm=new T.PointLight(0xff6452,1.8,13);warm.position.set(2.4,-2,3.6);scene.add(warm);
    const geoms=GLYPHS.map(g=>makeGlyphGeometry(T,g)),mats=COLORS.map((color,i)=>new T.MeshStandardMaterial({color,roughness:.3,metalness:i===1?.18:.12}));
    const bodies=makeBodies(),meshes=PIECES.map(([, ,kind,col,,size],i)=>{const m=new T.Mesh(geoms[kind],mats[col]);m.scale.setScalar(size);m.position.set(bodies[i].x,bodies[i].y,bodies[i].z);scene.add(m);return m;});
-   let visW=4.6,visH=2.6,bx=4,by=2.1,last=0,acc=0,raf=0,time=0,scrollPulse=0,scrollTarget=0,prevScroll=window.scrollY,spreadX=1,scattered=false;
+   let visW=4.6,visH=2.6,bx=4,by=2.1,last=0,acc=0,raf=0,time=0,scrollPulse=0,scrollTarget=0,prevScroll=window.scrollY,spreadX=1,hoverSpread=0,scattered=false;
    const ptr={on:false,x:0,y:0,vx:0,vy:0,sx:0,sy:0,lock:'' as ''|'h'|'v',touch:false};
    const wake=()=>{if(!raf&&!disposed&&visible&&!document.hidden){last=0;raf=requestAnimationFrame(render);}};
    const render=(now:number)=>{
     raf=0;if(disposed||!visible||document.hidden)return;
     acc+=Math.min(.05,last?(now-last)/1000:1/60);last=now;
     while(acc>=1/60){
-     time+=1/60;scrollPulse+=(scrollTarget-scrollPulse)*.12;scrollTarget*=.93;
+     time+=1/60;scrollPulse+=(scrollTarget-scrollPulse)*.12;scrollTarget*=.93;hoverSpread+=((ptr.on?1:0)-hoverSpread)*.075;
      bodies.forEach((b,i)=>{const pose=floatingTarget(i,time,scrollPulse,spreadX);
-      if(!scattered){b.tx=pose.x;b.ty=pose.y;}b.tz=pose.z;b.trx=pose.rx;b.try=pose.ry;b.trz=pose.rz;});
+      if(!scattered){const target=hoverTarget(pose.x,pose.y,visW,visH,hoverSpread);b.tx=target.x;b.ty=target.y;}b.tz=pose.z;b.trx=pose.rx;b.try=pose.ry;b.trz=pose.rz;});
      stepBlocks(bodies,ptr,bx,by,1/60);acc-=1/60;
     }
     bodies.forEach((b,i)=>{meshes[i].position.set(b.x,b.y,b.z);meshes[i].rotation.set(b.rx,b.ry,b.rz);});
@@ -49,13 +49,13 @@ export default function MagneticBlocks(){
     const w=Math.max(1,tray.clientWidth),h=Math.max(1,tray.clientHeight),asp=w/h;
     renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches||innerWidth<768?1.25:1.5));
     renderer.setSize(w,h,false);cam.aspect=asp;cam.position.z=Math.max(7.7,6.5/(2*tanH*asp));cam.updateProjectionMatrix();
-    visH=cam.position.z*tanH;visW=visH*asp;bx=Math.max(2.6,visW-.6);by=Math.max(1.9,visH-.65);spreadX=Math.min(1,Math.max(.66,(visW-.75)/4.0));wake();
+    visH=cam.position.z*tanH;visW=visH*asp;bx=Math.max(2.6,visW+1.15);by=Math.max(1.9,visH+1.05);spreadX=Math.min(1,Math.max(.66,(visW-.75)/4.0));wake();
    };
    const toWorld=(e:PointerEvent)=>{const r=tray.getBoundingClientRect();return [((e.clientX-r.left)/Math.max(1,r.width)*2-1)*visW,-((e.clientY-r.top)/Math.max(1,r.height)*2-1)*visH];};
    const down=(e:PointerEvent)=>{const [x,y]=toWorld(e);ptr.sx=e.clientX;ptr.sy=e.clientY;ptr.touch=e.pointerType==='touch';ptr.lock=ptr.touch?'':'h';ptr.x=x;ptr.y=y;ptr.on=!ptr.touch;if(ptr.on)wake();};
    const move=(e:PointerEvent)=>{
     if(e.pointerType==='touch'){if(!ptr.touch)return;const dx=Math.abs(e.clientX-ptr.sx),dy=Math.abs(e.clientY-ptr.sy);if(!ptr.lock){if(dy>6&&dy>=dx){ptr.lock='v';return;}if(dx>8){ptr.lock='h';ptr.on=true;}else return;}if(ptr.lock==='v')return;}else ptr.on=true;
-    const [x,y]=toWorld(e);ptr.vx=clamp((x-ptr.x)*8,2.5);ptr.vy=e.pointerType==='touch'?0:clamp((y-ptr.y)*8,2.5);ptr.x=x;ptr.y=y;wake();
+    const [x,y]=toWorld(e);ptr.vx=clamp((x-ptr.x)*10,4);ptr.vy=e.pointerType==='touch'?0:clamp((y-ptr.y)*10,4);ptr.x=x;ptr.y=y;wake();
    };
    const end=()=>{ptr.on=false;ptr.vx=ptr.vy=0;ptr.lock='';ptr.touch=false;wake();};
    const onVis=()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;}else if(visible)wake();};
@@ -67,7 +67,7 @@ export default function MagneticBlocks(){
    const ro=new ResizeObserver(resize);ro.observe(tray);
    tray.addEventListener('pointerdown',down,{passive:true});tray.addEventListener('pointermove',move,{passive:true});
    for(const e of ['pointerup','pointerleave','pointercancel'])tray.addEventListener(e,end);
-   const scroll=()=>{const y=window.scrollY;scrollTarget=clamp(scrollTarget+(y-prevScroll)*.008,1.65);prevScroll=y;if(visible)wake();};
+   const scroll=()=>{const y=window.scrollY;scrollTarget=clamp(scrollTarget+(y-prevScroll)*.011,2.2);prevScroll=y;if(visible)wake();};
    window.addEventListener('scroll',scroll,{passive:true});
    document.addEventListener('visibilitychange',onVis);canvas.addEventListener('webglcontextlost',lost);
    cleanup=()=>{cancelAnimationFrame(raf);raf=0;actions.current=null;ro.disconnect();tray.removeEventListener('pointerdown',down);tray.removeEventListener('pointermove',move);
