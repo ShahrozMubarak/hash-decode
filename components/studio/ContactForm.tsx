@@ -22,6 +22,8 @@ export const budgetOptions = [
   'Flexible',
 ];
 
+const budgetSteps = [budgetOptions[3], ...budgetOptions.slice(0, 3)];
+
 interface ContactFormProps {
   initial?: string;
   initialBrief?: string;
@@ -53,7 +55,7 @@ export default function ContactForm({ initial = '', initialBrief = '', presentat
   const [selectedScope, setSelectedScope] = useState<string>(
     scopeOptions.find((s) => s.toLowerCase().includes(initial.toLowerCase())) || scopeOptions[0]
   );
-  const [selectedBudget, setSelectedBudget] = useState<string>(budgetOptions[1]);
+  const [selectedBudget, setSelectedBudget] = useState<string>(presentation === 'contact' ? budgetSteps[0] : budgetOptions[1]);
   const [ndaChecked, setNdaChecked] = useState<boolean>(true);
   const [briefText, setBriefText] = useState<string>(initialBrief);
 
@@ -412,6 +414,19 @@ export default function ContactForm({ initial = '', initialBrief = '', presentat
             </label>
           </div>
 
+          {presentation === 'contact' ? <>
+            <label className="simple-field-label">
+              <span className="simple-field-name">Service</span>
+              <select className="form-input simple-service-select" value={selectedScope} onChange={e=>setSelectedScope(e.target.value)} aria-label="Choose a service">
+                {scopeOptions.map(opt=><option key={opt} value={opt}>{opt}</option>)}
+              </select>
+            </label>
+            <div className="simple-field-group project-budget">
+              <label className="project-budget-label" htmlFor="project-budget-range"><span className="simple-field-name">Project budget</span><output htmlFor="project-budget-range" aria-live="polite">{selectedBudget}</output></label>
+              <input className="project-budget-range" id="project-budget-range" type="range" min={0} max={budgetSteps.length-1} step={1} value={Math.max(0,budgetSteps.indexOf(selectedBudget))} onChange={e=>setSelectedBudget(budgetSteps[Number(e.target.value)])} aria-valuetext={selectedBudget}/>
+              <div className="project-budget-ends" aria-hidden="true"><span>Flexible</span><span>4M+ PKR</span></div>
+            </div>
+          </> : <>
           {/* Service */}
           <div className="simple-field-group">
             <span className="simple-field-name">Service</span>
@@ -456,6 +471,8 @@ export default function ContactForm({ initial = '', initialBrief = '', presentat
             </div>
           </div>
 
+          </>}
+
           {/* Project details */}
           <div className="simple-field-group">
             <label className="simple-field-label">
@@ -464,7 +481,7 @@ export default function ContactForm({ initial = '', initialBrief = '', presentat
                 value={briefText}
                 onChange={(e) => setBriefText(e.target.value)}
                 name="brief"
-                placeholder="Tell us what you're building, key goals, timeline, or any technical requirements..."
+                placeholder="What would you like to build?"
                 minLength={10}
                 maxLength={3000}
                 rows={3}
@@ -493,7 +510,7 @@ export default function ContactForm({ initial = '', initialBrief = '', presentat
             />
             <span className="simple-checkbox-text">
               <ShieldCheck size={14} className="simple-shield-icon" aria-hidden="true" />
-              <span>Request a mutual NDA before discussing technical details</span>
+              <span>Request an NDA (optional)</span>
             </span>
           </label>
 
