@@ -64,3 +64,24 @@
  .engagements{gap:8px;margin-top:20px}
  .engagement{gap:8px}
 }
+
+/* Apple-style editorial hierarchy, not tinted card backgrounds. */
+.serviceKicker{display:flex;align-items:center;gap:9px;font:650 11px/1.3 var(--font-sans,-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Helvetica Neue",Arial,sans-serif);letter-spacing:.13em;color:#24476b}
+.serviceKicker::before{content:"";width:27px;height:3px;border-radius:4px;background:linear-gradient(90deg,#fa7366,#82a9d3)}
+.editorial h2{font-family:var(--font-sans,-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Helvetica Neue",Arial,sans-serif)!important;font-weight:700!important;letter-spacing:-.055em;line-height:1.07}
+.ordinal{font:650 11px/1 var(--font-sans,-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Helvetica Neue",Arial,sans-serif);letter-spacing:.04em;color:#437594;flex:0 0 auto}
+.grid:not(.detailed) .label{justify-content:flex-start;gap:12px}
+.grid:not(.detailed) .title{font-family:var(--font-sans,-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Helvetica Neue",Arial,sans-serif)!important;font-weight:680!important;letter-spacing:-.045em;flex:1;min-width:0}
+.grid:not(.detailed) .arrow{flex:0 0 43px;height:43px;border-radius:50%;color:#17354b;background:linear-gradient(145deg,#fff,#f6fafd);border:1px solid #deebf2;box-shadow:inset 0 1px 0 white,0 4px 12px -10px #24476b80;opacity:1;transform:none}
+.grid:not(.detailed) .card:hover .arrow,.grid:not(.detailed) .card:focus-visible .arrow{transform:translateX(3px);border-color:#a3bace}
+@media(max-width:849px){
+ .editorial{gap:12px;margin-bottom:24px}
+ .grid:not(.detailed) .card{padding:19px 0 20px}
+ .grid:not(.detailed) .label{gap:10px}
+ .grid:not(.detailed) .title{font-size:clamp(20px,5.5vw,29px);line-height:1.12}
+ .grid:not(.detailed) .description{margin:6px 48px 0 29px;font-size:clamp(.92rem,4vw,1rem);line-height:1.48}
+ .grid:not(.detailed) .arrow{flex-basis:38px;height:38px}
+ .grid:not(.detailed) .arrow svg{width:21px;height:21px}
+ .ordinal{color:#476d86}
+}
+@media(max-width:360px){.grid:not(.detailed) .description{margin-left:0;margin-right:0}}

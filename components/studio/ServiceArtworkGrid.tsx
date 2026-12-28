@@ -17,12 +17,13 @@ function Art({kind}:{kind:ServiceArt}){
 
 export default function ServiceArtworkGrid({ detailed = false }: { detailed?: boolean } = {}){
  return <>
- {!detailed&&<header className={styles.editorial}><h2>Good software starts with a clear idea.</h2><p>From a first website to a complex business workflow, we focus on making digital products straightforward to use. Tell us what you need, and we’ll help shape a practical first release.</p></header>}
+ {!detailed&&<header className={styles.editorial}><span className={styles.serviceKicker}>OUR SERVICES</span><h2>Good software starts with a clear idea.</h2><p>From a first website to a complex business workflow, we focus on making digital products straightforward to use. Tell us what you need, and we’ll help shape a practical first release.</p></header>}
  <ProjectGalleryMotion className={`${styles.grid}${detailed ? ` ${styles.detailed}` : ''}`} label="Services">
-  {offerings.map(service=>{
+  {offerings.map((service,index)=>{
    const link=<PortfolioLink href={service.href} key={service.art} prefetch={false} className={styles.card} motionCard>
     <div className={styles.plate}><Art kind={service.art}/></div>
     <div className={styles.label}>
+     {!detailed&&<span className={styles.ordinal} aria-hidden="true">{String(index+1).padStart(2,"0")}</span>}
      <span className={styles.title}>{service.name}</span>
      <span className={styles.arrow} aria-hidden="true"><svg viewBox="0 0 32 32" width="27" height="27"><path d="M4 16h23m-8-8 8 8-8 8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
     </div>

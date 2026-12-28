@@ -334,3 +334,8 @@
 @keyframes phoneMediaReveal{from{transform:translateY(36px) scale(.86)}to{transform:none}}
 @keyframes phoneCaptionReveal{from{transform:translateY(28px);opacity:.35}to{transform:none;opacity:1}}
 @keyframes phoneCardReveal{from{transform:translateY(24px) scale(.96);opacity:.65}to{transform:none;opacity:1}}
+
+/* Secondary headings use native Apple typography, with Inter/system fallback.
+   Intentionally exclude the overview H1 to retain the approved entrance. */
+.rhythm :global(:is(h2,h3)){font-family:var(--font-sans,-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Helvetica Neue",Arial,sans-serif)!important;font-weight:680;letter-spacing:-.042em}
+.rhythm :global(#services){scroll-margin-top:100px}
