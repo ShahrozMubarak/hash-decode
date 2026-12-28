@@ -125,7 +125,7 @@
      in ordinary document flow. The mascot's settled hero stays identical. */
   @supports (timeline-scope: --hd-service-sheet) {
    .heroCover {timeline-scope:--hd-service-sheet;}
-   .rhythm .heroCover > :global(#services) {view-timeline-name:--hd-service-sheet;view-timeline-axis:block;}
+   .rhythm .heroCover > :global([data-velocity-film]) {view-timeline-name:--hd-service-sheet;view-timeline-axis:block;}
    .rhythm .heroCover > :global(#overview) :global(.hero-sheet) {
     animation:hdHeroRecede 1s linear both;
     animation-timeline:--hd-service-sheet;

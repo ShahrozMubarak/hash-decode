@@ -13,6 +13,7 @@ import LandingFAQ from './LandingFAQ';
 import ImageExpansionChapter from './ImageExpansionChapter';
 import PortalChapter from './PortalChapter';
 import ServicesFilm from './ServicesFilm';
+import VelocityFilm, {ServiceFilmCards} from './VelocityFilm';
 import rhythm from './LandingRhythm.module.css';
 import Section from './Section';
 import Container from './Container';
@@ -50,6 +51,8 @@ export default function MotionLanding({
         </div>
       </section>
 
+      <VelocityFilm />
+
       {/* 1. SERVICE ARTWORK GRID */}
       <Section id="services" bg="white" pad="regular" data-station="Services" aria-label="Services">
         <Container>
@@ -61,6 +64,7 @@ export default function MotionLanding({
 
       <PortalChapter />
       <ImageExpansionChapter />
+      <ServiceFilmCards />
       <ServicesFilm />
 
       <LayeredReveal>
