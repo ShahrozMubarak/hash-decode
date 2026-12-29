@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {readPerformanceTier,watchPerformanceTier} from '../performance-tier';
 import { createMantaRig } from './rig';
+import { mantaPixelRatio } from './quality';
 import {
   LOOP_STATES, REACTION_NAMES, REACTION_DURATIONS,
   evaluateLoopPose, applyReactionToPose, blendMantaPoses,
@@ -37,8 +38,13 @@ export function mountMantaShowcase(
   if (signal.aborted) return;
   let renderer: THREE.WebGLRenderer;
   try {
-    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: 'low-power' });
-  } catch { unavailable(); return; }
+    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
+  } catch {
+    // Some constrained implementations cannot allocate MSAA; retain the
+    // existing transparent renderer rather than losing the mascot entirely.
+    try { renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: 'low-power' }); }
+    catch { unavailable(); return; }
+  }
 
   let software = false;
   let integratedIntel = false;
@@ -52,7 +58,6 @@ export function mountMantaShowcase(
   const mobile = window.matchMedia('(pointer: coarse), (max-width: 640px)');
   let policyEconomy=readPerformanceTier()==='economy';
   const economical = software || integratedIntel || mobile.matches || policyEconomy;
-  renderer.setPixelRatio(economical ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setClearColor(0xffffff, 0);
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
@@ -115,7 +120,8 @@ export function mountMantaShowcase(
     restCY = box.top + box.height / 2;
     viewportW = Math.max(1, window.innerWidth);
     viewportH = Math.max(1, window.innerHeight);
-    renderer.setPixelRatio(software || integratedIntel || mobile.matches || policyEconomy ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+    const ratio = mantaPixelRatio(width, height, window.devicePixelRatio || 1, software || integratedIntel || mobile.matches || policyEconomy);
+    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
     unitsPerPx = Math.max(6.5 / width, 4.5 / height);
     const halfW = width * unitsPerPx / 2, halfH = height * unitsPerPx / 2;
