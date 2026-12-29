@@ -1,0 +1,311 @@
+/* ============================================================================
+   Liquid Glass Morphing Theme Toggle Switch (Faithful to Reference Image 2)
+   ============================================================================ */
+.liquid-switch {
+  --track-w: 184px;
+  --track-h: 58px;
+  --lens-size: 94px;
+  --lens-travel: 118px;
+
+  position: relative;
+  width: var(--track-w);
+  height: var(--track-h);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.liquid-switch:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 14px;
+  border-radius: 9999px;
+}
+
+/* Soft luminous refraction bloom directly below the pill track */
+.liquid-switch-glow {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: -15px;
+  height: 32px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.24) 48%,
+    rgba(255, 255, 255, 0) 76%
+  );
+  filter: blur(9px);
+  pointer-events: none;
+  transition: opacity 320ms ease;
+}
+
+.liquid-switch.is-dark .liquid-switch-glow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(216, 228, 255, 0.46) 0%,
+    rgba(190, 206, 240, 0.14) 50%,
+    rgba(255, 255, 255, 0) 76%
+  );
+}
+
+/* Frosted horizontal glass pill track */
+.liquid-switch-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(174, 179, 190, 0.3) 46%,
+    rgba(116, 121, 134, 0.38) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.44);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -2px 5px rgba(28, 32, 42, 0.32),
+    0 14px 32px rgba(22, 26, 36, 0.32);
+  overflow: hidden;
+}
+
+.liquid-switch.is-dark .liquid-switch-track {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(92, 98, 114, 0.28) 52%,
+    rgba(36, 40, 50, 0.48) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.5),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.48),
+    0 16px 36px rgba(0, 0, 0, 0.52);
+}
+
+.liquid-switch-label {
+  position: absolute;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.34);
+  transition: opacity 240ms ease, transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.liquid-switch-label-light {
+  right: 26px;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.liquid-switch-label-dark {
+  left: 26px;
+  opacity: 0;
+  transform: translateX(-8px);
+}
+
+.liquid-switch.is-dark .liquid-switch-label-light {
+  opacity: 0;
+  transform: translateX(8px);
+}
+
+.liquid-switch.is-dark .liquid-switch-label-dark {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Oversized Circular Liquid-Glass Refracting Lens Bubble */
+.liquid-switch-lens {
+  position: absolute;
+  top: calc((var(--track-h) - var(--lens-size)) / 2);
+  left: -14px;
+  width: var(--lens-size);
+  height: var(--lens-size);
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 38% 24%,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(162, 168, 182, 0.12) 48%,
+      rgba(86, 92, 108, 0.34) 86%,
+      rgba(255, 255, 255, 0.32) 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  backdrop-filter: blur(5px) saturate(135%);
+  -webkit-backdrop-filter: blur(5px) saturate(135%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.56),
+    inset 0 -4px 10px rgba(255, 255, 255, 0.42),
+    inset 8px 0 16px rgba(32, 36, 48, 0.28),
+    inset -6px 0 12px rgba(255, 255, 255, 0.24),
+    0 20px 38px rgba(18, 22, 32, 0.36),
+    0 5px 14px rgba(18, 22, 32, 0.22);
+  transform: translateX(0);
+  transition: transform 540ms cubic-bezier(0.34, 1.24, 0.64, 1),
+    box-shadow 300ms ease,
+    border-color 300ms ease;
+}
+
+.liquid-switch:hover .liquid-switch-lens {
+  border-color: rgba(255, 255, 255, 0.68);
+}
+
+.liquid-switch.is-dark .liquid-switch-lens {
+  transform: translateX(var(--lens-travel));
+  background:
+    radial-gradient(
+      circle at 62% 24%,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(108, 116, 136, 0.16) 48%,
+      rgba(22, 26, 36, 0.46) 86%,
+      rgba(220, 232, 255, 0.26) 100%
+    );
+  border-color: rgba(255, 255, 255, 0.38);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.46),
+    inset 0 -4px 10px rgba(210, 226, 255, 0.28),
+    inset -8px 0 16px rgba(0, 0, 0, 0.46),
+    0 20px 40px rgba(0, 0, 0, 0.56);
+}
+
+/* Directional refracted pill core inside the dome (seamless curved liquid meniscus) */
+.liquid-switch-meniscus {
+  position: absolute;
+  top: 19px;
+  bottom: 19px;
+  left: 16px;
+  right: -8px;
+  border-radius: 9999px 0 0 9999px;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.78);
+  border-left: 1px solid rgba(255, 255, 255, 0.42);
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.26);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(146, 152, 166, 0.22) 54%,
+    rgba(104, 110, 124, 0.28) 100%
+  );
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.36),
+    inset 0 -4px 8px rgba(32, 36, 48, 0.22);
+  transition: all 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.liquid-switch.is-dark .liquid-switch-meniscus {
+  left: -8px;
+  right: 16px;
+  border-radius: 0 9999px 9999px 0;
+  border-left: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.34);
+  border-top-color: rgba(255, 255, 255, 0.56);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(72, 78, 94, 0.24) 54%,
+    rgba(30, 34, 44, 0.38) 100%
+  );
+}
+
+/* Crisp curved liquid caustic flares where the pill meets the outer glass dome */
+.liquid-switch-specular {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background:
+    radial-gradient(ellipse 30% 15% at 76% 18%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 38% 18% at 68% 86%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.liquid-switch.is-dark .liquid-switch-specular {
+  background:
+    radial-gradient(ellipse 30% 15% at 24% 18%, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 38% 18% at 32% 86%, rgba(226, 236, 255, 0.72) 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+/* Glowing Sun & Moon icons inside the liquid lens */
+.liquid-switch-icon {
+  position: relative;
+  grid-area: 1 / 1;
+  width: 34px;
+  height: 34px;
+  color: #ffffff;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.96))
+    drop-shadow(0 0 18px rgba(255, 255, 255, 0.58));
+  transition: opacity 280ms ease, transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.liquid-switch-sun {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+.liquid-switch-moon {
+  opacity: 0;
+  transform: scale(0.55) rotate(-42deg);
+}
+
+.liquid-switch.is-dark .liquid-switch-sun {
+  opacity: 0;
+  transform: scale(0.55) rotate(60deg);
+}
+
+.liquid-switch.is-dark .liquid-switch-moon {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-switch-lens,
+  .liquid-switch-icon,
+  .liquid-switch-label,
+  .liquid-switch-glow {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* The same CookAlong glass lens, sized to remain touch-safe in HashDecode's rail. */
+.liquid-switch.is-compact{--track-w:54px;--track-h:30px;--lens-size:34px;--lens-travel:22px;min-height:44px;flex:0 0 54px}
+.liquid-switch.is-compact .liquid-switch-track{height:30px;margin-block:7px}
+.liquid-switch.is-compact .liquid-switch-label{display:none}
+.liquid-switch.is-compact .liquid-switch-icon{width:21px;height:21px;color:#111c2a;filter:drop-shadow(0 1px 2px #fff)}
+.liquid-switch.is-compact .liquid-switch-lens{left:0;top:5px;background:radial-gradient(circle at 38% 24%,#fff,#dbe7eb 55%,#9fb7c6)}
+.liquid-switch.is-compact.is-dark .liquid-switch-lens{background:radial-gradient(circle at 32% 20%,#8598ad,#263749 65%,#131e30)}
+.liquid-switch.is-compact.is-dark .liquid-switch-icon{color:white;filter:drop-shadow(0 0 4px #94b8e8)}
+.liquid-switch.is-compact .liquid-switch-meniscus{top:7px;bottom:7px;left:5px}
+.liquid-switch.is-compact.is-dark .liquid-switch-meniscus{left:-5px;right:5px}
+.liquid-switch.is-compact .liquid-switch-glow{opacity:.22;bottom:3px}
+.liquid-switch.is-compact:focus-visible{outline:2px solid #5798cf!important;outline-offset:3px}
+@media(max-width:420px){.liquid-switch.is-compact{--track-w:48px;--lens-size:32px;--lens-travel:16px;flex-basis:48px}}
+/* Native snapshots retain video/canvas and text instead of cloning live DOM.
+   The same CookAlong ink geometry reveals the new page, not a blank colour overlay. */
+html[data-hd-ink]::view-transition{pointer-events:none}
+html[data-hd-ink]::view-transition-group(root),
+html[data-hd-ink]::view-transition-old(root),
+html[data-hd-ink]::view-transition-new(root){animation:none!important;mix-blend-mode:normal}
+html[data-hd-ink]::view-transition-old(root){z-index:1}
+html[data-hd-ink]::view-transition-new(root){z-index:2;animation:hdInkHold 1050ms linear both!important}
+@keyframes hdInkHold{from{opacity:1}to{opacity:1}}
+html[data-hd-theme=dark]{color-scheme:dark;--bg:#131a20;--bg-alt:#1c252c;--page-bg:#131a20;--bg-light:#1c252c;--text:#f3f6f8;--text-2:#dce6ee;--text-on-light:#f3f6f8;--card-on-white:#202b34;--card-on-grey:#202b34;--card-tint:#263641;--hairline-light:#ffffff24;--hairline:#ffffff24;--ink:#f3f6f8;--ink-soft:#dce6ee;--wash:#1b252c;--ice:#273b49;--line:#ffffff24;--hd-hero-bg:#131a20}
+html[data-hd-theme=dark],html[data-hd-theme=dark] body,html[data-hd-theme=dark] body:has(#overview) :is(.landing,.original-composition,.hero-runway,.hero-sheet,#overview,#services,#team,#faq){background:#131a20!important;color:#f3f6f8!important}
+html[data-hd-theme=dark] :is(.hd-section--white,.hd-section--off-white,.hd-section--grey,.interior){background-color:#131a20!important;color:#f3f6f8!important}
+html[data-hd-theme=dark] :is(#services,#team,#faq,.hd-section--white,.hd-section--off-white,.hd-section--grey,.interior) :is(h1,h2,h3,h4,p,li,strong,.hd-accent-navy,.section-rule-heading){color:#f3f6f8!important;-webkit-text-fill-color:currentColor!important}
+html[data-hd-theme=dark] body:has(#overview) #team .hd-accent-navy{color:#f3f6f8!important;-webkit-text-fill-color:currentColor!important}
+html[data-hd-theme=dark] :is(.hd-section--white,.hd-section--off-white,.hd-section--grey,.interior) :is(input,textarea,select){color:#f3f6f8!important;background:#202b34!important;border-color:#ffffff36!important}
+html[data-hd-theme=dark] .story-backdrop{background:#131a20!important}
+html[data-hd-theme=dark] #site-footer{background:#10171d!important}
+html[data-hd-theme=dark] body:has(#overview) #work{background:#1c3044!important}

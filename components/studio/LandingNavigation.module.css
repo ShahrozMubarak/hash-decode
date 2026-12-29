@@ -267,3 +267,32 @@
 }
 .header[data-landing="true"] .toggle,.header[data-landing="true"] .toggle span {color:#101820!important;-webkit-text-fill-color:#101820!important}
 .header[data-landing="true"] .contact,.header[data-landing="true"] .contact span {color:white!important;-webkit-text-fill-color:white!important}
+
+:global(html[data-hd-theme=dark]) .header,
+:global(html[data-hd-theme=dark]) .header[data-landing=true]{background:#131a20!important;color:#f3f6f8!important}
+:global(html[data-hd-theme=dark]) .header[data-landing=true] :is(.brand,.decode,.summary,.toggle,.toggle span){color:#f3f6f8!important;-webkit-text-fill-color:#f3f6f8!important}
+:global(html[data-hd-theme=dark]) .header .toggle{background:#29343e!important;color:#f3f6f8!important;border-color:#ffffff30}
+:global(html[data-hd-theme=dark]) .header[data-landing=true] .contact{background:#f3f6f8}
+:global(html[data-hd-theme=dark]) .header[data-landing=true] :is(.contact,.contact span){color:#131a20!important;-webkit-text-fill-color:#131a20!important}
+:global(html[data-hd-theme=dark]) .dialog{background:#1c252c!important;border-color:#ffffff24}
+:global(html[data-hd-theme=dark]) .dialog :is(.menuBrand,.menuLink,.menuLink svg,.close){color:#f3f6f8!important;-webkit-text-fill-color:currentColor!important;border-color:#ffffff24}
+:global(html[data-hd-theme=dark]) .close{background:#354450}
+:global(html[data-hd-theme=dark]) .header :is(a,button):focus-visible{outline-color:#9abcdf}
+@media(min-width:1000px) and (max-width:1280px){
+ .header[data-landing=true] .summary{width:32vw;left:45%}
+ .header[data-landing=true] .actions{gap:8px}
+}
+@media(max-width:420px){
+ .header[data-landing=true] .nav{padding-inline:10px;gap:5px}
+ .header[data-landing=true] .actions{gap:5px}
+ .header[data-landing=true] .contact,.header[data-landing=true] .toggle{padding-inline:9px}
+ .header[data-landing=true] .toggle .bars{display:none}
+ .header:not([data-landing=true]) .brand span{display:none}
+ .header:not([data-landing=true]) .contact,.header:not([data-landing=true]) .toggle{padding-inline:9px}
+}
+@media(max-width:380px){.header[data-landing=true] .brand>span{display:none}}
+
+:global(html[data-hd-theme=dark]) .header[data-scrolled=true]{background:#131a20!important;color:#f3f6f8!important}
+:global(html[data-hd-theme=dark]) .header[data-scrolled=true] :is(.brand,.decode){color:#f3f6f8!important;-webkit-text-fill-color:#f3f6f8!important}
+
+.header:not([data-landing=true]){font-family:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}

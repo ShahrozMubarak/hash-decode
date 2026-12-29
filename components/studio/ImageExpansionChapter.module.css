@@ -71,3 +71,6 @@
 
 /* Keep the text chapter; omit the redundant scroll-expansion picture on phones. */
 @media(max-width:849px){.chapter{display:none!important}}
+
+:global(html[data-hd-theme=dark]) :is(.statement,.chapter){background:#131a20!important}
+:global(html[data-hd-theme=dark]) .statement :is(h2,p){color:#f3f6f8!important;-webkit-text-fill-color:currentColor!important}

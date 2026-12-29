@@ -19,3 +19,8 @@
 @media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.page{padding-top:46px;padding-inline:16px}.intro{grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:30px}.intro h1{font-size:clamp(3rem,13vw,4.9rem)}.intro p{max-width:33ch;font-size:1.1rem}.cta{align-items:flex-start;flex-direction:column;gap:22px}.ctaLink{min-height:48px}.steps{gap:22px 16px}.stepNumber{margin-bottom:7px}.steps li{padding-top:14px}}
 @media(prefers-reduced-motion:reduce){.ctaLink{transition:none!important}}
+
+:global(html[data-hd-theme=dark]) .page{color:#f3f6f8!important}
+:global(html[data-hd-theme=dark]) :is(.intro h1,.intro p,.steps h3,.steps p,.process h2){color:#f3f6f8!important;-webkit-text-fill-color:currentColor!important}
+:global(html[data-hd-theme=dark]) .stepNumber{color:#a6c8e8}
+:global(html[data-hd-theme=dark]) .steps li{border-color:#ffffff35}

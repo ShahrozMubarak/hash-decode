@@ -85,3 +85,6 @@
  .ordinal{color:#476d86}
 }
 @media(max-width:360px){.grid:not(.detailed) .description{margin-left:0;margin-right:0}}
+
+:global(html[data-hd-theme=dark]) :is(.card,.engagement){background:transparent!important;border-color:#ffffff24!important;color:#f3f6f8!important}
+:global(html[data-hd-theme=dark]) :is(.editorial h2,.editorial p,.title,.description){color:#f3f6f8!important;-webkit-text-fill-color:currentColor!important}

@@ -79,3 +79,10 @@ a.channel:focus-visible { outline:2px solid white; outline-offset:5px; border-ra
 .formPane :global(.project-budget-range){width:100%!important;min-height:40px;accent-color:#24476b;cursor:pointer;margin:0!important;padding:0!important;background:transparent!important;}
 .formPane :global(.project-budget-ends){display:flex;justify-content:space-between;gap:12px;font:400 12px/1.3 system-ui,sans-serif;color:#465e70;}
 .formPane :global(.project-budget-range:focus-visible),.formPane :global(.simple-service-select:focus-visible){outline:2px solid #24476b;outline-offset:3px;}
+
+:global(html[data-hd-theme=dark]) .page{color:#f3f6f8!important}
+:global(html[data-hd-theme=dark]) :is(.intro h1,.intro p,.faq h2){color:#f3f6f8!important;-webkit-text-fill-color:currentColor!important}
+:global(html[data-hd-theme=dark]) :is(.intro h1 span,.faq h2 span){color:#a6c8e8!important;-webkit-text-fill-color:currentColor!important}
+:global(html[data-hd-theme=dark]) .formPane{color-scheme:light;color:#111}
+:global(html[data-hd-theme=dark]) .faq :global(.faq-accordion-item){background:#202b34!important;border-color:#ffffff35!important}
+:global(html[data-hd-theme=dark]) .faq :global(.faq-accordion-q),:global(html[data-hd-theme=dark]) .faq :global(.faq-accordion-content p){color:#f3f6f8!important;-webkit-text-fill-color:currentColor!important}

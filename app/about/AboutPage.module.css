@@ -54,3 +54,9 @@
   .contactLink { width:100%; }
 }
 @media(prefers-reduced-motion:reduce) { .plus,.contactLink { transition:none; } }
+
+:global(html[data-hd-theme=dark]) .page{--about-ink:#f3f6f8;--about-blue:#a6c8e8;color:#f3f6f8!important}
+:global(html[data-hd-theme=dark]) :is(.intro h1,.intro p,.sectionHead h2,.sectionHead p,.lightDetail summary,.lightDetail p,.contact h2,.contact p){color:#f3f6f8!important;-webkit-text-fill-color:currentColor!important}
+:global(html[data-hd-theme=dark]) :is(.techList li,.protectionIcon){color:#a6c8e8}
+:global(html[data-hd-theme=dark]) :is(.intro,.lightDetail,.techList,.techList li){border-color:#ffffff35}
+:global(html[data-hd-theme=dark]) .contact{background:#202b34}

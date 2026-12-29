@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import PortfolioLink from './PortfolioLink';
 import { ArrowUpRight, X } from 'lucide-react';
 import styles from './LandingNavigation.module.css';
+import StudioThemeSwitch from './theme/StudioThemeSwitch';
 
 const routes = [ ['Projects', '/portfolio'], ['Services', '/services'], ['About', '/about'], ['Contact', '/contact'] ] as const;
 
@@ -75,6 +76,7 @@ export default function LandingNavigation({ pathname = "/" }: { pathname?: strin
         {isLanding && <p className={styles.summary} aria-hidden="true">We build websites, apps and digital experiences that move businesses forward.</p>}
         <div className={styles.actions} data-hd-toast-shift="desktop">
           <PortfolioLink href="/contact" className={styles.contact}>{isLanding ? "Let’s talk" : "Start a project"} <ArrowUpRight size={16} aria-hidden="true" /></PortfolioLink>
+          <StudioThemeSwitch />
           <button ref={trigger} type="button" className={styles.toggle} aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={open} aria-controls="landing-navigation-menu" onClick={showMenu}>
             <span>Menu</span><span className={styles.bars} aria-hidden="true"><i /><i /></span>
           </button>

@@ -13,6 +13,7 @@ import './motion-ui.css';
 import './motion.css';
 import './refinements.css';
 import './liquid.css';
+import './theme-switch.css';
 import { Header, Footer } from '@/components/studio/Shell';
 import { origin } from '@/lib/meta';
 import { founderName, founderLinkedIn, founderInstagram } from '@/lib/public-founder';

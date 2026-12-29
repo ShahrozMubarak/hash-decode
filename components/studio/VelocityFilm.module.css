@@ -54,3 +54,7 @@
  .frame[data-mobile-reel-motion="true"]{transform:scale(var(--reel-progress,1))!important}
 }
 @media(prefers-reduced-motion:reduce){.frame[data-mobile-reel-motion="true"]{transform:none!important}}
+
+:global(html[data-hd-theme=dark]) :is(.chapter,.prelude){background:#131a20!important}
+:global(html[data-hd-theme=dark]) :is(.introCard,.prelude article){background:transparent;color:#f3f6f8!important;border-color:#ffffff24!important}
+:global(html[data-hd-theme=dark]) :is(.introCard,.prelude) :is(h2,p,.kicker){color:#f3f6f8!important;-webkit-text-fill-color:currentColor!important}

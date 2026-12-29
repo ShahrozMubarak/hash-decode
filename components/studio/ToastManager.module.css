@@ -3,7 +3,7 @@
 .container {
   position: fixed;
   z-index: 1500;
-  top: calc(env(safe-area-inset-top, 0px) + 4px);
+  top: calc(env(safe-area-inset-top, 0px) + 78px);
   left: 50%;
   transform: translateX(-50%);
   width: max-content;
@@ -14,27 +14,28 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  height: 28px;
+  height: 30px;
   max-width: min(320px, calc(100vw - 28px));
   padding-inline: 11px;
   border-radius: 999px;
-  background: #172435;
-  border: 1px solid #354760;
-  color: #fff;
-  box-shadow: 0 4px 12px #142d4925;
+  background: rgba(246,250,253,.92);
+  backdrop-filter: blur(12px) saturate(1.25);
+  border: 1px solid rgba(139,163,181,.5);
+  color: #142b3d;
+  box-shadow: inset 0 1px 1px #fff, 0 4px 15px #142d4929;
   font-family: var(--font-sans, var(--font-body), Inter, system-ui, sans-serif);
   font-weight: 650;
   font-size: 12.5px;
   line-height: 1;
   letter-spacing: -.02em;
-  animation: popIn .23s cubic-bezier(.18,.78,.3,1) both;
+  animation: popIn .32s cubic-bezier(.18,.82,.3,1) both;
 }
-.icon { flex: none; color: #b9d5ee; }
-.pill[data-kind='success'] .icon { color: #a6dec2; }
-.pill[data-kind='error'] .icon { color: #ffb3a9; }
+.icon { flex: none; color: #41627e; }
+.pill[data-kind='success'] .icon { color: #18794e; }
+.pill[data-kind='error'] .icon { color: #a92c24; }
 .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .container[data-toast-phase='leaving'] .pill { animation: popOut .2s cubic-bezier(.4,0,.7,.4) both; }
-@keyframes popIn { from { opacity: 0; transform: translate3d(0,-7px,0) scale(.88,.84); } to { opacity:1; transform: none; } }
+@keyframes popIn { from { opacity: 0; transform: translate3d(0,-7px,0) scale(.88,.84); } 58% { opacity:1; transform: translate3d(0,1px,0) scale(1.04); } to { opacity:1; transform: none; } }
 @keyframes popOut { to { opacity:0; transform: translate3d(0,-6px,0) scale(.9,.84); } }
 .srOnly {
   position: absolute;
@@ -50,9 +51,7 @@
   pointer-events: none;
 }
 
-/* Shift the actual center link group, preserving the original transform (and
-   clickable areas). Header height and body layout never change. On mobile, only
-   the visible brand/menu targets move slightly, remaining fully operable. */
+/* Keep the actual navigation stationary: the inert toast sits below the rail. */
 .host ~ :global(header [data-hd-toast-shift='desktop']),
 .host ~ :global(.site-header .ronin-links) {
   translate: 0 0;
@@ -60,9 +59,10 @@
 }
 :global(html[data-hd-toast-active='true']) .host ~ :global(header [data-hd-toast-shift='desktop']),
 :global(html[data-hd-toast-active='true']) .host ~ :global(.site-header .ronin-links) {
-  translate: 0 16px;
+  translate: 0 0;
 }
 @media (max-width: 900px) {
+  .container { top: calc(env(safe-area-inset-top, 0px) + 70px); }
   .host ~ :global(header [data-hd-toast-shift='mobile']),
   .host ~ :global(.site-header .ronin-brand-wrap),
   .host ~ :global(.site-header .ronin-actions) {
@@ -72,7 +72,7 @@
   :global(html[data-hd-toast-active='true']) .host ~ :global(header [data-hd-toast-shift='mobile']),
   :global(html[data-hd-toast-active='true']) .host ~ :global(.site-header .ronin-brand-wrap),
   :global(html[data-hd-toast-active='true']) .host ~ :global(.site-header .ronin-actions) {
-    translate: 0 14px;
+    translate: 0 0;
   }
   .pill { max-width: min(260px, calc(100vw - 28px)); }
 }
@@ -83,3 +83,8 @@
   .host ~ :global(.site-header .ronin-brand-wrap),
   .host ~ :global(.site-header .ronin-actions) { transition: none !important; }
 }
+
+:global(html[data-hd-theme=dark]) .pill{background:#213447ec;color:#f3f6f8;border-color:#a6c5e459;box-shadow:inset 0 1px 0 #ffffff24,0 4px 15px #0005}
+:global(html[data-hd-theme=dark]) .icon{color:#b9d5ee}
+:global(html[data-hd-theme=dark]) .pill[data-kind=success] .icon{color:#a6dec2}
+:global(html[data-hd-theme=dark]) .pill[data-kind=error] .icon{color:#ffb3a9}

@@ -22,3 +22,7 @@
 @media(max-width:960px){.layout{grid-template-columns:1fr;gap:28px}.intro{padding:0}.title{max-width:none;line-height:1.02!important}.intro p{margin:14px 0 18px!important}.contact{min-height:44px}.trigger{min-height:66px}}
 @media(max-width:520px){.title{font-size:clamp(39px,11vw,50px)!important}.row{border-radius:15px}.trigger{padding:15px;gap:12px;font-size:17px;min-height:64px}.icon{width:34px;height:34px;flex-basis:34px}.panelInner p{padding:0 16px 17px}.list{gap:9px}}
 @media(prefers-reduced-motion:reduce){.row,.icon,.contact,.panel{transition:none!important}}
+
+:global(html[data-hd-theme=dark]) :is(.title,.title span,.intro p,.trigger,.panelInner p){color:#f3f6f8!important;-webkit-text-fill-color:currentColor!important}
+:global(html[data-hd-theme=dark]) .row{background:#202b34!important;border-color:#ffffff24!important}
+:global(html[data-hd-theme=dark]) .icon{background:#354450!important;color:white!important;border-color:#ffffff24}
