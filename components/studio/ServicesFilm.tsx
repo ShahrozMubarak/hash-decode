@@ -20,6 +20,21 @@ export default function ServicesFilm(){
  // Caption rendering is opt-in. Set the real track mode before paint, then
  // reapply the current preference if the browser loads the track later.
  useLayoutEffect(()=>{applyCaptions(video.current,captionChoice.current);},[]);
+ // Responsive mobile reveal without capturing scroll or stretching the 16:9
+ // source. Only update while near the viewport; reduced motion stays static.
+ useEffect(()=>{
+  const el=region.current;if(!el)return;
+  const phone=matchMedia('(max-width:849px),(pointer:coarse)'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  let near=false,raf=0;
+  const update=()=>{raf=0;if(!near||!phone.matches||reduced.matches||document.documentElement.dataset.motion==='off'){el.style.removeProperty('--service-reel-scale');return;}
+   const rect=el.getBoundingClientRect();const h=Math.max(innerHeight,1);const progress=Math.max(0,Math.min(1,(h-rect.top)/(h*.52)));
+   el.style.setProperty('--service-reel-scale',String(.78+.22*progress));};
+  const request=()=>{if(!raf)raf=requestAnimationFrame(update);};
+  const observer=new IntersectionObserver(entries=>{near=Boolean(entries[0]?.isIntersecting);request();},{rootMargin:'120px 0px'});
+  observer.observe(el);window.addEventListener('scroll',request,{passive:true});window.addEventListener('resize',request,{passive:true});phone.addEventListener('change',request);reduced.addEventListener('change',request);
+  return()=>{observer.disconnect();cancelAnimationFrame(raf);window.removeEventListener('scroll',request);window.removeEventListener('resize',request);phone.removeEventListener('change',request);reduced.removeEventListener('change',request);};
+ },[]);
+
  const manual=useRef(false),autoPlaying=useRef(false),visible=useRef(false),userPaused=useRef(false),autoPausing=useRef(false);
  const activated=useRef(false),audioBlocked=useRef(false),soundPreference=useRef<'auto'|'mute'|'audible'>('auto');
  const applySound=(v:HTMLVideoElement,audible:boolean)=>{applyVolume(v);v.muted=!audible;setMuted(!audible);};

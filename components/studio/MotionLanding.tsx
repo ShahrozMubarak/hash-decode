@@ -12,6 +12,7 @@ import ServiceArtworkGrid from './ServiceArtworkGrid';
 import LandingFAQ from './LandingFAQ';
 import ImageExpansionChapter from './ImageExpansionChapter';
 import VelocityFilm, {ServiceFilmCards} from './VelocityFilm';
+import ServicesFilm from './ServicesFilm';
 import rhythm from './LandingRhythm.module.css';
 import Section from './Section';
 import Container from './Container';
@@ -66,6 +67,7 @@ export default function MotionLanding({
 
       <ImageExpansionChapter />
       <ServiceFilmCards />
+      <ServicesFilm />
 
       <LayeredReveal>
       {/* 3. WORK / PROJECTS (black section, 3 dark widecards) */}

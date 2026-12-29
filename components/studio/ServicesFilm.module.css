@@ -12,3 +12,12 @@
 
 .captionFocus{position:absolute;right:16px;bottom:94px;z-index:3;border:1px solid #ffffff7a;border-radius:7px;color:#fff;background:#12171dcc;padding:7px 11px;font:inherit;font-size:14px;opacity:0;pointer-events:none;cursor:pointer;}
 .captionFocus:focus-visible{opacity:1;pointer-events:auto;outline:2px solid white;outline-offset:2px;}
+
+/* Restored second film: preserve source aspect ratio, reveal to full width. */
+@media(max-width:849px),(pointer:coarse){
+ .section{background:transparent!important}
+ .surface{transform:scale(var(--service-reel-scale,1));transform-origin:center;overflow:hidden}
+ .video{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+}
+@media(prefers-reduced-motion:reduce){.surface{transform:none!important}}
+:global(html[data-motion="off"]) .surface{transform:none!important}
